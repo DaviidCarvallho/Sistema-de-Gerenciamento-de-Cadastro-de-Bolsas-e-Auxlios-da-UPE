@@ -1,0 +1,21 @@
+#!/bin/sh
+# Bloqueia atribuição automática de IA em mensagens de commit.
+#
+# Motivo: um agente adicionou "Co-Authored-By: Claude ..." por hábito, sem que
+# Claude tivesse participado do trabalho. Atribuição de IA precisa ser uma
+# decisão explícita e verdadeira — nunca um default da ferramenta.
+#
+# Ver AGENTS.md. Intencional? git commit --no-verify
+
+msg="$1"
+
+if grep -qiE '^[[:space:]]*(co-authored-by|assisted-by|generated-by):.*(claude|gpt|gemini|copilot|cursor|codex|deepseek|openai|anthropic|llm|ai[ -]?agent)' "$msg"; then
+    echo "" >&2
+    echo "commit-msg: atribuição de IA não é automática neste repositório." >&2
+    echo "            Remova a linha de coautoria (ver AGENTS.md) ou, se for intencional," >&2
+    echo "            use o modelo real da sessão e rode: git commit --no-verify" >&2
+    echo "" >&2
+    exit 1
+fi
+
+exit 0
