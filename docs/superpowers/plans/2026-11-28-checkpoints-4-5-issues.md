@@ -56,12 +56,12 @@
 
 **Sessão com cookie (Spring Security padrão).**
 
-- `POST /api/auth/login` (JSON `{email, senha}`) → cria a sessão, devolve `Set-Cookie: SESSION=...; HttpOnly`.
+- `POST /api/auth/login` (JSON `{email, senha}`) → cria a sessão, devolve `Set-Cookie: SESSION=...; HttpOnly; SameSite=Lax`.
 - `POST /api/auth/logout` → invalida a sessão.
 - `GET /api/auth/me` → dados do usuário autenticado (usado pelo front para decidir a rota pós-login).
-- **CSRF**: sessão por cookie exige proteção CSRF → usar `CookieCsrfTokenRepository.withHttpOnlyFalse()` (cookie `XSRF-TOKEN` lido pelo front e devolvido no header `X-XSRF-TOKEN`). **Não desabilitar CSRF** — desabilitá-lo é o tipo de detalhe que o avaliador de segurança pergunta na arguição.
-- **CORS**: `CorsConfigurationSource` com `allowedOrigins = http://localhost:5173`, `allowCredentials = true`, `exposedHeaders = Location`. Não pode ser `*` com credenciais.
-- **Dev**: o front usa **proxy do Vite** (`/api` → `http://localhost:8080`), o que torna tudo *same-origin* e evita CORS/CSRF no ambiente de demonstração. O CORS do back-end é a garantia para build separado.
+- **CSRF: desligado nesta versão (simplificação deliberada).** O front usa o **proxy do Vite** (`/api` → `localhost:8080`), então front e back ficam *same-origin*, e o cookie sai com `SameSite=Lax` — o que já impede o envio do cookie num POST vindo de outro site. Configurar CSRF (`CookieCsrfTokenRepository` + header no front) acrescentaria um bug clássico de integração sem acrescentar critério de nota. Documentar a decisão no `SecurityConfig` e saber responder na arguição: *"em produção, com o front em outro domínio, ligaríamos CSRF"*.
+- **CORS: não configurar (simplificação deliberada).** Mesma razão: com o proxy, o CORS não é exercitado em desenvolvimento — que é como o projeto será demonstrado. Se um dia o build do front for servido separado, são 10 linhas de `CorsConfigurationSource` com origem explícita.
+- **Dev**: o front usa **proxy do Vite** (`/api` → `http://localhost:8080`), o que torna tudo *same-origin*. Não há `.env` nem variável de API no front — a base é `/api`, fixa.
 
 ---
 
@@ -125,7 +125,7 @@
 | `config/DevSeedData.java` | #17 (dona) | #14 só toca `Usuario.senhaHash`/`UsuarioService`, não o seed. |
 | `dto/**` | #13 (dona), #14 (novos DTOs de auth) | #14 cria `dto/AuthRequest.java` / `dto/AuthResponse.java` (arquivos novos, sem sobreposição). |
 | `service/UsuarioService.java` | #14 (dona) | #13 não toca service — a validação é declarativa no DTO. |
-| `config/SecurityConfig.java` | #14 (dona) | #15 não toca: o CORS vai em `config/CorsConfig.java` (arquivo novo). |
+| `config/SecurityConfig.java` | #14 (dona) | Ninguém mais toca — o CORS não é configurado nesta versão (decisão §2). |
 | Front `src/api/**` | #21 (dona) | #22 e #23 só consomem `src/api/**`; se o cliente ainda não estiver mergeado, criam um stub local com a mesma assinatura. |
 
 ---
@@ -146,10 +146,10 @@
 
 | Critério | Issue | Como fica demonstrado |
 |---|---|---|
-| Front-end integrado ao back-end real | **#21**, **#22**, **#23** | `data/mock.ts` sai de cena; `src/api/**` fala com `localhost:8080` via proxy do Vite; sessão e CSRF tratados |
+| Front-end integrado ao back-end real | **#21**, **#22**, **#23** | `data/mock.ts` sai de cena; `src/api/**` fala com `localhost:8080` via proxy do Vite; sessão por cookie |
 | Principais fluxos do Figma ponta a ponta | **#24** | Aluno: login → catálogo → candidatura (wizard) → envio → upload → acompanhamento. Gerenciador: login → painel → avaliação → mudança de status → notificação chega ao aluno |
-| Explicação da arquitetura | **#25** | `docs/arquitetura.md` (camada a camada, onde está cada RN) + roteiro de arguição de 8 min |
-| Pequeno ajuste ao vivo no código | **#25** | 3 ajustes pré-preparados (validar campo novo, adicionar transição de status, incluir coluna no CSV) com runbook de execução em ≤ 2 min |
+| Explicação da arquitetura | **#25** | `docs/arquitetura.md` (camada a camada, onde está cada RN) + roteiro de arguição |
+| Pequeno ajuste ao vivo no código | **#25** | 2 ajustes pré-preparados (validar campo novo, reabrir transição de status) com runbook de execução em ≤ 2 min |
 
 ### Bônus do DRS (fora da nota dos checkpoints, mas no escopo pedido)
 
@@ -164,12 +164,29 @@
 
 | Risco | Mitigação |
 |---|---|
-| CSRF quebrando o front (sessão por cookie) | #14 define `CookieCsrfTokenRepository.withHttpOnlyFalse()` e publica o contrato; #21 implementa o envio do header `X-XSRF-TOKEN` |
-| CORS com `allowCredentials` e origem `*` (erro clássico) | #15 exige `allowedOrigins` explícito; o front usa proxy do Vite em dev |
-| `devise`/troca do header quebrando os services | D1 já previa: as assinaturas dos services **não mudam** — só a origem do `usuarioId` (controller) |
-| Escopo do front maior que o tempo | #22 e #23 são fatiados por perfil (aluno / gerenciador); se apertar, #23 entrega primeiro os 2 fluxos do critério (painel + avaliar) |
-| "Ajuste ao vivo" travar na arguição | #25 entrega os 3 ajustes **já implementados e commitados** como branches/PRs de um arquivo cada — na hora basta abrir o PR e dizer o que mudou |
+| CSRF quebrando o front | **Desligado nesta versão** (decisão em §2): cookie `SameSite=Lax` + proxy same-origin cobrem o cenário da demo; a decisão fica documentada no `SecurityConfig` e no roteiro de arguição |
+| CORS com origem errada | **Não configurado nesta versão** — com o proxy do Vite o CORS não é exercitado em dev |
+| Troca do header quebrando os services | D1 já previa: as assinaturas dos services **não mudam** — só a origem do `usuarioId` (controller) |
+| Escopo do front maior que o tempo | #22 e #23 são fatiados por perfil (aluno / gerenciador); se apertar, #23 entrega primeiro os 2 fluxos do critério (painel + avaliar) e o `Editais` fica só de leitura |
+| "Ajuste ao vivo" travar na arguição | #25 entrega os 2 ajustes **já implementados e commitados** como branches de um arquivo cada — na hora basta abrir a branch e mostrar o diff |
 | Semana corrida no fim do semestre | A ordem das ondas põe os **critérios de nota** (#13, #14, #15, #16, #17, #18, #21–#24) antes dos extras (#19, #20) — se o tempo acabar, os extras são os primeiros a sair |
+
+## 5.1 Simplificações deliberadas (o que este plano **não** pede)
+
+O critério de avaliação é o PDF da disciplina — não produção. Tudo o que ficou de fora aqui ficou de fora **de propósito**; sabendo responder "por quê" na arguição vale mais do que ter implementado:
+
+| Corte | Por que cortou | O que responder se perguntarem |
+|---|---|---|
+| **CSRF desligado** | Front e back *same-origin* pelo proxy do Vite + cookie `SameSite=Lax` já cobrem o cenário da demo; ligar CSRF demandaria ler cookie e mandar header em cada mutação | "Em produção, com o front em outro domínio, ligaríamos `CookieCsrfTokenRepository`" |
+| **CORS não configurado** | Não é exercitado em dev; seria código morto | "O proxy resolve same-origin; para build separado são 10 linhas" |
+| **Sem `.env` / variável de API no front** | `BASE = "/api"` fixo + proxy; uma peça de config a menos para dar errado na demo | — |
+| **Sem validador de classe customizado** (RN11) | A regra cruzada já é validada no service (`400`); um `ConstraintValidator` são ~40 linhas para replicar o que funciona | "Bean Validation cobre campos; a regra cruzada fica na camada de negócio" |
+| **Sem `@PreAuthorize` no service** | O papel é barrado no controller; o dono (RN06) já é checado no service — a mesma regra em dois lugares é dois lugares para divergir | RNF03 pede "rotas e métodos"; a barreira no controller + RN06 no service cobre as duas dimensões |
+| **Sem handlers para 404/405/400 genéricos** | O Spring já devolve o status certo; o que pontua é o body dos casos de validação/segurança | — |
+| **`Editais.tsx` do gerenciador só de leitura** | O seed já cria editais prontos; o cadastro (perguntas/exigências) **não entra** em nenhum fluxo de demo do cp5 | "O fluxo do DRS que o avaliador vê é o do aluno e o de avaliação; o cadastro completo ficaria numa iteração seguinte" |
+| **Sem Flyway** | `ddl-auto=update` foi aceito no cp3 (D5) e não pontua em cp4/cp5 | "Migrations ficariam para a próxima iteração" |
+| **2 ajustes ao vivo (não 3)** | O critério pede "um pequeno ajuste"; um principal + um de reserva | — |
+| **Sem testes de e2e com Playwright** | Adicionar framework de teste ao front agora é infra para 1 demonstração; `curl` + gravação de tela cobrem | — |
 
 ---
 
@@ -179,4 +196,4 @@
 - [ ] 1 branch `feature/issue-N-<tema>` + 1 PR com link para a issue
 - [ ] Corpo do PR: o que mudou, como testar, evidência (print/log/curl)
 - [ ] Nenhum arquivo fora do escopo declarado na issue foi tocado (evita conflito de merge)
-- [ ] `docs/decisoes-checkpoint4.md` atualizado se a issue introduce uma decisão técnica nova (D10+)
+- [ ] Decisão técnica nova documentada **no lugar onde vive** (comentário no código ou seção do `arquitetura.md`) — sem doc separado de decisões
