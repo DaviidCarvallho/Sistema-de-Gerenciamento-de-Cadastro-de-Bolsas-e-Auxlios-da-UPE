@@ -50,6 +50,21 @@
 | RF15 — tela de avaliação detalhada | `gerenciador/Avaliar.tsx` (mock) + `GET /api/submissoes/{id}` | ✅ back-end pronto, front mock |
 | RF17 — notificação ao aluno | `NotificacaoController` (RF17 inbox) | ✅ back-end pronto, front mock |
 
+### 1.4 Feedback do professor no checkpoint 3 (2026-11-28) — **#26**
+
+> *"Remover criar aluno pois é redundante com criar usuário. Verificar possíveis endpoints de redundância de criação de usuário e tipos de usuário."*
+> *"Pensar em pra onde mandar os arquivos."*
+
+| Ponto | Diagnóstico no código | Resposta |
+|---|---|---|
+| Criação de aluno | `POST /api/usuarios` (com `funcao=ALUNO`) **+** `POST /api/alunos` (com `usuarioId`) = **2 chamadas**, e no meio fica um usuário `ALUNO` **sem perfil** (inconsistente — `alunos` é 1:1 com `usuarios` via `@MapsId`) | **#26**: um único `POST /api/alunos` cria usuário + perfil em uma transação; `POST /api/usuarios` deixa de aceitar `funcao=ALUNO` |
+| Demais criações | `programas`, `editais`, `perguntas`, `exigencias` são sub-recursos com FK; `PUT` de aluno vs usuário atualizam dados distintos — **sem redundância** | Documentado na auditoria dentro da #26 |
+| Arquivos | `ArmazenamentoService` grava em disco local (`./storage`) — **efêmero em Vercel/Render**; os PDFs sumiriam a cada redeploy | **#26 (decisão)** + **#27 (implementação)**: Supabase Storage via REST (RNF06 já previa "disco **ou bucket**"), disco fica para o `dev` |
+
+### 1.5 Meta do grupo: projeto rodando na internet
+
+Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel não executa JVM**). Fatada em **#27 → #28 → #29**, num milestone próprio fora da rubrica. Detalhes: §7.
+
 ---
 
 ## 2. Estratégia de autenticação (decisão do time)
@@ -65,17 +80,25 @@
 
 ---
 
-## 3. Fatiamento — 13 issues, 4 pessoas, 4 ondas
+## 3. Fatiamento — 17 issues, 4 pessoas, 5 ondas
 
 > Regra do time: **1 issue = 1 branch `feature/issue-N-<tema>` = 1 PR (< ~600 linhas)** (D9 do cp3, mantida).
 > Nenhuma issue bloqueia outra dentro da mesma onda. As dependências estão marcadas como **bloqueio real** (precisa do merge) ou **contrato** (dá para codar em paralelo seguindo a assinatura definida na issue).
+
+### Onda 0 — feedback do professor (o Mur1love resolve SOZINHO, antes de distribuir o resto)
+
+| Issue | Título | Dono | Bloqueio real |
+|---|---|---|---|
+| **#26** | Endpoint único de criação de aluno (sem redundância) + decisão de armazenamento | **P1** Mur1love | — (é a primeira) |
+
+> **Por que primeiro:** a #26 mexe nos mesmos arquivos que #13 (DTOs + controllers), #14 (`UsuarioService`) e #16 (controllers). Resolver antes evita que a equipe refatore em cima de um contrato que está mudando. A **parte B** (decisão de armazenamento) já está escrita no corpo da issue — a #27 pode começar assim que o Mur1love aprovar a decisão, sem esperar o merge.
 
 ### Onda 1 — fundações (paralelo, sem bloqueio interno)
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#14** | Autenticação por sessão + Spring Security (RBAC) | **P1** Mur1love | — |
-| **#13** | Bean Validation nos DTOs (`@Valid` nos controllers) | **P2** julianaandrade123 | — |
+| **#14** | Autenticação por sessão + Spring Security (RBAC) | **P1** Mur1love | #26 (merge) |
+| **#13** | Bean Validation nos DTOs (`@Valid` nos controllers) | **P2** julianaandrade123 | #26 (merge) |
 | **#19** | PDF do formulário de inscrição (RF10/RNF05) | **P3** DaviidCarvallho | — |
 | **#21** | Front: cliente HTTP + sessão + login real | **P4** jaircalado | — (contrato do login definido na issue) |
 
@@ -83,7 +106,7 @@
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#16** | Trocar `X-Usuario-Id` por usuário autenticado + `@PreAuthorize` | **P1** Mur1love | #14 (merge) |
+| **#16** | Trocar `X-Usuario-Id` por usuário autenticado + `@PreAuthorize` | **P1** Mur1love | #14 (merge) · #26 (mesmos controllers) |
 | **#15** | Tratamento de erros centralizado completo + CORS | **P2** julianaandrade123 | — |
 | **#20** | Exportação CSV de submissões (RF18) | **P3** DaviidCarvallho | — |
 | **#22** | Front: telas do aluno na API real | **P4** jaircalado | #21 (merge) |
@@ -106,15 +129,25 @@
 ### Mapa de dependências
 
 ```
-#14 ──► #16 ──┬──► #17
-             ├──► #18
-#13 ──────────┘
-#15 ─────────► #17, #18
-#21 ──► #22 ──┬──► #24
-       └──► #23 ─┘
-#19, #20  (independentes)
-#25 (depende de #14 + #16 para descrever a arquitetura final)
+#26 ──► #13 ──┐
+      #14 ──► #16 ──┬──► #17
+             └──►   ├──► #18
+      #15 ──────────┘
+      #21 ──► #22 ──┬──► #24
+             └──► #23 ─┘
+      #19, #20  (independentes)
+      #25 (depende de #14 + #16 para descrever a arquitetura final)
 ```
+
+### Linha do deploy (milestone próprio, fora da rubrica)
+
+```
+#26 (Parte B: decisão) ──► #27 (Supabase Storage) ──► #28 (Render + Supabase Postgres) ──► #29 (Vercel + rewrites)
+```
+
+- A **#27** pode começar **antes** do merge da #26 — a decisão já está escrita no corpo dela.
+- A **#28** também precisa de #14/#16/#17 mergeadas (o app no ar tem que ser o seguro).
+- **Onde entra na agenda:** a #27 entra na onda 2 ou 3 (quando Daviid fechar #19/#20); #28 e #29 entram depois da onda 3.
 
 ### Conflitos de merge previstos e como evitá-los
 
@@ -160,6 +193,35 @@
 
 ---
 
+## 4.1 Feedback do professor e meta do grupo (novas issues)
+
+| Issue | Responde a | Dono | Milestone |
+|---|---|---|---|
+| **#26** | *"Remover criar aluno — é redundante com criar usuário"* + *"verificar redundâncias de criação/tipos de usuário"* + *"pensar em pra onde mandar os arquivos"* (decisão) | Mur1love | cp4 — **primeira a fechar** |
+| **#27** | *"Pensar em pra onde mandar os arquivos"* (implementação: Supabase Storage) | DaviidCarvallho | Deploy |
+| **#28** | Grupo: projeto rodando na internet (back-end) | Mur1love | Deploy |
+| **#29** | Grupo: projeto rodando na internet (front-end no Vercel) | jaircalado | Deploy |
+
+**A decisão de armazenamento** (respondida na #26, implementada na #27):
+
+| Opção | Veredito |
+|---|---|
+| Disco local (`sgba.storage.dir`, D7) | ✅ fica para o `dev` (demo offline do Insomnia) · ❌ **efêmero em Vercel/Render** — os PDFs sumiriam a cada redeploy |
+| **Supabase Storage (REST, sem SDK)** | ✅ **escolhido** — mesmo provedor do Postgres, free tier, bucket privado acessado só pelo back-end com a `service_role` |
+| S3 / R2 / MinIO | ❌ outra conta/projeto sem ganho aqui |
+
+**A arquitetura do deploy** (o motivo das escolhas da #28/#29):
+
+| Peça | Onde | Por quê |
+|---|---|---|
+| Front | **Vercel** | build estático do Vite; o Vercel não executa JVM |
+| Back | **Render** (free, **Dockerfile** — Render não tem runtime Java nativo) | free tier; aviso de cold start (~15 min dormindo, 30–60 s para acordar) |
+| Banco | **Supabase Postgres** via **Session Pooler (porta 5432)** | a conexão direta é **IPv6-only** e o Render **não faz outbound IPv6** → a string "direta" falha no primeiro deploy; a porta 6543 (transaction pooler) **não** suporta prepared statements do Hibernate |
+| Arquivos | **Supabase Storage** | #27 |
+| Colagem front↔back | **`vercel.json` rewrites** (`/api/*` → back) | mantém o browser em **uma origem** → o cookie `SameSite=Lax` funciona, **não** precisa de CORS nem de CSRF, e o `src/api/**` da #21 não muda nada |
+
+---
+
 ## 5. Riscos e mitigações
 
 | Risco | Mitigação |
@@ -170,6 +232,9 @@
 | Escopo do front maior que o tempo | #22 e #23 são fatiados por perfil (aluno / gerenciador); se apertar, #23 entrega primeiro os 2 fluxos do critério (painel + avaliar) e o `Editais` fica só de leitura |
 | "Ajuste ao vivo" travar na arguição | #25 entrega os 2 ajustes **já implementados e commitados** como branches de um arquivo cada — na hora basta abrir a branch e mostrar o diff |
 | Semana corrida no fim do semestre | A ordem das ondas põe os **critérios de nota** (#13, #14, #15, #16, #17, #18, #21–#24) antes dos extras (#19, #20) — se o tempo acabar, os extras são os primeiros a sair |
+| Deploy no Render **dormir** no meio da demo (cold start de 30–60 s) | keep-alive ping a cada 10 min (#28) + abrir o link 10 min antes de apresentar + aviso no README |
+| Conexão com o Supabase falhar **no primeiro deploy** | usar a string do **Session Pooler (5432)** — a direta é IPv6-only e o Render não faz outbound IPv6 (#28) |
+| Vercel recusar o upload (413) | o limite de 4,5 MB vale para Functions/Middleware, **não** para rewrites estáticos; mesmo assim a #29 manda testar um arquivo de ~4,9 MB e traz o plano A (limitar a 4 MB) |
 
 ## 5.1 Simplificações deliberadas (o que este plano **não** pede)
 
