@@ -59,11 +59,11 @@
 |---|---|---|
 | Criação de aluno | `POST /api/usuarios` (com `funcao=ALUNO`) **+** `POST /api/alunos` (com `usuarioId`) = **2 chamadas**, e no meio fica um usuário `ALUNO` **sem perfil** (inconsistente — `alunos` é 1:1 com `usuarios` via `@MapsId`) | **#26**: um único `POST /api/alunos` cria usuário + perfil em uma transação; `POST /api/usuarios` deixa de aceitar `funcao=ALUNO` |
 | Demais criações | `programas`, `editais`, `perguntas`, `exigencias` são sub-recursos com FK; `PUT` de aluno vs usuário atualizam dados distintos — **sem redundância** | Documentado na auditoria dentro da #26 |
-| Arquivos | `ArmazenamentoService` grava em disco local (`./storage`) — **efêmero em Vercel/Render**; os PDFs sumiriam a cada redeploy | **#26 (decisão)** + **#27 (implementação)**: Supabase Storage via REST (RNF06 já previa "disco **ou bucket**"), disco fica para o `dev` |
+| Arquivos | `ArmazenamentoService` grava em disco local (`./storage`) — **efêmero no Render**; os PDFs sumiriam a cada redeploy | **#26 (decisão)** + **#27 (implementação)**: Supabase Storage via REST (RNF06 já previa "disco **ou bucket**"), disco fica para o `dev` |
 
 ### 1.5 Meta do grupo: projeto rodando na internet
 
-Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel não executa JVM**). Fatada em **#27 → #28 → #29**, num milestone próprio fora da rubrica. Detalhes: §7.
+**Tudo no Render** (decisão do time, 2026-11-28 — uma conta, um dashboard): Static Site para o front (grátis, nunca dorme) + Web Service via Dockerfile para o back (o Render **não tem runtime Java nativo**) + Supabase (Postgres + Storage). Fatada em **#27 → #28 → #29**, num milestone próprio fora da rubrica.
 
 ---
 
@@ -74,8 +74,8 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 - `POST /api/auth/login` (JSON `{email, senha}`) → cria a sessão, devolve `Set-Cookie: SESSION=...; HttpOnly; SameSite=Lax`.
 - `POST /api/auth/logout` → invalida a sessão.
 - `GET /api/auth/me` → dados do usuário autenticado (usado pelo front para decidir a rota pós-login).
-- **CSRF: desligado nesta versão (simplificação deliberada).** O front usa o **proxy do Vite** (`/api` → `localhost:8080`), então front e back ficam *same-origin*, e o cookie sai com `SameSite=Lax` — o que já impede o envio do cookie num POST vindo de outro site. Configurar CSRF (`CookieCsrfTokenRepository` + header no front) acrescentaria um bug clássico de integração sem acrescentar critério de nota. Documentar a decisão no `SecurityConfig` e saber responder na arguição: *"em produção, com o front em outro domínio, ligaríamos CSRF"*.
-- **CORS: não configurar (simplificação deliberada).** Mesma razão: com o proxy, o CORS não é exercitado em desenvolvimento — que é como o projeto será demonstrado. Se um dia o build do front for servido separado, são 10 linhas de `CorsConfigurationSource` com origem explícita.
+- **CSRF: desligado nesta versão (simplificação deliberada).** Front e back ficam *same-origin* no **dev** (proxy do Vite) **e no deploy** (Rewrite Rule do static site no Render, `/api/*` → back — Issue #29), e o cookie sai com `SameSite=Lax` — o que já impede o envio do cookie num POST vindo de outro site. Configurar CSRF (`CookieCsrfTokenRepository` + header no front) acrescentaria um bug clássico de integração sem acrescentar critério de nota. Documentar a decisão no `SecurityConfig` e saber responder na arguição: *"em produção, com o front em outro domínio de verdade, ligaríamos CSRF"*.
+- **CORS: não configurar (simplificação deliberada).** Mesma razão: com o proxy (dev) e o rewrite (deploy), o browser nunca vê uma origem diferente — o CORS não é exercitado. Se um dia o front for servido de outro domínio de verdade, são 10 linhas de `CorsConfigurationSource` com origem explícita.
 - **Dev**: o front usa **proxy do Vite** (`/api` → `http://localhost:8080`), o que torna tudo *same-origin*. Não há `.env` nem variável de API no front — a base é `/api`, fixa.
 
 ---
@@ -142,7 +142,7 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 ### Linha do deploy (milestone próprio, fora da rubrica)
 
 ```
-#26 (Parte B: decisão) ──► #27 (Supabase Storage) ──► #28 (Render + Supabase Postgres) ──► #29 (Vercel + rewrites)
+#26 (Parte B: decisão) ──► #27 (Supabase Storage) ──► #28 (Render + Supabase Postgres) ──► #29 (Render Static Site + rewrites)
 ```
 
 - A **#27** pode começar **antes** do merge da #26 — a decisão já está escrita no corpo dela.
@@ -179,7 +179,7 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 
 | Critério | Issue | Como fica demonstrado |
 |---|---|---|
-| Front-end integrado ao back-end real | **#21**, **#22**, **#23** | `data/mock.ts` sai de cena; `src/api/**` fala com `localhost:8080` via proxy do Vite; sessão por cookie |
+| Front-end integrado ao back-end real | **#21**, **#22**, **#23** | `data/mock.ts` sai de cena; `src/api/**` fala com a API via `/api` (proxy do Vite no dev, rewrite do Render no deploy); sessão por cookie |
 | Principais fluxos do Figma ponta a ponta | **#24** | Aluno: login → catálogo → candidatura (wizard) → envio → upload → acompanhamento. Gerenciador: login → painel → avaliação → mudança de status → notificação chega ao aluno |
 | Explicação da arquitetura | **#25** | `docs/arquitetura.md` (camada a camada, onde está cada RN) + roteiro de arguição |
 | Pequeno ajuste ao vivo no código | **#25** | 2 ajustes pré-preparados (validar campo novo, reabrir transição de status) com runbook de execução em ≤ 2 min |
@@ -200,13 +200,13 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 | **#26** | *"Remover criar aluno — é redundante com criar usuário"* + *"verificar redundâncias de criação/tipos de usuário"* + *"pensar em pra onde mandar os arquivos"* (decisão) | Mur1love | cp4 — **primeira a fechar** |
 | **#27** | *"Pensar em pra onde mandar os arquivos"* (implementação: Supabase Storage) | DaviidCarvallho | Deploy |
 | **#28** | Grupo: projeto rodando na internet (back-end) | Mur1love | Deploy |
-| **#29** | Grupo: projeto rodando na internet (front-end no Vercel) | jaircalado | Deploy |
+| **#29** | Grupo: projeto rodando na internet (front-end como Static Site no Render) | jaircalado | Deploy |
 
 **A decisão de armazenamento** (respondida na #26, implementada na #27):
 
 | Opção | Veredito |
 |---|---|
-| Disco local (`sgba.storage.dir`, D7) | ✅ fica para o `dev` (demo offline do Insomnia) · ❌ **efêmero em Vercel/Render** — os PDFs sumiriam a cada redeploy |
+| Disco local (`sgba.storage.dir`, D7) | ✅ fica para o `dev` (demo offline do Insomnia) · ❌ **efêmero no Render** — os PDFs sumiriam a cada redeploy |
 | **Supabase Storage (REST, sem SDK)** | ✅ **escolhido** — mesmo provedor do Postgres, free tier, bucket privado acessado só pelo back-end com a `service_role` |
 | S3 / R2 / MinIO | ❌ outra conta/projeto sem ganho aqui |
 
@@ -214,11 +214,11 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 
 | Peça | Onde | Por quê |
 |---|---|---|
-| Front | **Vercel** | build estático do Vite; o Vercel não executa JVM |
+| Front | **Render Static Site** | build estático do Vite, grátis no plano Hobby e **nunca dorme**; é a plataforma que já hospeda o back (uma conta só) |
 | Back | **Render** (free, **Dockerfile** — Render não tem runtime Java nativo) | free tier; aviso de cold start (~15 min dormindo, 30–60 s para acordar) |
 | Banco | **Supabase Postgres** via **Session Pooler (porta 5432)** | a conexão direta é **IPv6-only** e o Render **não faz outbound IPv6** → a string "direta" falha no primeiro deploy; a porta 6543 (transaction pooler) **não** suporta prepared statements do Hibernate |
 | Arquivos | **Supabase Storage** | #27 |
-| Colagem front↔back | **`vercel.json` rewrites** (`/api/*` → back) | mantém o browser em **uma origem** → o cookie `SameSite=Lax` funciona, **não** precisa de CORS nem de CSRF, e o `src/api/**` da #21 não muda nada |
+| Colagem front↔back | **Rewrite Rule do static site** (`/api/*` → a URL pública do back) | mantém o browser em **uma origem** → o cookie `SameSite=Lax` funciona, **não** precisa de CORS nem de CSRF, e o `src/api/**` da #21 não muda nada. A regra do SPA (`/* → /index.html`) fica **depois** dela; config versionada em `frontend/render.yaml` |
 
 ---
 
@@ -226,15 +226,15 @@ Vercel (front) + Supabase (Postgres + Storage) + Render (back — **o Vercel nã
 
 | Risco | Mitigação |
 |---|---|
-| CSRF quebrando o front | **Desligado nesta versão** (decisão em §2): cookie `SameSite=Lax` + proxy same-origin cobrem o cenário da demo; a decisão fica documentada no `SecurityConfig` e no roteiro de arguição |
-| CORS com origem errada | **Não configurado nesta versão** — com o proxy do Vite o CORS não é exercitado em dev |
+| CSRF quebrando o front | **Desligado nesta versão** (decisão em §2): cookie `SameSite=Lax` + same-origin (proxy do Vite no dev, rewrite do Render no deploy) cobrem a demo e o deploy; a decisão fica documentada no `SecurityConfig` e no roteiro de arguição |
+| CORS com origem errada | **Não configurado nesta versão** — o browser sempre fala com a origem do front (proxy do Vite no dev, rewrite do Render no deploy) |
 | Troca do header quebrando os services | D1 já previa: as assinaturas dos services **não mudam** — só a origem do `usuarioId` (controller) |
 | Escopo do front maior que o tempo | #22 e #23 são fatiados por perfil (aluno / gerenciador); se apertar, #23 entrega primeiro os 2 fluxos do critério (painel + avaliar) e o `Editais` fica só de leitura |
 | "Ajuste ao vivo" travar na arguição | #25 entrega os 2 ajustes **já implementados e commitados** como branches de um arquivo cada — na hora basta abrir a branch e mostrar o diff |
 | Semana corrida no fim do semestre | A ordem das ondas põe os **critérios de nota** (#13, #14, #15, #16, #17, #18, #21–#24) antes dos extras (#19, #20) — se o tempo acabar, os extras são os primeiros a sair |
 | Deploy no Render **dormir** no meio da demo (cold start de 30–60 s) | keep-alive ping a cada 10 min (#28) + abrir o link 10 min antes de apresentar + aviso no README |
 | Conexão com o Supabase falhar **no primeiro deploy** | usar a string do **Session Pooler (5432)** — a direta é IPv6-only e o Render não faz outbound IPv6 (#28) |
-| Vercel recusar o upload (413) | o limite de 4,5 MB vale para Functions/Middleware, **não** para rewrites estáticos; mesmo assim a #29 manda testar um arquivo de ~4,9 MB e traz o plano A (limitar a 4 MB) |
+| O front deployado recusar o upload (413) | rewrites estáticos do Render **não têm** o limite de 4,5 MB do Vercel — mesmo assim a #29 manda testar um arquivo de ~4,9 MB e traz o plano A (limitar a 4 MB) |
 
 ## 5.1 Simplificações deliberadas (o que este plano **não** pede)
 
@@ -242,8 +242,8 @@ O critério de avaliação é o PDF da disciplina — não produção. Tudo o qu
 
 | Corte | Por que cortou | O que responder se perguntarem |
 |---|---|---|
-| **CSRF desligado** | Front e back *same-origin* pelo proxy do Vite + cookie `SameSite=Lax` já cobrem o cenário da demo; ligar CSRF demandaria ler cookie e mandar header em cada mutação | "Em produção, com o front em outro domínio, ligaríamos `CookieCsrfTokenRepository`" |
-| **CORS não configurado** | Não é exercitado em dev; seria código morto | "O proxy resolve same-origin; para build separado são 10 linhas" |
+| **CSRF desligado** | Front e back *same-origin* (proxy do Vite no dev, rewrite do Render no deploy) + cookie `SameSite=Lax` já cobrem a demo e o deploy; ligar CSRF demandaria ler cookie e mandar header em cada mutação | "Em produção, com o front em outro domínio de verdade, ligaríamos `CookieCsrfTokenRepository`" |
+| **CORS não configurado** | Não é exercitado nem em dev nem no deploy — o browser sempre fala com a origem do front | "O proxy/rewrite resolve same-origin; para front em domínio próprio são 10 linhas" |
 | **Sem `.env` / variável de API no front** | `BASE = "/api"` fixo + proxy; uma peça de config a menos para dar errado na demo | — |
 | **Sem validador de classe customizado** (RN11) | A regra cruzada já é validada no service (`400`); um `ConstraintValidator` são ~40 linhas para replicar o que funciona | "Bean Validation cobre campos; a regra cruzada fica na camada de negócio" |
 | **Sem `@PreAuthorize` no service** | O papel é barrado no controller; o dono (RN06) já é checado no service — a mesma regra em dois lugares é dois lugares para divergir | RNF03 pede "rotas e métodos"; a barreira no controller + RN06 no service cobre as duas dimensões |
