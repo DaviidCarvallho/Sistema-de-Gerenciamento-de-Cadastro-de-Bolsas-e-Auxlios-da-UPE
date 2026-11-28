@@ -28,7 +28,7 @@ Pasta **Usuários**.
 |---|---------|--------------|
 | 1 | `GET /api/usuarios?funcao=PROFESSOR` | **200** — lista/filtro por papel (retorna o professor do seed, id 2) |
 | 2 | `GET /api/usuarios/{alunoId}` (id 1) | **200** — detalhe: `nome`, `email` institucional, `funcao=ALUNO` |
-| 3 | `POST /api/usuarios` — `novo@upe.br`, `funcao=ALUNO` | **201** + `Location` — **anote: usuário criado com id 4** |
+| 3 | `POST /api/usuarios` — `novo.prof@upe.br`, `funcao=PROFESSOR` | **201** + `Location` — **anote: usuário criado com id 4** · tentar o mesmo POST com `funcao=ALUNO` → **400** `ALUNO_NAO_PERMITIDO_EM_USUARIOS` (Issue #26) |
 | 4 | `PUT /api/usuarios/{alunoId}` (id 1) — body só `{"nome": ...}` | **200** — update **parcial**: só `nome` muda; `email`/`funcao` intactos (`atualizadoEm` preenchido) |
 
 *Fala:* tabela `usuarios` guarda a identidade (nome, e-mail, senha hash, papel); e-mail institucional e filtro por papel saem de consultas de negócio no repository.
@@ -40,7 +40,7 @@ Pasta **Alunos**. Perfil acadêmico **1:1 com `MapsId`** — a tabela `alunos` *
 | # | Request | Demonstração |
 |---|---------|--------------|
 | 1 | `GET /api/alunos/{alunoId}` (id 1, seed) | **200** — perfil: `cpf`, `matricula`, `curso`, **`craAtual=8.50`** |
-| 2 | `POST /api/alunos` — body com `usuarioId=4` | **201** — **prova do `MapsId`: o id do aluno é o mesmo do usuário (4)**; duplicar o request → **409** `ALUNO_JA_EXISTENTE` (1 perfil por usuário) |
+| 2 | `POST /api/alunos` — body com `usuario` aninhado (nome/e-mail/senha) | **201** — **uma chamada só (Issue #26)**: cria o usuário **e** o perfil — **prova do `MapsId`: o `usuarioId` da resposta é o mesmo id do usuário (4)**; repetir com o mesmo e-mail → **409** `EMAIL_JA_CADASTRADO` |
 
 *Fala:* sem nome/e-mail no cadastro de aluno porque já são do usuário — normalização, uma PK compartilhada (`alunos.usuario_id` é PK **e** FK).
 

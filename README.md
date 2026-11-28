@@ -250,7 +250,7 @@ ou arraste o arquivo para a janela). O workspace cobre **todas as Issues 1–6**
 e 85 requests; a coleção Postman equivalente está em `docs/postman/sgba-checkpoint3.postman_collection.json`:
 
 - **0 · Fundação** (rota inexistente → 404 D2) · **1 · Usuários** (RN01/duplicados/201+Location) ·
-  **2 · Alunos** (MapsId, duplicatas, `PERMISSAO_INSUFICIENTE`) · **3 · Programas**
+  **2 · Alunos** (Issue #26: `POST` cria usuário + perfil em uma chamada; MapsId, duplicatas) · **3 · Programas**
   (janela por datas, filtros paginados, `encerrar` 200→409) · **4 · Editais**
   (formulário dinâmico: perguntas/exigências com uniques, upload/download do PDF);
 - **5 · Submissões — ciclo de vida** (módulo central): rascunho (RN08/RN10) → respostas+termo (RN03/upsert)

@@ -30,16 +30,21 @@ class NotificacaoApiTest {
         rest = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
     }
 
+    /** Issue #26 — aluno em uma chamada só (identidade + perfil); o id é o usuarioId. */
     private Long criarUsuario(String sufixo) {
-        String corpo = rest.post().uri("/api/usuarios")
+        String numeros = String.format("%010d",
+                Math.abs(java.util.concurrent.ThreadLocalRandom.current().nextLong() % 10_000_000_000L));
+        String corpo = rest.post().uri("/api/alunos")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"nome\":\"Aluno Teste\",\"email\":\"" + sufixo + "@upe.br\",\"senha\":\"x\",\"funcao\":\"ALUNO\"}")
+                .body("{\"usuario\":{\"nome\":\"Aluno Teste\",\"email\":\"" + sufixo
+                        + "@upe.br\",\"senha\":\"x\"},\"cpf\":\"1" + numeros + "\",\"matricula\":\"2" + numeros
+                        + "\",\"curso\":\"Sistemas de Informacao\"}")
                 .exchange()
                 .expectStatus()
                 .isEqualTo(201)
                 .returnResult(String.class)
                 .getResponseBody();
-        Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(corpo);
+        Matcher m = Pattern.compile("\"usuarioId\":(\\d+)").matcher(corpo);
         assertTrue(m.find());
         return Long.parseLong(m.group(1));
     }

@@ -16,6 +16,14 @@ import br.edu.upe.sgba.dto.AlunoUpsertRequest;
 import br.edu.upe.sgba.service.AlunoService;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Perfil do aluno — 1:1 com {@code Usuario} via {@code @MapsId} (mesmo id).
+ *
+ * <p><b>Issue #26:</b> {@code POST /api/alunos} é o <b>único</b> caminho de criação
+ * de aluno: cria a identidade (bloco {@code usuario}: nome, e-mail, senha; papel
+ * fixo {@code ALUNO}) e o perfil na mesma transação. {@code POST /api/usuarios}
+ * não aceita mais {@code funcao=ALUNO}.</p>
+ */
 @RestController
 @RequestMapping("/api/alunos")
 @RequiredArgsConstructor

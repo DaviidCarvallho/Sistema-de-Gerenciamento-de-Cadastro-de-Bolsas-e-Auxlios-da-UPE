@@ -46,7 +46,7 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "Usuários",
-      "description": "CRUD de usuários (e-mail obrigatoriamente @upe.br).",
+      "description": "CRUD de usuários (e-mail obrigatoriamente @upe.br). Issue #26: aqui só se criam PROFESSOR e GERENCIADOR — o aluno nasce em POST /api/alunos.",
       "environment": {},
       "metaSortKey": 100
     },
@@ -100,13 +100,13 @@
       "parentId": "fld_ess_usuarios",
       "modified": 1762441000000,
       "created": 1762441000000,
-      "name": "POST /api/usuarios",
-      "description": "Esperado: 201 + Location. Reexecutar igual dá 409 (e-mail único) — troque o e-mail.\nEm banco limpo este usuário tem id 4 (use como 'usuarioId' no POST de Alunos).",
+      "name": "POST /api/usuarios (PROFESSOR)",
+      "description": "Esperado: 201 + Location. Issue #26: aqui só entram PROFESSOR/GERENCIADOR — funcao=ALUNO responde 400 ALUNO_NAO_PERMITIDO_EM_USUARIOS.\nReexecutar igual dá 409 (e-mail único) — troque o e-mail.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/usuarios",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"nome\":\"Novo Aluno\",\"email\":\"novo@upe.br\",\"senha\":\"123456\",\"funcao\":\"ALUNO\"}"
+        "text": "{\"nome\":\"Novo Professor\",\"email\":\"novo.prof@upe.br\",\"senha\":\"123456\",\"funcao\":\"PROFESSOR\"}"
       },
       "headers": [
         { "name": "Content-Type", "value": "application/json" }
@@ -156,7 +156,7 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "Alunos",
-      "description": "Perfil estendido 1:1 com o usuário (MapsId). CPF precisa ter 11 dígitos numéricos; matrícula única.",
+      "description": "Issue #26: POST /api/alunos cria a identidade (bloco usuario: nome, e-mail e senha) e o perfil 1:1 na mesma transação (MapsId). CPF precisa ter 11 dígitos numéricos; CPF e matrícula únicos.",
       "environment": {},
       "metaSortKey": 200
     },
@@ -189,12 +189,12 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "POST /api/alunos",
-      "description": "Esperado: 201 — cria o perfil para o usuário criado em 'POST /api/usuarios' (id 4 em banco limpo).\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
+      "description": "Esperado: 201 — identidade + perfil em uma chamada (Issue #26). O usuarioId da resposta é o id do usuário (MapsId) — em banco limpo, 4.\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/alunos",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"usuarioId\":4,\"cpf\":\"12345678901\",\"matricula\":\"20239999\",\"craAtual\":8.0,\"curso\":\"Sistemas de Informacao\",\"periodoAtual\":6,\"unidadeAcademica\":\"UPE Campus\"}"
+        "text": "{\"usuario\":{\"nome\":\"Aluno Novo\",\"email\":\"aluno.novo@upe.br\",\"senha\":\"123456\"},\"cpf\":\"12345678901\",\"matricula\":\"20239999\",\"craAtual\":8.0,\"curso\":\"Sistemas de Informacao\",\"periodoAtual\":6,\"unidadeAcademica\":\"UPE Campus\"}"
       },
       "headers": [
         { "name": "Content-Type", "value": "application/json" }

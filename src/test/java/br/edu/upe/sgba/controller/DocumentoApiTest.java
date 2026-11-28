@@ -67,7 +67,8 @@ class DocumentoApiTest {
     }
 
     private static long extrairId(String corpo) {
-        Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(corpo);
+        // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
+        Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
         assertTrue(m.find());
         return Long.parseLong(m.group(1));
     }
@@ -99,24 +100,20 @@ class DocumentoApiTest {
                 .returnResult(String.class).getResponseBody());
     }
 
+    /** Issue #26 — aluno em uma chamada só (identidade + perfil). */
     private Long criarAluno() {
-        Long usuarioId = extrairId(rest.post().uri("/api/usuarios")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"nome\":\"Aluno Docs\",\"email\":\"al." + sufixoUnico()
-                        + "@upe.br\",\"senha\":\"x\",\"funcao\":\"ALUNO\"}")
-                .exchange()
-                .expectStatus().isEqualTo(201)
-                .returnResult(String.class).getResponseBody());
         String numeros = String.format("%010d",
                 Math.abs(new java.security.SecureRandom().nextLong() % 10_000_000_000L));
-        rest.post().uri("/api/alunos")
+        String corpo = rest.post().uri("/api/alunos")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"usuarioId\":" + usuarioId + ",\"cpf\":\"1" + numeros + "\",\"matricula\":\"9"
+                .body("{\"usuario\":{\"nome\":\"Aluno Docs\",\"email\":\"al." + sufixoUnico()
+                        + "@upe.br\",\"senha\":\"x\"},\"cpf\":\"1" + numeros + "\",\"matricula\":\"9"
                         + numeros + "\",\"craAtual\":7.2,\"curso\":\"ADS\",\"periodoAtual\":4,"
                         + "\"unidadeAcademica\":\"UPE Campus\"}")
                 .exchange()
-                .expectStatus().isEqualTo(201);
-        return usuarioId;
+                .expectStatus().isEqualTo(201)
+                .returnResult(String.class).getResponseBody();
+        return extrairId(corpo);
     }
 
     private Long criarGerenciador() {

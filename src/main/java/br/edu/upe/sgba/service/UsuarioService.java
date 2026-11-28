@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.upe.sgba.dto.ProfessorResponse;
+import br.edu.upe.sgba.dto.UsuarioCadastroRequest;
 import br.edu.upe.sgba.dto.UsuarioCreateRequest;
 import br.edu.upe.sgba.dto.UsuarioResponse;
 import br.edu.upe.sgba.dto.UsuarioUpdateRequest;
@@ -29,23 +30,45 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResponse criar(UsuarioCreateRequest req) {
-        String nome = Validacao.obrigatorio(req.nome(), "nome", 150);
-        String senha = Validacao.obrigatorio(req.senha(), "senha", 255);
         if (req.funcao() == null) {
             throw Validacao.argumentoInvalido("O campo 'funcao' é obrigatório");
         }
-        String email = validarEmail(req.email());               // RN01 → 400
-        if (usuarioRepository.existsByEmail(email)) {
+        if (req.funcao() == FuncaoUsuario.ALUNO) {
+            // Issue #26: o perfil de aluno nasce em POST /api/alunos (identidade + perfil,
+            // uma transação só). Aqui só se criam PROFESSOR e GERENCIADOR.
+            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ALUNO_NAO_PERMITIDO_EM_USUARIOS",
+                    "Crie o aluno via POST /api/alunos (usuário e perfil em um só payload)");
+        }
+        return UsuarioResponse.from(criarUsuario(req.nome(), req.senha(), req.email(), req.funcao()));
+    }
+
+    /**
+     * Issue #26 — identidade do aluno, criada junto com o perfil no
+     * {@code POST /api/alunos}. O papel é fixo {@code ALUNO}.
+     *
+     * <p>Participa da transação do {@code AlunoService}: se o perfil do aluno for
+     * inválido, este usuário é desfeito junto.</p>
+     */
+    @Transactional
+    public Usuario criarAluno(UsuarioCadastroRequest dados) {
+        return criarUsuario(dados.nome(), dados.senha(), dados.email(), FuncaoUsuario.ALUNO);
+    }
+
+    private Usuario criarUsuario(String nome, String senha, String email, FuncaoUsuario funcao) {
+        String nomeValidado = Validacao.obrigatorio(nome, "nome", 150);
+        String senhaValidada = Validacao.obrigatorio(senha, "senha", 255);
+        String emailValidado = validarEmail(email);               // RN01 → 400
+        if (usuarioRepository.existsByEmail(emailValidado)) {
             throw emailDuplicado();                              // → 409
         }
 
         Usuario u = new Usuario();
-        u.setNome(nome);
-        u.setEmail(email);
-        u.setSenhaHash(senha);          // cp3: sem hash (cp4 troca por BCrypt)
-        u.setFuncao(req.funcao());
+        u.setNome(nomeValidado);
+        u.setEmail(emailValidado);
+        u.setSenhaHash(senhaValidada);          // cp3: sem hash (cp4 troca por BCrypt)
+        u.setFuncao(funcao);
         u.setCriadoEm(LocalDateTime.now());
-        return UsuarioResponse.from(usuarioRepository.save(u));
+        return usuarioRepository.save(u);
     }
 
     @Transactional(readOnly = true)

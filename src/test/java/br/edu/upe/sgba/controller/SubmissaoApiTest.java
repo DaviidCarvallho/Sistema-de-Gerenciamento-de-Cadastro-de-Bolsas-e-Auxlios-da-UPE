@@ -18,7 +18,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import br.edu.upe.sgba.entity.Edital;
 import br.edu.upe.sgba.entity.PerguntaEdital;
 import br.edu.upe.sgba.entity.ProgramaBolsa;
+import br.edu.upe.sgba.entity.Usuario;
 import br.edu.upe.sgba.entity.enums.CategoriaPrograma;
+import br.edu.upe.sgba.entity.enums.FuncaoUsuario;
 import br.edu.upe.sgba.entity.enums.StatusPrograma;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -59,7 +61,8 @@ class SubmissaoApiTest {
     }
 
     private static long extrairId(String corpo) {
-        Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(corpo);
+        // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
+        Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
         assertTrue(m.find());
         return Long.parseLong(m.group(1));
     }
@@ -115,26 +118,20 @@ class SubmissaoApiTest {
     private record AlunoDeTeste(Long usuarioId, Long alunoUsuarioId, Long professorId) {
     }
 
-    /** Usuário ALUNO + perfil completo (para RN09 depois) — via API das Issues 2. */
+    /** Usuário ALUNO + perfil completo (para RN09 depois) — Issue #26: uma chamada só. */
     private Long criarAluno() {
-        String usuarioCorpo = rest.post().uri("/api/usuarios")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"nome\":\"Aluno Submissao\",\"email\":\"al." + sufixoUnico() + "@upe.br\",\"senha\":\"x\",\"funcao\":\"ALUNO\"}")
-                .exchange()
-                .expectStatus().isEqualTo(201)
-                .returnResult(String.class).getResponseBody();
-        Long usuarioId = extrairId(usuarioCorpo);
-
         String numeros = String.format("%010d",
                 Math.abs(java.util.concurrent.ThreadLocalRandom.current().nextLong() % 10_000_000_000L)); // 10 dígitos aleatórios → CPF "1"+numeros = 11 dígitos
-        rest.post().uri("/api/alunos")
+        String corpo = rest.post().uri("/api/alunos")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"usuarioId\":" + usuarioId + ",\"cpf\":\"1" + numeros + "\",\"matricula\":\"2" + numeros
+                .body("{\"usuario\":{\"nome\":\"Aluno Submissao\",\"email\":\"al." + sufixoUnico()
+                        + "@upe.br\",\"senha\":\"x\"},\"cpf\":\"1" + numeros + "\",\"matricula\":\"2" + numeros
                         + "\",\"craAtual\":8.5,\"curso\":\"Sistemas de Informacao\",\"periodoAtual\":6,"
                         + "\"unidadeAcademica\":\"UPE Campus\"}")
                 .exchange()
-                .expectStatus().isEqualTo(201);
-        return usuarioId;
+                .expectStatus().isEqualTo(201)
+                .returnResult(String.class).getResponseBody();
+        return extrairId(corpo);
     }
 
     private Long criarProfessor(String emailPrefixo) {
@@ -401,15 +398,20 @@ class SubmissaoApiTest {
 
     @Test
     void enviar_semPerfilDeAluno_retorna400() {
-        // usuário ALUNO SEM perfil (sem POST /api/alunos) — RN09 não tem mérito a copiar
-        String usuarioCorpo = rest.post().uri("/api/usuarios")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body("{\"nome\":\"Aluno Sem Perfil\",\"email\":\"al.sem." + sufixoUnico()
-                        + "@upe.br\",\"senha\":\"x\",\"funcao\":\"ALUNO\"}")
-                .exchange()
-                .expectStatus().isEqualTo(201)
-                .returnResult(String.class).getResponseBody();
-        Long alunoId = extrairId(usuarioCorpo);
+        // Issue #26: a API já não permite criar ALUNO sem perfil — POST /api/usuarios recusa
+        // funcao=ALUNO e POST /api/alunos sempre nasce com o perfil. O guard do serviço
+        // continua existindo para dados legados: aqui o usuário é criado direto no banco.
+        Long alunoId = new TransactionTemplate(tm).execute(status -> {
+            Usuario u = new Usuario();
+            u.setNome("Aluno Sem Perfil");
+            u.setEmail("al.sem." + sufixoUnico() + "@upe.br");
+            u.setSenhaHash("x");
+            u.setFuncao(FuncaoUsuario.ALUNO);
+            u.setCriadoEm(LocalDateTime.now());
+            em.persist(u);
+            em.flush();
+            return u.getId();
+        });
 
         Long editalId = criarEditalAberto(criarPrograma()); // sem perguntas/exigências → RN12 ok
         Long submissaoId = putTermoAceite(alunoId, submeter(alunoId, editalId));
