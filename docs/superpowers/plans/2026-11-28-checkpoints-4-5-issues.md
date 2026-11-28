@@ -3,6 +3,8 @@
 **Data:** 2026-11-28 · **Times:** back-end `sgba-backend` · front-end `Mur1love/SGBA-Frontend`
 **Fonte dos critérios:** PDF da disciplina (`Avaliação (1).pdf`) + `requisitos.md` do front-end (RF/RNF/RN) + `docs/decisoes-checkpoint3.md` (D1–D9).
 
+> **Numeração no GitHub:** as 13 issues foram criadas no repo `DaviidCarvallho/Sistema-de-Gerenciamento-de-Cadastro-de-Bolsas-e-Auxlios-da-UPE` como **#13 a #25** (os números #7–#12 já estavam consumidos pelos PRs do cp3). As issues do cp3 continuam sendo #1–#6. Os dois milestones criados são **"Checkpoint 4 — Tratamento de Erros e Segurança"** e **"Checkpoint 5 — Integração Final + Arguição"**.
+
 ---
 
 ## 1. Diagnóstico: o que já está pronto e o que falta
@@ -72,59 +74,59 @@
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#8** | Autenticação por sessão + Spring Security (RBAC) | **P1** Mur1love | — |
-| **#7** | Bean Validation nos DTOs (`@Valid` nos controllers) | **P2** julianaandrade123 | — |
-| **#13** | PDF do formulário de inscrição (RF10/RNF05) | **P3** DaviidCarvallho | — |
-| **#15** | Front: cliente HTTP + sessão + login real | **P4** jaircalado | — (contrato do login definido na issue) |
+| **#14** | Autenticação por sessão + Spring Security (RBAC) | **P1** Mur1love | — |
+| **#13** | Bean Validation nos DTOs (`@Valid` nos controllers) | **P2** julianaandrade123 | — |
+| **#19** | PDF do formulário de inscrição (RF10/RNF05) | **P3** DaviidCarvallho | — |
+| **#21** | Front: cliente HTTP + sessão + login real | **P4** jaircalado | — (contrato do login definido na issue) |
 
 ### Onda 2 — integração da segurança + extras (paralelo)
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#10** | Trocar `X-Usuario-Id` por usuário autenticado + `@PreAuthorize` | **P1** Mur1love | #8 (merge) |
-| **#9** | Tratamento de erros centralizado completo + CORS | **P2** julianaandrade123 | — |
-| **#14** | Exportação CSV de submissões (RF18) | **P3** DaviidCarvallho | — |
-| **#16** | Front: telas do aluno na API real | **P4** jaircalado | #15 (merge) |
+| **#16** | Trocar `X-Usuario-Id` por usuário autenticado + `@PreAuthorize` | **P1** Mur1love | #14 (merge) |
+| **#15** | Tratamento de erros centralizado completo + CORS | **P2** julianaandrade123 | — |
+| **#20** | Exportação CSV de submissões (RF18) | **P3** DaviidCarvallho | — |
+| **#22** | Front: telas do aluno na API real | **P4** jaircalado | #21 (merge) |
 
 ### Onda 3 — provas e telas restantes (paralelo)
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#11** | Seed com credenciais reais + suíte de testes (400/401/403/404) | **P2** julianaandrade123 | #7, #8, #9, #10 (merge) |
-| **#12** | Evidência do cp4: coleção Insomnia de segurança + roteiro de demo | **P4** jaircalado | #7, #8, #9, #10 (merge) |
-| **#17** | Front: telas do gerenciador na API real | **P3** DaviidCarvallho | #15 (merge) |
-| **#19** | Documentação da arquitetura + roteiro de arguição + ajustes ao vivo | **P1** Mur1love | #8, #10 (merge) |
+| **#17** | Seed com credenciais reais + suíte de testes (400/401/403/404) | **P2** julianaandrade123 | #13, #14, #15, #16 (merge) |
+| **#18** | Evidência do cp4: coleção Insomnia de segurança + roteiro de demo | **P4** jaircalado | #13, #14, #15, #16 (merge) |
+| **#23** | Front: telas do gerenciador na API real | **P3** DaviidCarvallho | #21 (merge) |
+| **#25** | Documentação da arquitetura + roteiro de arguição + ajustes ao vivo | **P1** Mur1love | #14, #16 (merge) |
 
 ### Onda 4 — fechamento
 
 | Issue | Título | Dono | Bloqueio real |
 |---|---|---|---|
-| **#18** | Fluxos ponta a ponta + evidências visuais do cp5 | **P4** + apoio P1/P3 | #16, #17 (merge) |
+| **#24** | Fluxos ponta a ponta + evidências visuais do cp5 | **P4** + apoio P1/P3 | #22, #23 (merge) |
 
 ### Mapa de dependências
 
 ```
-#8 ──► #10 ──┬──► #11
-             ├──► #12
-#7 ──────────┘
-#9 ─────────► #11, #12
-#15 ──► #16 ──┬──► #18
-       └──► #17 ─┘
-#13, #14  (independentes)
-#19 (depende de #8 + #10 para descrever a arquitetura final)
+#14 ──► #16 ──┬──► #17
+             ├──► #18
+#13 ──────────┘
+#15 ─────────► #17, #18
+#21 ──► #22 ──┬──► #24
+       └──► #23 ─┘
+#19, #20  (independentes)
+#25 (depende de #14 + #16 para descrever a arquitetura final)
 ```
 
 ### Conflitos de merge previstos e como evitá-los
 
 | Arquivo | Issues que tocam | Regra |
 |---|---|---|
-| `controller/**` | #7 (anota `@Valid`), #10 (troca o header) | **Dono único por arquivo**: #7 e #10 mexem nos mesmos métodos. Regra: quem fizer #10 roda `git merge main` antes de abrir o PR e resolve mantendo as duas alterações. |
-| `config/GlobalExceptionHandler.java` | #9 (dona) | #7 **não** cria handler: só adiciona as anotações. O handler de `MethodArgumentNotValidException` entra em #9. |
-| `config/DevSeedData.java` | #11 (dona) | #8 só toca `Usuario.senhaHash`/`UsuarioService`, não o seed. |
-| `dto/**` | #7 (dona), #8 (novos DTOs de auth) | #8 cria `dto/AuthRequest.java` / `dto/AuthResponse.java` (arquivos novos, sem sobreposição). |
-| `service/UsuarioService.java` | #8 (dona) | #7 não toca service — a validação é declarativa no DTO. |
-| `config/SecurityConfig.java` | #8 (dona) | #9 não toca: o CORS vai em `config/CorsConfig.java` (arquivo novo). |
-| Front `src/api/**` | #15 (dona) | #16 e #17 só consomem `src/api/**`; se o cliente ainda não estiver mergeado, criam um stub local com a mesma assinatura. |
+| `controller/**` | #13 (anota `@Valid`), #16 (troca o header) | **Dono único por arquivo**: #13 e #16 mexem nos mesmos métodos. Regra: quem fizer #16 roda `git merge main` antes de abrir o PR e resolve mantendo as duas alterações. |
+| `config/GlobalExceptionHandler.java` | #15 (dona) | #13 **não** cria handler: só adiciona as anotações. O handler de `MethodArgumentNotValidException` entra em #15. |
+| `config/DevSeedData.java` | #17 (dona) | #14 só toca `Usuario.senhaHash`/`UsuarioService`, não o seed. |
+| `dto/**` | #13 (dona), #14 (novos DTOs de auth) | #14 cria `dto/AuthRequest.java` / `dto/AuthResponse.java` (arquivos novos, sem sobreposição). |
+| `service/UsuarioService.java` | #14 (dona) | #13 não toca service — a validação é declarativa no DTO. |
+| `config/SecurityConfig.java` | #14 (dona) | #15 não toca: o CORS vai em `config/CorsConfig.java` (arquivo novo). |
+| Front `src/api/**` | #21 (dona) | #22 e #23 só consomem `src/api/**`; se o cliente ainda não estiver mergeado, criam um stub local com a mesma assinatura. |
 
 ---
 
@@ -134,27 +136,27 @@
 
 | Critério | Issue | Como fica demonstrado |
 |---|---|---|
-| Validação de dados | **#7** | `@NotNull/@NotBlank/@Size/@Email` nos DTOs + `@Valid` nos controllers + validação de campo cruzado da RN11 (`tipoDocumento=OUTRO` ⇒ `descricaoPersonalizada` obrigatória) |
-| Tratamento centralizado + status corretos | **#9** | `@RestControllerAdvice` cobrindo 400 (payload inválido, multipart, upload grande, tipo não suportado), 401, 403, 404, 409 — todos no corpo `{status, erro, mensagem}` |
-| Autenticação | **#8** | `POST /api/auth/login` com BCrypt + sessão + `GET /api/auth/me` |
-| Autorização | **#8** + **#10** | `@PreAuthorize` por `ROLE_ALUNO/ROLE_PROFESSOR/ROLE_GERENCIADOR` (RNF03) nas rotas e nos métodos; `X-Usuario-Id` eliminado — o usuário vem do `SecurityContext` |
-| Evidência (dado inválido / acesso sem permissão) | **#11** + **#12** | Suíte de testes automatizada + coleção Insomnia com os casos de erro e roteiro de demo |
+| Validação de dados | **#13** | `@NotNull/@NotBlank/@Size/@Email` nos DTOs + `@Valid` nos controllers + validação de campo cruzado da RN11 (`tipoDocumento=OUTRO` ⇒ `descricaoPersonalizada` obrigatória) |
+| Tratamento centralizado + status corretos | **#15** | `@RestControllerAdvice` cobrindo 400 (payload inválido, multipart, upload grande, tipo não suportado), 401, 403, 404, 409 — todos no corpo `{status, erro, mensagem}` |
+| Autenticação | **#14** | `POST /api/auth/login` com BCrypt + sessão + `GET /api/auth/me` |
+| Autorização | **#14** + **#16** | `@PreAuthorize` por `ROLE_ALUNO/ROLE_PROFESSOR/ROLE_GERENCIADOR` (RNF03) nas rotas e nos métodos; `X-Usuario-Id` eliminado — o usuário vem do `SecurityContext` |
+| Evidência (dado inválido / acesso sem permissão) | **#17** + **#18** | Suíte de testes automatizada + coleção Insomnia com os casos de erro e roteiro de demo |
 
 ### Checkpoint 5 (30%) — 4 critérios
 
 | Critério | Issue | Como fica demonstrado |
 |---|---|---|
-| Front-end integrado ao back-end real | **#15**, **#16**, **#17** | `data/mock.ts` sai de cena; `src/api/**` fala com `localhost:8080` via proxy do Vite; sessão e CSRF tratados |
-| Principais fluxos do Figma ponta a ponta | **#18** | Aluno: login → catálogo → candidatura (wizard) → envio → upload → acompanhamento. Gerenciador: login → painel → avaliação → mudança de status → notificação chega ao aluno |
-| Explicação da arquitetura | **#19** | `docs/arquitetura.md` (camada a camada, onde está cada RN) + roteiro de arguição de 8 min |
-| Pequeno ajuste ao vivo no código | **#19** | 3 ajustes pré-preparados (validar campo novo, adicionar transição de status, incluir coluna no CSV) com runbook de execução em ≤ 2 min |
+| Front-end integrado ao back-end real | **#21**, **#22**, **#23** | `data/mock.ts` sai de cena; `src/api/**` fala com `localhost:8080` via proxy do Vite; sessão e CSRF tratados |
+| Principais fluxos do Figma ponta a ponta | **#24** | Aluno: login → catálogo → candidatura (wizard) → envio → upload → acompanhamento. Gerenciador: login → painel → avaliação → mudança de status → notificação chega ao aluno |
+| Explicação da arquitetura | **#25** | `docs/arquitetura.md` (camada a camada, onde está cada RN) + roteiro de arguição de 8 min |
+| Pequeno ajuste ao vivo no código | **#25** | 3 ajustes pré-preparados (validar campo novo, adicionar transição de status, incluir coluna no CSV) com runbook de execução em ≤ 2 min |
 
 ### Bônus do DRS (fora da nota dos checkpoints, mas no escopo pedido)
 
 | Requisito | Issue |
 |---|---|
-| RF10 + RNF05 (PDF do formulário) | **#13** |
-| RF18 (exportação CSV) | **#14** |
+| RF10 + RNF05 (PDF do formulário) | **#19** |
+| RF18 (exportação CSV) | **#20** |
 
 ---
 
@@ -162,12 +164,12 @@
 
 | Risco | Mitigação |
 |---|---|
-| CSRF quebrando o front (sessão por cookie) | #8 define `CookieCsrfTokenRepository.withHttpOnlyFalse()` e publica o contrato; #15 implementa o envio do header `X-XSRF-TOKEN` |
-| CORS com `allowCredentials` e origem `*` (erro clássico) | #9 exige `allowedOrigins` explícito; o front usa proxy do Vite em dev |
+| CSRF quebrando o front (sessão por cookie) | #14 define `CookieCsrfTokenRepository.withHttpOnlyFalse()` e publica o contrato; #21 implementa o envio do header `X-XSRF-TOKEN` |
+| CORS com `allowCredentials` e origem `*` (erro clássico) | #15 exige `allowedOrigins` explícito; o front usa proxy do Vite em dev |
 | `devise`/troca do header quebrando os services | D1 já previa: as assinaturas dos services **não mudam** — só a origem do `usuarioId` (controller) |
-| Escopo do front maior que o tempo | #16 e #17 são fatiados por perfil (aluno / gerenciador); se apertar, #17 entrega primeiro os 2 fluxos do critério (painel + avaliar) |
-| "Ajuste ao vivo" travar na arguição | #19 entrega os 3 ajustes **já implementados e commitados** como branches/PRs de um arquivo cada — na hora basta abrir o PR e dizer o que mudou |
-| Semana corrida no fim do semestre | A ordem das ondas põe os **critérios de nota** (#7, #8, #9, #10, #11, #12, #15–#18) antes dos extras (#13, #14) — se o tempo acabar, os extras são os primeiros a sair |
+| Escopo do front maior que o tempo | #22 e #23 são fatiados por perfil (aluno / gerenciador); se apertar, #23 entrega primeiro os 2 fluxos do critério (painel + avaliar) |
+| "Ajuste ao vivo" travar na arguição | #25 entrega os 3 ajustes **já implementados e commitados** como branches/PRs de um arquivo cada — na hora basta abrir o PR e dizer o que mudou |
+| Semana corrida no fim do semestre | A ordem das ondas põe os **critérios de nota** (#13, #14, #15, #16, #17, #18, #21–#24) antes dos extras (#19, #20) — se o tempo acabar, os extras são os primeiros a sair |
 
 ---
 
