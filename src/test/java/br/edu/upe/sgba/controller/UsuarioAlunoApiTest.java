@@ -14,6 +14,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+/**
+ * Issue #26 — criação de aluno em endpoint único.
+ *
+ * <p>Contrato novo: {@code POST /api/alunos} cria a identidade ({@code usuario}
+ * aninhado, papel fixo ALUNO) <b>e</b> o perfil de aluno na mesma transação;
+ * {@code POST /api/usuarios} deixa de aceitar {@code funcao=ALUNO}.</p>
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class UsuarioAlunoApiTest {
@@ -40,6 +47,14 @@ class UsuarioAlunoApiTest {
         return "{\"nome\":\"Teste\",\"email\":\"" + email + "\",\"senha\":\"123456\",\"funcao\":\"" + funcao + "\"}";
     }
 
+    /** Payload do POST /api/alunos: identidade aninhada + dados do perfil. */
+    private static String jsonAluno(String email, String cpf, String matricula) {
+        return "{\"usuario\":{\"nome\":\"Aluno Teste\",\"email\":\"" + email + "\",\"senha\":\"123456\"},"
+                + "\"cpf\":\"" + cpf + "\",\"matricula\":\"" + matricula + "\","
+                + "\"curso\":\"Sistemas de Informacao\",\"craAtual\":8.5,"
+                + "\"endereco\":{\"cidade\":\"Recife\",\"uf\":\"PE\"}}";
+    }
+
     private long criarUsuario(String email, String funcao) {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -47,35 +62,60 @@ class UsuarioAlunoApiTest {
                 .exchange()
                 .expectStatus().isEqualTo(201)
                 .returnResult(String.class).getResponseBody();
-        Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(corpo);
-        assertTrue(m.find());
+        return idDoCorpo(corpo);
+    }
+
+    private static long idDoCorpo(String corpo) {
+        // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
+        Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
+        assertTrue(m.find(), "id não encontrado no corpo: " + corpo);
         return Long.parseLong(m.group(1));
     }
 
-    private String jsonAluno(long usuarioId, String cpf, String matricula) {
-        return "{\"usuarioId\":" + usuarioId + ",\"cpf\":\"" + cpf + "\",\"matricula\":\"" + matricula
-                + "\",\"curso\":\"Sistemas de Informacao\",\"craAtual\":8.5,"
-                + "\"endereco\":{\"cidade\":\"Recife\",\"uf\":\"PE\"}}";
-    }
+    // ================= POST /api/usuarios =================
 
     @Test
-    void criarUsuario_valido_retorna201ComLocationESemSenha() {
+    void criarUsuario_comFuncaoProfessor_retorna201ComLocationESemSenha() {
         String email = emailUnico();
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonUsuario(email, "ALUNO"))
+                .body(jsonUsuario(email, "PROFESSOR"))
                 .exchange()
                 .expectStatus().isEqualTo(201)
                 .expectHeader().exists("Location")
                 .expectBody()
                 .jsonPath("$.email").isEqualTo(email)
+                .jsonPath("$.funcao").isEqualTo("PROFESSOR")
                 .jsonPath("$.senha").doesNotExist()
                 .jsonPath("$.senhaHash").doesNotExist();
     }
 
     @Test
+    void criarUsuario_comFuncaoGerenciador_retorna201() {
+        rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonUsuario(emailUnico(), "GERENCIADOR"))
+                .exchange()
+                .expectStatus().isEqualTo(201);
+    }
+
+    /** Issue #26: o perfil de aluno só nasce via POST /api/alunos. */
+    @Test
+    void criarUsuario_comFuncaoAluno_retorna400ApontandoParaApiAlunos() {
+        RestTestClient.ResponseSpec spec = rest.post().uri("/api/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(jsonUsuario(emailUnico(), "ALUNO"))
+                .exchange();
+
+        spec.expectStatus().isEqualTo(400);
+        spec.expectBody().jsonPath("$.erro").isEqualTo("ALUNO_NAO_PERMITIDO_EM_USUARIOS");
+
+        String corpo = spec.returnResult(String.class).getResponseBody();
+        assertTrue(corpo.contains("/api/alunos"), "a mensagem deve apontar para o endpoint do aluno: " + corpo);
+    }
+
+    @Test
     void criarUsuario_emailForaDoDominio_retorna400Rn01() {
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonUsuario("fulano@gmail.com", "ALUNO"))
+                .body(jsonUsuario("fulano@gmail.com", "PROFESSOR"))
                 .exchange()
                 .expectStatus().isEqualTo(400)
                 .expectBody()
@@ -85,9 +125,9 @@ class UsuarioAlunoApiTest {
     @Test
     void criarUsuario_emailDuplicado_retorna409() {
         String email = emailUnico();
-        criarUsuario(email, "ALUNO");
+        criarUsuario(email, "PROFESSOR");
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonUsuario(email, "ALUNO"))
+                .body(jsonUsuario(email, "PROFESSOR"))
                 .exchange()
                 .expectStatus().isEqualTo(409)
                 .expectBody()
@@ -124,44 +164,149 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$[?(@.email=='" + email + "')]").exists();
     }
 
+    // ================= POST /api/alunos =================
+
     @Test
-    void criarAluno_valido_usaMesmoIdDoUsuarioEBloqueiaDuplicatas() {
-        long uid = criarUsuario(emailUnico(), "ALUNO");
-        String cpf = numeroUnico(100_000_000_000L);
-        String matricula = numeroUnico(100_000_000L);
+    void criarAluno_valido_criaUsuarioEPerfilNoMesmoId() {
+        String email = emailUnico();
+        RestTestClient.ResponseSpec spec = rest.post().uri("/api/alunos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(email, numeroUnico(100_000_000_000L), numeroUnico(100_000_000L)))
+                .exchange();
 
-        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonAluno(uid, cpf, matricula))
+        spec.expectStatus().isEqualTo(201);
+        spec.expectHeader().exists("Location");
+        spec.expectBody()
+                .jsonPath("$.cpf").exists()
+                .jsonPath("$.matricula").exists();
+
+        long id = idDoCorpo(spec.returnResult(String.class).getResponseBody());
+
+        // a identidade nasce junto, com o papel ALUNO e o e-mail informado
+        rest.get().uri("/api/usuarios/" + id)
                 .exchange()
-                .expectStatus().isEqualTo(201)
-                .expectHeader().exists("Location")
+                .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.usuarioId").isEqualTo(uid);
+                .jsonPath("$.email").isEqualTo(email)
+                .jsonPath("$.funcao").isEqualTo("ALUNO");
 
-        // mesmo usuário de novo → 409 ALUNO_JA_EXISTENTE
-        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonAluno(uid, cpf, matricula))
+        // e o perfil está linked no mesmo id (@MapsId)
+        rest.get().uri("/api/alunos/" + id)
                 .exchange()
-                .expectStatus().isEqualTo(409)
-                .expectBody().jsonPath("$.erro").isEqualTo("ALUNO_JA_EXISTENTE");
-
-        // outro usuário com o mesmo CPF → 409 CPF_JA_CADASTRADO
-        long outro = criarUsuario(emailUnico(), "ALUNO");
-        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonAluno(outro, cpf, numeroUnico(100_000_000L)))
-                .exchange()
-                .expectStatus().isEqualTo(409)
-                .expectBody().jsonPath("$.erro").isEqualTo("CPF_JA_CADASTRADO");
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.usuarioId").isEqualTo(id);
     }
 
     @Test
-    void criarAluno_paraUsuarioProfessor_retorna400PermissaoInsuficiente() {
-        long prof = criarUsuario(emailUnico(), "PROFESSOR");
+    void criarAluno_semDadosDoUsuario_retorna400() {
         rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
-                .body(jsonAluno(prof, numeroUnico(100_000_000_000L), numeroUnico(100_000_000L)))
+                .body("{\"cpf\":\"" + numeroUnico(100_000_000_000L) + "\",\"matricula\":\""
+                        + numeroUnico(100_000_000L) + "\",\"curso\":\"SI\"}")
                 .exchange()
                 .expectStatus().isEqualTo(400)
-                .expectBody().jsonPath("$.erro").isEqualTo("PERMISSAO_INSUFICIENTE");
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
+    }
+
+    @Test
+    void criarAluno_emailForaDoDominio_retorna400Rn01() {
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno("fulano@gmail.com", numeroUnico(100_000_000_000L), numeroUnico(100_000_000L)))
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("EMAIL_INSTITUCIONAL_INVALIDO");
+    }
+
+    @Test
+    void criarAluno_emailDuplicado_retorna409() {
+        String email = emailUnico();
+        criarUsuario(email, "PROFESSOR");
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(email, numeroUnico(100_000_000_000L), numeroUnico(100_000_000L)))
+                .exchange()
+                .expectStatus().isEqualTo(409)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("EMAIL_JA_CADASTRADO");
+    }
+
+    @Test
+    void criarAluno_cpfInvalido_retorna400() {
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(emailUnico(), "123", numeroUnico(100_000_000L)))
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
+    }
+
+    @Test
+    void criarAluno_cpfDuplicado_retorna409ENaoDeixaUsuarioOrfao() {
+        String cpf = numeroUnico(100_000_000_000L);
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(emailUnico(), cpf, numeroUnico(100_000_000L)))
+                .exchange()
+                .expectStatus().isEqualTo(201);
+
+        String emailDoSegundo = emailUnico();
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(emailDoSegundo, cpf, numeroUnico(100_000_000L)))
+                .exchange()
+                .expectStatus().isEqualTo(409)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("CPF_JA_CADASTRADO");
+
+        // atomicidade: o usuário do 2º aluno NÃO pode ter sobrado no banco
+        // (a criação do usuário e do perfil é uma transação só)
+        rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonUsuario(emailDoSegundo, "PROFESSOR"))
+                .exchange()
+                .expectStatus().isEqualTo(201);
+    }
+
+    @Test
+    void criarAluno_matriculaDuplicada_retorna409() {
+        String matricula = numeroUnico(100_000_000L);
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(emailUnico(), numeroUnico(100_000_000_000L), matricula))
+                .exchange()
+                .expectStatus().isEqualTo(201);
+
+        rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(emailUnico(), numeroUnico(100_000_000_000L), matricula))
+                .exchange()
+                .expectStatus().isEqualTo(409)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("MATRICULA_JA_CADASTRADA");
+    }
+
+    // ================= PUT /api/alunos =================
+
+    @Test
+    void atualizarAluno_parcial_atualizaCamposEIgnoraDadosDoUsuario() {
+        String email = emailUnico();
+        RestTestClient.ResponseSpec spec = rest.post().uri("/api/alunos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(jsonAluno(email, numeroUnico(100_000_000_000L), numeroUnico(100_000_000L)))
+                .exchange();
+        spec.expectStatus().isEqualTo(201);
+        long id = idDoCorpo(spec.returnResult(String.class).getResponseBody());
+
+        rest.put().uri("/api/alunos/" + id).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"craAtual\":8.0,\"usuario\":{\"nome\":\"Outro\",\"email\":\"outro@upe.br\",\"senha\":\"999\"}}")
+                .exchange()
+                .expectStatus().isEqualTo(200)
+                .expectBody()
+                .jsonPath("$.craAtual").isEqualTo(8.0);
+
+        // o bloco 'usuario' é ignorado no PUT — credenciais são de PUT /api/usuarios
+        rest.get().uri("/api/usuarios/" + id)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.email").isEqualTo(email)
+                .jsonPath("$.nome").isEqualTo("Aluno Teste");
     }
 
     @Test

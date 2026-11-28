@@ -3,9 +3,9 @@ package br.edu.upe.sgba.service;
 import br.edu.upe.sgba.dto.AlunoResponse;
 import br.edu.upe.sgba.dto.AlunoUpsertRequest;
 import br.edu.upe.sgba.dto.EnderecoDto;
+import br.edu.upe.sgba.dto.UsuarioCadastroRequest;
 import br.edu.upe.sgba.entity.Aluno;
 import br.edu.upe.sgba.entity.Usuario;
-import br.edu.upe.sgba.entity.enums.FuncaoUsuario;
 import br.edu.upe.sgba.exception.RecursoNaoEncontradoException;
 import br.edu.upe.sgba.exception.RegraNegocioException;
 import br.edu.upe.sgba.repository.AlunoRepository;
@@ -23,16 +23,25 @@ public class AlunoService {
     private final AlunoRepository alunoRepository;
     private final UsuarioService usuarioService;
 
+    /**
+     * Issue #26 — cria o aluno em uma chamada só: a identidade ({@code usuario}) e o
+     * perfil de aluno nascem na <b>mesma transação</b>.
+     *
+     * <p>Se qualquer campo do perfil for inválido (CPF duplicado, e-mail fora do
+     * domínio, ...), o usuário criado é desfeito — não sobra usuário órfão.</p>
+     */
     @Transactional
     public AlunoResponse criar(AlunoUpsertRequest req) {
-        if (req.usuarioId() == null) {
-            throw Validacao.argumentoInvalido("O campo 'usuarioId' é obrigatório");
+        UsuarioCadastroRequest dados = req.usuario();
+        if (dados == null) {
+            throw Validacao.argumentoInvalido(
+                    "O campo 'usuario' é obrigatório (nome, email e senha do aluno)");
         }
-        Usuario usuario = usuarioService.exigeFuncao(req.usuarioId(), FuncaoUsuario.ALUNO); // 404 / 400
-        if (alunoRepository.existsById(usuario.getId())) {
-            throw new RegraNegocioException("ALUNO_JA_EXISTENTE", "Este usuário já possui perfil de aluno");
-        }
-        // obrigatórios do DER (colunas not null)
+
+        // 1) identidade — valida (RN01, e-mail único) e grava o usuário
+        Usuario usuario = usuarioService.criarAluno(dados);
+
+        // 2) perfil — obrigatórios do DER (colunas not null); erro aqui desfaz o passo 1
         Validacao.obrigatorio(req.cpf(), "cpf", 14);
         Validacao.obrigatorio(req.matricula(), "matricula", 20);
         Validacao.obrigatorio(req.curso(), "curso", 100);

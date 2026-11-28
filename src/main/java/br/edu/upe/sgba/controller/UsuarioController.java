@@ -23,6 +23,14 @@ import br.edu.upe.sgba.exception.RegraNegocioException;
 import br.edu.upe.sgba.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Identidade dos usuários (nome, e-mail, senha, papel) — D1/D2.
+ *
+ * <p><b>Issue #26:</b> {@code POST} cria apenas {@code PROFESSOR} e
+ * {@code GERENCIADOR} (perfis sem tabela própria). {@code funcao=ALUNO} responde
+ * <b>400</b> {@code ALUNO_NAO_PERMITIDO_EM_USUARIOS} — o aluno (identidade + perfil)
+ * nasce em {@code POST /api/alunos}.</p>
+ */
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor

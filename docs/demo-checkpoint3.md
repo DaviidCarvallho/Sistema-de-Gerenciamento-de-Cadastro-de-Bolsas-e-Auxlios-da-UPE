@@ -16,7 +16,7 @@ No log, procure `[DevSeedData] Seed aplicado` e confira os ids: **aluno=1 · pro
 
 **Importar:** Insomnia → *Import* → *File* → `docs/insomnia/sgba-essencial.insomnia.json`. O environment **`dev (seed)`** já vem populado (`baseUrl=http://localhost:8080`, `alunoId=1`, `professorId=2`, `gerenciadorId=3`, `programaId=1`, `editalAId=1`, `perguntaAId=1`, `submissaoId=1`, `documentoId=1`, `notificacaoId=1`).
 
-> **Ordem importa:** rode os módulos 1→7 na sequência das pastas. A criação do usuário no bloco 1 gera o `usuarioId=4` que o bloco 2 usa; o envio do bloco 5 gera a notificação que o bloco 7 lista.
+> **Ordem importa:** rode os módulos 1→7 na sequência das pastas. O bloco 2 cria o aluno em **uma chamada** (Issue #26) e devolve o `usuarioId=5` em banco limpo — o professor criado no bloco 1 fica com o **4**. O envio do bloco 5 gera a notificação que o bloco 7 lista.
 
 ---
 
@@ -28,7 +28,7 @@ Pasta **Usuários**.
 |---|---------|--------------|
 | 1 | `GET /api/usuarios?funcao=PROFESSOR` | **200** — lista/filtro por papel (retorna o professor do seed, id 2) |
 | 2 | `GET /api/usuarios/{alunoId}` (id 1) | **200** — detalhe: `nome`, `email` institucional, `funcao=ALUNO` |
-| 3 | `POST /api/usuarios` — `novo@upe.br`, `funcao=ALUNO` | **201** + `Location` — **anote: usuário criado com id 4** |
+| 3 | `POST /api/usuarios` — `novo.prof@upe.br`, `funcao=PROFESSOR` | **201** + `Location` — **anote: usuário criado com id 4** · tentar o mesmo POST com `funcao=ALUNO` → **400** `ALUNO_NAO_PERMITIDO_EM_USUARIOS` (Issue #26) |
 | 4 | `PUT /api/usuarios/{alunoId}` (id 1) — body só `{"nome": ...}` | **200** — update **parcial**: só `nome` muda; `email`/`funcao` intactos (`atualizadoEm` preenchido) |
 
 *Fala:* tabela `usuarios` guarda a identidade (nome, e-mail, senha hash, papel); e-mail institucional e filtro por papel saem de consultas de negócio no repository.
@@ -40,7 +40,7 @@ Pasta **Alunos**. Perfil acadêmico **1:1 com `MapsId`** — a tabela `alunos` *
 | # | Request | Demonstração |
 |---|---------|--------------|
 | 1 | `GET /api/alunos/{alunoId}` (id 1, seed) | **200** — perfil: `cpf`, `matricula`, `curso`, **`craAtual=8.50`** |
-| 2 | `POST /api/alunos` — body com `usuarioId=4` | **201** — **prova do `MapsId`: o id do aluno é o mesmo do usuário (4)**; duplicar o request → **409** `ALUNO_JA_EXISTENTE` (1 perfil por usuário) |
+| 2 | `POST /api/alunos` — body com `usuario` aninhado (nome/e-mail/senha) | **201** — **uma chamada só (Issue #26)**: cria o usuário **e** o perfil — **prova do `MapsId`: o `usuarioId` da resposta é o mesmo id do usuário (5 em banco limpo — o professor do bloco 1 ficou com o 4)**; repetir com o mesmo e-mail → **409** `EMAIL_JA_CADASTRADO` |
 
 *Fala:* sem nome/e-mail no cadastro de aluno porque já são do usuário — normalização, uma PK compartilhada (`alunos.usuario_id` é PK **e** FK).
 
@@ -112,7 +112,7 @@ Pasta **Notificações**. Header **`X-Usuario-Id: 1`** (aluno).
 
 | Critério | Prova neste roteiro |
 |----------|---------------------|
-| **C1** — Entidades ↔ DER | Bloco 2: usuário criado (4) → aluno com **o mesmo id** (`MapsId`); protocolo null → preenchido no envio (bloco 5) |
+| **C1** — Entidades ↔ DER | Bloco 2: usuário criado (5 em banco limpo) → aluno com **o mesmo id** (`MapsId`); protocolo null → preenchido no envio (bloco 5) |
 | **C2** — Repositories Spring Data com consultas de negócio | Blocos 1/3: filtro por função, paginação, `/abertos` por janela |
 | **C3** — Regras nos Services (nada de `if` no controller) | Bloco 5: protocolo RN02, snapshot RN09, notificação RF17 na mesma transação |
 | **C4** — Controllers HTTP coerentes | 201+`Location` nos POSTs · 200 nos GET/PUT/PATCH · D2 `{status, erro, mensagem}` nos erros (plano B) |
