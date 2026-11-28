@@ -189,7 +189,7 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "POST /api/alunos",
-      "description": "Esperado: 201 — identidade + perfil em uma chamada (Issue #26). O usuarioId da resposta é o id do usuário (MapsId) — em banco limpo, 4.\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
+      "description": "Esperado: 201 — identidade + perfil em uma chamada (Issue #26). O usuarioId da resposta é o id do usuário (MapsId) — em banco limpo, 5 (o professor do passo anterior fica com o 4).\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/alunos",
       "body": {
