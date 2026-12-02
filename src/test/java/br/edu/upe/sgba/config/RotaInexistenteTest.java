@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.config;
 
+import br.edu.upe.sgba.support.AuthTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,11 +21,14 @@ class RotaInexistenteTest {
     @LocalServerPort
     private int porta;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationContext ctx;
+
     private RestTestClient rest;
 
     @BeforeEach
     void setUp() {
-        rest = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
+        rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
     @Test

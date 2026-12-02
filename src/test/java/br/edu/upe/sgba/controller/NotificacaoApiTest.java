@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import br.edu.upe.sgba.support.AuthTestSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,11 +24,14 @@ class NotificacaoApiTest {
     @Autowired
     private org.springframework.transaction.PlatformTransactionManager tm;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationContext ctx;
+
     private RestTestClient rest;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
-        rest = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
+        rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
     /** Issue #26 — aluno em uma chamada só (identidade + perfil); o id é o usuarioId. */
