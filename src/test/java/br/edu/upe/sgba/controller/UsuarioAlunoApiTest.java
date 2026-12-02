@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import br.edu.upe.sgba.support.AuthTestSupport;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
@@ -28,11 +29,14 @@ class UsuarioAlunoApiTest {
     @LocalServerPort
     private int porta;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationContext ctx;
+
     private RestTestClient rest;
 
     @BeforeEach
     void setUp() {
-        rest = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
+        rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
     private static String emailUnico() {

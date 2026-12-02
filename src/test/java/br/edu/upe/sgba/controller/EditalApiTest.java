@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import br.edu.upe.sgba.support.AuthTestSupport;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -44,11 +45,14 @@ class EditalApiTest {
     @Autowired
     private PlatformTransactionManager tm;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.context.ApplicationContext ctx;
+
     private RestTestClient rest;
 
     @BeforeEach
     void setUp() {
-        rest = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
+        rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
     // ------------------------------ helpers ------------------------------
