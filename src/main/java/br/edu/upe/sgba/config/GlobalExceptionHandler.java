@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -132,5 +135,32 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(400, "ARQUIVO_MUITO_GRANDE",
                         "O arquivo excede o tamanho máximo permitido"));
+    }
+
+    /** {@code Content-Type} não aceito pelo endpoint (ex.: text/plain num endpoint JSON) → 415. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaTypeNaoSuportado(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(new ErrorResponse(415, "MEDIA_TYPE_NAO_SUPORTADO",
+                        "Content-Type não suportado; use application/json"));
+    }
+
+    /**
+     * Papel insuficiente lançado dentro do controller (ex.: {@code @PreAuthorize}, Issue #16) → 403.
+     * Sem este handler o fallback {@code Exception} o transformaria em 500.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAcessoNegado(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(403, "PERMISSAO_INSUFICIENTE",
+                        "Seu perfil não permite acessar este recurso"));
+    }
+
+    /** Falta de autenticação lançada dentro do controller → 401 (mesmo corpo do entry point). */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleNaoAutenticado(AuthenticationException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse(401, "NAO_AUTENTICADO",
+                        "Autenticação necessária: faça login para continuar"));
     }
 }
