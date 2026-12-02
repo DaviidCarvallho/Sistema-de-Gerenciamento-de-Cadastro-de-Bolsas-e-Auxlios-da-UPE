@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 
@@ -40,7 +41,7 @@ public class SubmissaoController {
     @PostMapping
     public ResponseEntity<SubmissaoDetalheResponse> criar(
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
-            @RequestBody SubmissaoRascunhoRequest req) {
+            @Valid @RequestBody SubmissaoRascunhoRequest req) {
         SubmissaoDetalheResponse criada = service.criar(usuarioId, req);
         return ResponseEntity.created(URI.create("/api/submissoes/" + criada.id())).body(criada);
     }
@@ -62,7 +63,7 @@ public class SubmissaoController {
     public SubmissaoDetalheResponse atualizar(
             @PathVariable Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
-            @RequestBody SubmissaoUpdateRequest req) {
+            @Valid @RequestBody SubmissaoUpdateRequest req) {
         return service.atualizar(id, usuarioId, req);
     }
 
@@ -87,7 +88,7 @@ public class SubmissaoController {
     public SubmissaoDetalheResponse mudarStatus(
             @PathVariable Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
-            @RequestBody DecisaoRequest req) {
+            @Valid @RequestBody DecisaoRequest req) {
         return service.mudarStatus(id, usuarioId, req);
     }
 

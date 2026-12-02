@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 
 import org.springframework.http.ResponseEntity;
@@ -37,13 +38,13 @@ public class AlunoController {
     }
 
     @PostMapping
-    public ResponseEntity<AlunoResponse> criar(@RequestBody AlunoUpsertRequest req) {
+    public ResponseEntity<AlunoResponse> criar(@Valid @RequestBody AlunoUpsertRequest req) {
         AlunoResponse criado = service.criar(req);
         return ResponseEntity.created(URI.create("/api/alunos/" + criado.usuarioId())).body(criado);
     }
 
     @PutMapping("/{usuarioId}")
-    public AlunoResponse atualizar(@PathVariable Long usuarioId, @RequestBody AlunoUpsertRequest req) {
+    public AlunoResponse atualizar(@PathVariable Long usuarioId, @Valid @RequestBody AlunoUpsertRequest req) {
         return service.atualizar(usuarioId, req);
     }
 }

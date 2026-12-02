@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 
@@ -53,13 +54,13 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponse> criar(@RequestBody UsuarioCreateRequest req) {
+    public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioCreateRequest req) {
         UsuarioResponse criado = service.criar(req);
         return ResponseEntity.created(URI.create("/api/usuarios/" + criado.id())).body(criado);
     }
 
     @PutMapping("/{id}")
-    public UsuarioResponse atualizar(@PathVariable Long id, @RequestBody UsuarioUpdateRequest req) {
+    public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioUpdateRequest req) {
         return service.atualizar(id, req);
     }
 }

@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import br.edu.upe.sgba.entity.enums.Genero;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * Corpo do {@code POST /api/alunos} e do {@code PUT /api/alunos/{usuarioId}} —
@@ -21,17 +26,44 @@ import br.edu.upe.sgba.entity.enums.Genero;
  * <p>Campos nulos não alteram o valor atual; o edital não muda no PUT (ignorado).</p>
  */
 public record AlunoUpsertRequest(
+        @Valid
         UsuarioCadastroRequest usuario, // usado só no POST (criação); no PUT é ignorado
+
+        // Aceita 11 dígitos ou a máscara 000.000.000-00 (o service normaliza). Obrigatório só no POST (service).
+        @Pattern(regexp = "\\d{11}|\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}",
+                message = "O CPF deve ter 11 dígitos")
         String cpf,
+
+        @Size(max = 20, message = "O RG deve ter no máximo 20 caracteres")
         String rg,
+
         LocalDate dataNascimento,
+
+        @Size(max = 50, message = "A nacionalidade deve ter no máximo 50 caracteres")
         String nacionalidade,
+
         Genero genero,
+
+        @Size(max = 20, message = "O telefone deve ter no máximo 20 caracteres")
         String telefone,
+
+        @Size(max = 20, message = "A matrícula deve ter no máximo 20 caracteres")
         String matricula,
+
+        @Size(max = 100, message = "O curso deve ter no máximo 100 caracteres")
         String curso,
+
         Short periodoAtual,
+
+        @DecimalMin(value = "0", message = "O CRA deve estar entre 0 e 10")
+        @DecimalMax(value = "10", message = "O CRA deve estar entre 0 e 10")
         BigDecimal craAtual,
+
+        @Size(max = 50, message = "A unidade acadêmica deve ter no máximo 50 caracteres")
         String unidadeAcademica,
+
+        @Size(max = 10, message = "O semestre de ingresso deve ter no máximo 10 caracteres")
         String semestreIngresso,
+
+        @Valid
         EnderecoDto endereco) {}
