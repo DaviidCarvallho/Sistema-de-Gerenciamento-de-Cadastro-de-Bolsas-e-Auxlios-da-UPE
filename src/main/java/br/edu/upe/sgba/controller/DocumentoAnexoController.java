@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -56,7 +57,7 @@ public class DocumentoAnexoController {
     public DocumentoResponse validarStatus(
             @PathVariable Long id,
             @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
-            @RequestBody DocumentoValidacaoRequest req) {
+            @Valid @RequestBody DocumentoValidacaoRequest req) {
         return service.validarStatus(id, usuarioId, req);
     }
 }

@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import br.edu.upe.sgba.dto.ProgramaUpsertRequest;
 import br.edu.upe.sgba.dto.ProgramaResponse;
 import br.edu.upe.sgba.dto.ProgramaCatalogoResponse;
@@ -51,7 +52,7 @@ public class ProgramaBolsaController {
 
     // CADASTRAR
     @PostMapping
-    public ResponseEntity<ProgramaResponse> cadastrar(@RequestBody ProgramaUpsertRequest request) {
+    public ResponseEntity<ProgramaResponse> cadastrar(@Valid @RequestBody ProgramaUpsertRequest request) {
         ProgramaResponse response = service.cadastrar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(response.id()).toUri();
 
@@ -60,7 +61,7 @@ public class ProgramaBolsaController {
 
     // ATUALIZAR
     @PutMapping("/{id}")
-    public ResponseEntity<ProgramaResponse> atualizar(@PathVariable Long id, @RequestBody ProgramaUpsertRequest request) {
+    public ResponseEntity<ProgramaResponse> atualizar(@PathVariable Long id, @Valid @RequestBody ProgramaUpsertRequest request) {
 
         return ResponseEntity.ok(service.atualizar(id, request));
     }
@@ -71,4 +72,4 @@ public class ProgramaBolsaController {
 
         return ResponseEntity.ok(service.encerrar(id));
     }
-}
+}

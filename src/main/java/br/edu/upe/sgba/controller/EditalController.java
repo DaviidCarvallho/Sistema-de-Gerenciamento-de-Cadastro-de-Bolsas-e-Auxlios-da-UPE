@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 
 import org.springframework.data.domain.Page;
@@ -47,13 +48,13 @@ public class EditalController {
     }
 
     @PostMapping
-    public ResponseEntity<EditalResponse> criar(@RequestBody EditalUpsertRequest req) {
+    public ResponseEntity<EditalResponse> criar(@Valid @RequestBody EditalUpsertRequest req) {
         EditalResponse criado = service.criar(req);
         return ResponseEntity.created(URI.create("/api/editais/" + criado.id())).body(criado);
     }
 
     @PutMapping("/{id}")
-    public EditalResponse atualizar(@PathVariable Long id, @RequestBody EditalUpsertRequest req) {
+    public EditalResponse atualizar(@PathVariable Long id, @Valid @RequestBody EditalUpsertRequest req) {
         return service.atualizar(id, req);
     }
 

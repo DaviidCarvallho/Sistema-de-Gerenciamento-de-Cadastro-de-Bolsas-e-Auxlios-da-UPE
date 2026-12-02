@@ -1,5 +1,6 @@
 package br.edu.upe.sgba.controller;
 
+import jakarta.validation.Valid;
 import java.net.URI;
 
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class PerguntaEditalController {
     private final PerguntaEditalService service;
 
     @PostMapping
-    public ResponseEntity<PerguntaResponse> criar(@PathVariable Long editalId, @RequestBody PerguntaRequest req) {
+    public ResponseEntity<PerguntaResponse> criar(@PathVariable Long editalId, @Valid @RequestBody PerguntaRequest req) {
         PerguntaResponse criada = service.criar(editalId, req);
         return ResponseEntity.created(
                 URI.create("/api/editais/" + editalId + "/perguntas/" + criada.id())).body(criada);
@@ -32,7 +33,7 @@ public class PerguntaEditalController {
 
     @PutMapping("/{perguntaId}")
     public PerguntaResponse atualizar(@PathVariable Long editalId, @PathVariable Long perguntaId,
-                                      @RequestBody PerguntaRequest req) {
+                                      @Valid @RequestBody PerguntaRequest req) {
         return service.atualizar(editalId, perguntaId, req);
     }
 
