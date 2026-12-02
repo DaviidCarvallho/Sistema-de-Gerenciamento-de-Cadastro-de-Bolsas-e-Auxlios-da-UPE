@@ -12,7 +12,14 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Base mínima de tratamento de erro (D2 — Checkpoint 3).
@@ -28,9 +35,15 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *       → <b>400</b>.</li>
  * </ul>
  *
- * <p>O tratamento centralizado completo (Bean Validation robusto, handlers de
- * autenticação/autorização) é do Checkpoint 4 — esta base não disputa esses
- * critérios.</p>
+ * <p>Checkpoint 4 (Issue #15): completa o tratamento com Bean Validation
+ * ({@code VALIDACAO_FALHOU}), upload ({@code ARQUIVO_INVALIDO} /
+ * {@code ARQUIVO_MUITO_GRANDE}), {@code Content-Type} errado (415),
+ * autenticação/autorização (401/403) e um fallback 500 que não vaza stack trace.
+ * Este é o <b>único</b> {@code @RestControllerAdvice} do projeto.</p>
+ *
+ * <p>Toda resposta de erro segue o contrato {@code {status, erro, mensagem}}
+ * ({@link ErrorResponse}); o detalhe por campo da validação vai dentro da
+ * {@code mensagem}, separado por {@code "; "}.</p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -78,5 +91,37 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(409, "VIOLACAO_DE_INTEGRIDADE",
                         "Operação viola unicidade ou integridade dos dados"));
+    }
+
+    /**
+     * Bean Validation (Issue #13) → 400 {@code VALIDACAO_FALHOU}. Cada violação vira
+     * {@code "campo: mensagem"}; várias são unidas por {@code "; "} (ordem estável).
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidacao(MethodArgumentNotValidException ex) {
+        String detalhe = Stream.concat(
+                        ex.getBindingResult().getFieldErrors().stream().map(this::descreverCampo),
+                        ex.getBindingResult().getGlobalErrors().stream().map(this::descreverObjeto))
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(400, "VALIDACAO_FALHOU",
+                        detalhe.isBlank() ? "Dados inválidos" : detalhe));
+    }
+
+    private String descreverCampo(FieldError e) {
+        return "O campo '" + e.getField() + "' é inválido: " + e.getDefaultMessage();
+    }
+
+    private String descreverObjeto(ObjectError e) {
+        return e.getDefaultMessage();
+    }
+
+    /** Multipart sem a parte esperada (ex.: {@code arquivo}) → 400 {@code ARQUIVO_INVALIDO}. */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleParteAusente(MissingServletRequestPartException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(400, "ARQUIVO_INVALIDO",
+                        "A parte '%s' do multipart é obrigatória".formatted(ex.getRequestPartName())));
     }
 }
