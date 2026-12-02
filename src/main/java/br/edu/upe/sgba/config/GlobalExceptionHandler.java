@@ -12,6 +12,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.security.access.AccessDeniedException;
@@ -101,11 +102,11 @@ public class GlobalExceptionHandler {
      * Bean Validation (Issue #13) → 400 {@code VALIDACAO_FALHOU}. Cada violação vira
      * {@code "campo: mensagem"}; várias são unidas por {@code "; "} (ordem estável).
      */
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidacao(MethodArgumentNotValidException ex) {
+    @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
+    public ResponseEntity<ErrorResponse> handleValidacao(BindException ex) {
         String detalhe = Stream.concat(
-                        ex.getBindingResult().getFieldErrors().stream().map(this::descreverCampo),
-                        ex.getBindingResult().getGlobalErrors().stream().map(this::descreverObjeto))
+                        ex.getFieldErrors().stream().map(this::descreverCampo),
+                        ex.getGlobalErrors().stream().map(this::descreverObjeto))
                 .sorted()
                 .collect(Collectors.joining("; "));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -162,5 +163,32 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse(401, "NAO_AUTENTICADO",
                         "Autenticação necessária: faça login para continuar"));
+    }
+
+    /**
+     * Fallback — qualquer exceção não prevista → 500 {@code ERRO_INTERNO}. A stack completa vai
+     * para o log em {@code error}; o cliente recebe só uma mensagem genérica (sem vazar detalhes).
+     *
+     * <p>Exceções do próprio Spring que já carregam um status correto (405 verbo errado, 400 parâmetro
+     * obrigatório ausente, 406...) implementam {@link org.springframework.web.ErrorResponse}: mantêm o
+     * status delas, apenas no corpo D2 — sem isso este handler as transformaria em 500.</p>
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleInesperado(Exception ex) {
+        if (ex instanceof org.springframework.web.ErrorResponse springErro) {
+            HttpStatus status = HttpStatus.valueOf(springErro.getStatusCode().value());
+            log.debug("Erro de requisição ({}): {}", status, ex.getMessage());
+            return ResponseEntity.status(status).body(new ErrorResponse(status.value(),
+                    status == HttpStatus.METHOD_NOT_ALLOWED ? "METODO_NAO_PERMITIDO" : codigoGenerico(status),
+                    springErro.getBody().getDetail() != null ? springErro.getBody().getDetail()
+                            : status.getReasonPhrase()));
+        }
+        log.error("Erro interno inesperado", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(500, "ERRO_INTERNO", "Erro interno inesperado"));
+    }
+
+    private String codigoGenerico(HttpStatus status) {
+        return status.is4xxClientError() ? "ARGUMENTO_INVALIDO" : "ERRO_INTERNO";
     }
 }
