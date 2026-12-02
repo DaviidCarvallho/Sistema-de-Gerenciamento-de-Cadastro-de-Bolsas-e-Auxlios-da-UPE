@@ -94,6 +94,14 @@ public class UsuarioService {
         return u;
     }
 
+    /** Usuário da sessão (o nome do principal é o e-mail). */
+    @Transactional(readOnly = true)
+    public Usuario buscarPorEmail(String email) {
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RegraNegocioException(HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO",
+                        "Sessão inválida: usuário não encontrado"));
+    }
+
     @Transactional(readOnly = true)
     public UsuarioResponse buscar(Long id) {
         return UsuarioResponse.from(buscarEntidade(id));
