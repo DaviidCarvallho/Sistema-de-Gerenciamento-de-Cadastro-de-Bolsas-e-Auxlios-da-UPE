@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,12 @@ public class UsuarioService {
 
     private static final String DOMINIO = "@upe.br";
 
+    /** Hash válido de uma senha qualquer: gasta o mesmo tempo de BCrypt quando o e-mail não existe. */
+    private static final String HASH_FICTICIO =
+            "$2a$10$7EqJtq98hPqEX7fNZaFWoOa0bYV2tI9Zf1kPpR0W3yB4m5nVQ1uXK";
+
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public UsuarioResponse criar(UsuarioCreateRequest req) {
@@ -56,7 +62,7 @@ public class UsuarioService {
 
     private Usuario criarUsuario(String nome, String senha, String email, FuncaoUsuario funcao) {
         String nomeValidado = Validacao.obrigatorio(nome, "nome", 150);
-        String senhaValidada = Validacao.obrigatorio(senha, "senha", 255);
+        String senhaValidada = Validacao.obrigatorio(senha, "senha", 72);
         String emailValidado = validarEmail(email);               // RN01 → 400
         if (usuarioRepository.existsByEmail(emailValidado)) {
             throw emailDuplicado();                              // → 409
@@ -65,10 +71,27 @@ public class UsuarioService {
         Usuario u = new Usuario();
         u.setNome(nomeValidado);
         u.setEmail(emailValidado);
-        u.setSenhaHash(senhaValidada);          // cp3: sem hash (cp4 troca por BCrypt)
+        u.setSenhaHash(passwordEncoder.encode(senhaValidada));   // Issue #14: BCrypt
         u.setFuncao(funcao);
         u.setCriadoEm(LocalDateTime.now());
         return usuarioRepository.save(u);
+    }
+
+    /**
+     * Issue #14 — confere e-mail e senha (BCrypt). Qualquer falha devolve o mesmo
+     * 401 {@code CREDENCIAIS_INVALIDAS}, sem revelar se o e-mail existe.
+     */
+    @Transactional(readOnly = true)
+    public Usuario autenticar(String email, String senha) {
+        String chave = email == null ? "" : email.trim().toLowerCase();
+        Usuario u = usuarioRepository.findByEmail(chave).orElse(null);
+        String candidata = senha == null ? "" : senha;
+        boolean confere = passwordEncoder.matches(candidata, u == null ? HASH_FICTICIO : u.getSenhaHash());
+        if (u == null || !confere) {
+            throw new RegraNegocioException(HttpStatus.UNAUTHORIZED, "CREDENCIAIS_INVALIDAS",
+                    "E-mail ou senha inválidos");
+        }
+        return u;
     }
 
     @Transactional(readOnly = true)
@@ -96,7 +119,7 @@ public class UsuarioService {
             u.setEmail(email);
         }
         if (req.senha() != null) {
-            u.setSenhaHash(Validacao.obrigatorio(req.senha(), "senha", 255));
+            u.setSenhaHash(passwordEncoder.encode(Validacao.obrigatorio(req.senha(), "senha", 72)));
         }
         u.setAtualizadoEm(LocalDateTime.now());
         return UsuarioResponse.from(u);
