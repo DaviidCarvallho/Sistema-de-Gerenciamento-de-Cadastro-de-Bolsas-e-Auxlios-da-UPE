@@ -60,10 +60,17 @@ public class DocumentoAnexoService {
         } catch (IllegalArgumentException | NullPointerException e) {
             throw Validacao.argumentoInvalido("Informe 'tipoDocumento' válido (enum do edital)");
         }
-        if (tipo == TipoDocumento.OUTRO
-                && (descricaoPersonalizada == null || descricaoPersonalizada.isBlank())) {   // RN11
-            throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "DESCRICAO_OBRIGATORIA",
-                    "Informe 'descricaoPersonalizada' quando tipoDocumento = OUTRO");
+        if (tipo == TipoDocumento.OUTRO) {   // RN11 — exigência e TAMANHO da descrição
+            if (descricaoPersonalizada == null || descricaoPersonalizada.isBlank()) {
+                throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "DESCRICAO_OBRIGATORIA",
+                        "Informe 'descricaoPersonalizada' quando tipoDocumento = OUTRO");
+            }
+            String desc = descricaoPersonalizada.trim();
+            if (desc.length() < 5 || desc.length() > 200) {
+                throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "DESCRICAO_TAMANHO_INVALIDO",
+                        "A 'descricaoPersonalizada' deve ter entre 5 e 200 caracteres (atual: "
+                                + desc.length() + ")");
+            }
         }
 
         String caminho = armazenamento.salvarDocumento(submissao.getId(), arquivo);

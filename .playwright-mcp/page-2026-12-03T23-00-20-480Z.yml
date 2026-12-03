@@ -1,0 +1,79 @@
+- generic [ref=f16e5]:
+  - generic [ref=f16e6]:
+    - generic [ref=f16e7]:
+      - generic [ref=f16e8]: SGBA
+      - generic [ref=f16e9]: UPE · Campus Garanhuns
+    - generic [ref=f16e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f16e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f16e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f16e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f16e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f16e37] [cursor=pointer]:
+      - generic [ref=f16e38]: MD
+      - generic [ref=f16e40]:
+        - generic [ref=f16e41]: Maria da Silva
+        - generic [ref=f16e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f16e47]
+  - generic [ref=f16e48]:
+    - generic [ref=f16e49]:
+      - generic [ref=f16e50]:
+        - generic [ref=f16e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+        - generic [ref=f16e52]: Edital Nº 09/2026 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+      - generic [ref=f16e53]: Rascunho salvo 19:59
+    - generic [ref=f16e58]:
+      - generic [ref=f16e59]: Dados Pessoais
+      - generic [ref=f16e64]: Dados Acadêmicos
+      - generic [ref=f16e70]: Projeto & Plano de Trabalho
+      - generic [ref=f16e78]:
+        - generic [ref=f16e79]: "4"
+        - generic [ref=f16e81]: Documentos
+      - generic [ref=f16e84]:
+        - generic [ref=f16e85]: "5"
+        - generic [ref=f16e87]: Revisão e Envio
+    - generic [ref=f16e88]:
+      - generic [ref=f16e89]:
+        - generic [ref=f16e90]:
+          - generic [ref=f16e91]: 4 · Documentos
+          - generic [ref=f16e92]: Responda o formulário do edital e anexe os documentos exigidos em PDF (até 5 MB).
+        - generic [ref=f16e93]: Tipos exigidos pelo edital
+      - generic [ref=f16e95]:
+        - generic [ref=f16e274]:
+          - generic [ref=f16e275]: Formulário do edital — 1 pergunta(s)
+          - generic [ref=f16e276]: As respostas são salvas no rascunho e revisadas pela comissão.
+        - generic [ref=f16e277]:
+          - generic [ref=f16e278]:
+            - generic [ref=f16e279]: Detalhe o plano de trabalho pretendido.
+            - generic [ref=f16e280]: "*"
+          - textbox "Sua resposta" [ref=f16e281]
+        - generic [ref=f16e282]: Documentos exigidos pelo edital
+        - generic [ref=f16e284]:
+          - generic [ref=f16e289]:
+            - generic [ref=f16e290]: Histórico escolar
+            - generic [ref=f16e291]: Obrigatório · PDF · máx. 5 MB
+          - generic [ref=f16e292]:
+            - generic [ref=f16e293]: Pendente
+            - generic [ref=f16e295] [cursor=pointer]: Enviar arquivo
+        - generic [ref=f16e301]:
+          - generic [ref=f16e306]:
+            - generic [ref=f16e307]: Comprovante de matrícula
+            - generic [ref=f16e308]: Obrigatório · PDF · máx. 5 MB
+          - generic [ref=f16e309]:
+            - generic [ref=f16e310]: Pendente
+            - generic [ref=f16e312] [cursor=pointer]: Enviar arquivo
+        - generic [ref=f16e317]:
+          - generic [ref=f16e318]:
+            - generic [ref=f16e323]:
+              - generic [ref=f16e324]: Enviar outro documento
+              - generic [ref=f16e325]: "Envio opcional · ex.: carta de apresentação do orientador"
+            - generic [ref=f16e326]:
+              - generic [ref=f16e327]: Opcional
+              - generic [ref=f16e329] [cursor=pointer]: Enviar arquivo
+          - textbox "Descreva o documento (obrigatório para o tipo OUTRO)" [ref=f16e334]
+      - generic [ref=f16e187] [cursor=pointer]:
+        - checkbox "Declaro que os documentos anexados são cópias fiéis dos originais." [ref=f16e335]
+        - generic [ref=f16e189]: Declaro que os documentos anexados são cópias fiéis dos originais.
+    - generic [ref=f16e190]:
+      - button "Voltar" [ref=f16e191] [cursor=pointer]
+      - generic [ref=f16e195]:
+        - button "Salvar rascunho" [ref=f16e259] [cursor=pointer]
+        - button "Salvar e continuar" [ref=f16e196] [cursor=pointer]

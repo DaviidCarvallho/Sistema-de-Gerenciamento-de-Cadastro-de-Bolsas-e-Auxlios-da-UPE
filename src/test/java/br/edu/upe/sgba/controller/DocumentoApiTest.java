@@ -276,6 +276,23 @@ class DocumentoApiTest {
         assertTrue(corpo.contains("DESCRICAO_OBRIGATORIA"), "RN11: " + corpo);
     }
 
+    /** Ajuste ao vivo A1 (Issue #25): a RN11 também limita o tamanho da descrição (5–200). */
+    @Test
+    void upload_tipoOutro_descricaoCom1Caractere_retorna400() {
+        Cenario c = cenarioCompleto();
+        byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
+
+        String corpo = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parteArquivoPdfComTipo(pdf, "outro.pdf", "application/pdf",
+                        TipoDocumento.OUTRO.name(), "a"))
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .returnResult(String.class).getResponseBody();
+        assertTrue(corpo.contains("DESCRICAO_TAMANHO_INVALIDO"), "A1: " + corpo);
+        assertTrue(corpo.contains("entre 5 e 200"), "mensagem clara: " + corpo);
+    }
+
     @Test
     void upload_emSubmissaoNaoEditavel_retorna409() {
         Long alunoId = criarAluno();

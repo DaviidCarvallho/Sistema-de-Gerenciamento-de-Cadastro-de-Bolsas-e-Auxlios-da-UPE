@@ -1,0 +1,34 @@
+- generic [ref=f4e359]:
+  - generic [ref=f4e360]:
+    - img "UPE · Campus Garanhuns" [ref=f4e365]
+    - generic [ref=f4e366]:
+      - generic [ref=f4e367]: Sistema Oficial de Gestão
+      - generic [ref=f4e369]: SGBA
+      - generic [ref=f4e370]: Bolsas e Auxílios · Universidade de Pernambuco
+      - generic [ref=f4e371]:
+        - generic [ref=f4e372]: Candidate-se a programas de bolsa
+        - generic [ref=f4e378]: Preencha e gere o formulário em PDF automaticamente
+        - generic [ref=f4e384]: Acompanhe o status das suas submissões
+    - generic [ref=f4e389]: Acesso com conta institucional UPE
+  - generic [ref=f4e392]:
+    - button "Suporte" [ref=f4e394] [cursor=pointer]
+    - generic [ref=f4e404]:
+      - generic [ref=f4e405]:
+        - generic [ref=f4e406]: Acessar o SGBA
+        - generic [ref=f4e407]: Entre com sua conta institucional para continuar.
+      - generic [ref=f4e408]:
+        - generic [ref=f4e409]:
+          - generic [ref=f4e410]: E-mail institucional
+          - textbox "nome.sobrenome@upe.br" [ref=f4e411]
+          - generic [ref=f4e412]: Use seu endereço institucional @upe.br
+        - generic [ref=f4e414]:
+          - generic [ref=f4e415]: Senha
+          - textbox "••••••••" [ref=f4e417]
+          - generic [ref=f4e421]: Credenciais de desenvolvimento no README.
+      - generic [ref=f4e423]:
+        - generic [ref=f4e424] [cursor=pointer]:
+          - checkbox "Lembrar-me" [ref=f4e425]
+          - generic [ref=f4e426]: Lembrar-me
+        - button "Esqueci minha senha" [ref=f4e427] [cursor=pointer]
+      - button "Entrar" [ref=f4e429] [cursor=pointer]
+    - generic [ref=f4e434]: © 2025 UPE · PROPG

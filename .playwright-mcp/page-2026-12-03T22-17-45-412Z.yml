@@ -1,0 +1,140 @@
+- generic [ref=f4e80]:
+  - generic [ref=f4e81]:
+    - generic [ref=f4e82]:
+      - img "UPE" [ref=f4e83]
+      - generic [ref=f4e84]:
+        - generic [ref=f4e85]: SGBA
+        - generic [ref=f4e86]: UPE Campus Garanhuns
+    - generic [ref=f4e88]: GERENCIAMENTO
+    - button "Painel" [ref=f4e90] [cursor=pointer]
+    - button "Submissões" [ref=f4e97] [cursor=pointer]
+    - button "Programas" [ref=f4e104] [cursor=pointer]
+    - button "Editais" [ref=f4e109] [cursor=pointer]
+    - button "Relatórios" [ref=f4e114] [cursor=pointer]
+    - button "Meu Perfil" [ref=f4e118] [cursor=pointer]
+    - button "GG Gerente Gestor Gerenciador" [ref=f4e128] [cursor=pointer]:
+      - generic [ref=f4e129]: GG
+      - generic [ref=f4e131]:
+        - generic [ref=f4e132]: Gerente Gestor
+        - generic [ref=f4e133]: Gerenciador
+  - generic [ref=f4e137]:
+    - generic [ref=f4e138]:
+      - generic [ref=f4e139]:
+        - generic [ref=f4e140]: Submissões Recebidas
+        - generic [ref=f4e141]: Avalie os formulários, atualize status e responda os alunos
+      - generic [ref=f4e142]:
+        - button [ref=f4e143] [cursor=pointer]
+        - button "Exportar CSV" [ref=f4e145] [cursor=pointer]
+    - generic [ref=f4e150]:
+      - generic [ref=f4e151]:
+        - generic [ref=f4e152]: Recebidas
+        - generic [ref=f4e153]:
+          - generic [ref=f4e154]: "24"
+          - generic [ref=f4e155]: +3 hoje
+      - generic [ref=f4e157]:
+        - generic [ref=f4e158]: Em análise
+        - generic [ref=f4e159]:
+          - generic [ref=f4e160]: "9"
+          - generic [ref=f4e161]: prazo 22/03
+      - generic [ref=f4e163]:
+        - generic [ref=f4e164]: Aprovadas
+        - generic [ref=f4e165]:
+          - generic [ref=f4e166]: "11"
+          - generic [ref=f4e167]: +2 esta semana
+      - generic [ref=f4e169]:
+        - generic [ref=f4e170]: Indeferidas
+        - generic [ref=f4e171]:
+          - generic [ref=f4e172]: "4"
+          - generic [ref=f4e173]: 2 com recurso
+    - generic [ref=f4e175]:
+      - generic [ref=f4e176]:
+        - generic [ref=f4e177]: Programa
+        - combobox [ref=f4e179]:
+          - option "Todos os programas" [selected]
+      - generic [ref=f4e180]:
+        - generic [ref=f4e181]: Status
+        - combobox [ref=f4e183]:
+          - option "Todos os status" [selected]
+      - textbox "Buscar por aluno ou protocolo..." [ref=f4e191]
+    - generic [ref=f4e192]:
+      - generic [ref=f4e193]:
+        - generic [ref=f4e194]: Protocolo
+        - generic [ref=f4e196]: Aluno
+        - generic [ref=f4e198]: Programa
+        - generic [ref=f4e200]: Enviada
+        - generic [ref=f4e202]: Status
+        - generic [ref=f4e204]: Ação
+      - generic [ref=f4e206]:
+        - generic [ref=f4e207]: "#2025-0163"
+        - generic [ref=f4e209]:
+          - generic [ref=f4e210]: BR
+          - generic [ref=f4e212]:
+            - generic [ref=f4e213]: Beatriz Ramos
+            - generic [ref=f4e214]: Eng. Computação, 3º
+        - generic [ref=f4e215]: PIBIC — Iniciação Científica
+        - generic [ref=f4e217]: 15/03/2025
+        - generic [ref=f4e219]: Pendente de documentos
+        - button "Avaliar" [ref=f4e223] [cursor=pointer]
+      - generic [ref=f4e229]:
+        - generic [ref=f4e230]: "#2025-0162"
+        - generic [ref=f4e232]:
+          - generic [ref=f4e233]: CA
+          - generic [ref=f4e235]:
+            - generic [ref=f4e236]: Carlos Andrade
+            - generic [ref=f4e237]: Eng. Elétrica, 5º
+        - generic [ref=f4e238]: Monitoria — Cálculo I
+        - generic [ref=f4e240]: 15/03/2025
+        - generic [ref=f4e242]: Em análise
+        - button "Avaliar" [ref=f4e246] [cursor=pointer]
+      - generic [ref=f4e252]:
+        - generic [ref=f4e253]: "#2025-0161"
+        - generic [ref=f4e255]:
+          - generic [ref=f4e256]: DF
+          - generic [ref=f4e258]:
+            - generic [ref=f4e259]: Diego Ferreira
+            - generic [ref=f4e260]: Administração, 2º
+        - generic [ref=f4e261]: Auxílio Permanência
+        - generic [ref=f4e263]: 14/03/2025
+        - generic [ref=f4e265]: Em análise
+        - button "Avaliar" [ref=f4e269] [cursor=pointer]
+      - generic [ref=f4e275]:
+        - generic [ref=f4e276]: "#2025-0160"
+        - generic [ref=f4e278]:
+          - generic [ref=f4e279]: EN
+          - generic [ref=f4e281]:
+            - generic [ref=f4e282]: Elisa Nunes
+            - generic [ref=f4e283]: Letras, 4º
+        - generic [ref=f4e284]: PIBIC — Iniciação Científica
+        - generic [ref=f4e286]: 14/03/2025
+        - generic [ref=f4e288]: Aprovada
+        - button "Ver" [ref=f4e292] [cursor=pointer]
+      - generic [ref=f4e297]:
+        - generic [ref=f4e298]: "#2025-0159"
+        - generic [ref=f4e300]:
+          - generic [ref=f4e301]: FT
+          - generic [ref=f4e303]:
+            - generic [ref=f4e304]: Felipe Torres
+            - generic [ref=f4e305]: Matemática, 6º
+        - generic [ref=f4e306]: PAIP — Apoio à Pesquisa
+        - generic [ref=f4e308]: 13/03/2025
+        - generic [ref=f4e310]: Indeferida
+        - button "Ver" [ref=f4e314] [cursor=pointer]
+      - generic [ref=f4e319]:
+        - generic [ref=f4e320]: "#2025-0158"
+        - generic [ref=f4e322]:
+          - generic [ref=f4e323]: AS
+          - generic [ref=f4e325]:
+            - generic [ref=f4e326]: Ana Souza
+            - generic [ref=f4e327]: Eng. Computação, 4º
+        - generic [ref=f4e328]: Monitoria — Cálculo I
+        - generic [ref=f4e330]: 10/03/2025
+        - generic [ref=f4e332]: Pendente de documentos
+        - button "Avaliar" [ref=f4e336] [cursor=pointer]
+    - generic [ref=f4e342]:
+      - generic [ref=f4e343]: 1–6 de 24 submissões
+      - generic [ref=f4e344]:
+        - button "Previous" [ref=f4e345] [cursor=pointer]
+        - button "1" [ref=f4e349] [cursor=pointer]
+        - button "2" [ref=f4e351] [cursor=pointer]
+        - generic [ref=f4e353]: ...
+        - button "Próx." [ref=f4e355] [cursor=pointer]

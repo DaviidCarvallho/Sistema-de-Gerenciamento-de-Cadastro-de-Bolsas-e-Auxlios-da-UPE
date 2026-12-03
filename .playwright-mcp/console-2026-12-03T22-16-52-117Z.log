@@ -1,0 +1,5 @@
+[     179ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=fbbae41b:22163
+[   91740ms] SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input
+    at parse (http://localhost:5173/src/api/client.ts:48:20)
+    at apiSend (http://localhost:5173/src/api/client.ts:67:10)
+    at async logout (http://localhost:5173/src/context/AuthContext.tsx?t=1796336032353:77:7)

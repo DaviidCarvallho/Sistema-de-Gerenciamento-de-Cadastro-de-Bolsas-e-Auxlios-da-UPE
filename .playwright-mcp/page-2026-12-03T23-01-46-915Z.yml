@@ -1,0 +1,134 @@
+- generic [ref=f17e5]:
+  - generic [ref=f17e6]:
+    - generic [ref=f17e7]:
+      - generic [ref=f17e8]: SGBA
+      - generic [ref=f17e9]: UPE · Campus Garanhuns
+    - generic [ref=f17e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f17e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f17e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f17e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f17e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f17e37] [cursor=pointer]:
+      - generic [ref=f17e38]: MD
+      - generic [ref=f17e40]:
+        - generic [ref=f17e41]: Maria da Silva
+        - generic [ref=f17e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f17e47]
+  - generic [ref=f17e48]:
+    - generic [ref=f17e50]:
+      - generic [ref=f17e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+      - generic [ref=f17e52]: Edital Nº 07/2025 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+    - generic [ref=f17e58]:
+      - generic [ref=f17e60]:
+        - generic [ref=f17e61]: "1"
+        - generic [ref=f17e63]: Dados Pessoais
+      - generic [ref=f17e66]:
+        - generic [ref=f17e67]: "2"
+        - generic [ref=f17e69]: Dados Acadêmicos
+      - generic [ref=f17e72]:
+        - generic [ref=f17e73]: "3"
+        - generic [ref=f17e75]: Projeto & Plano de Trabalho
+      - generic [ref=f17e78]:
+        - generic [ref=f17e79]: "4"
+        - generic [ref=f17e81]: Documentos
+      - generic [ref=f17e84]:
+        - generic [ref=f17e85]: "5"
+        - generic [ref=f17e87]: Revisão e Envio
+    - generic [ref=f17e88]:
+      - generic [ref=f17e89]:
+        - generic [ref=f17e90]:
+          - generic [ref=f17e91]: 1 · Dados Pessoais
+          - generic [ref=f17e92]: Identificação e contato, exatamente como nos seus documentos oficiais.
+        - generic [ref=f17e93]: Campos com * são obrigatórios
+      - generic [ref=f17e95]:
+        - generic [ref=f17e100]:
+          - generic [ref=f17e101]: Dados da sua conta SGBA
+          - generic [ref=f17e102]: O nome e o e-mail vêm do login institucional. Os demais campos compõem o snapshot da candidatura (RN09).
+        - generic [ref=f17e103]:
+          - generic [ref=f17e104]:
+            - generic [ref=f17e105]: Nome completo
+            - textbox [ref=f17e107]: Maria da Silva
+          - generic [ref=f17e108]:
+            - generic [ref=f17e109]: E-mail institucional
+            - textbox [ref=f17e111]: aluno@upe.br
+        - generic [ref=f17e112]:
+          - generic [ref=f17e113]:
+            - generic [ref=f17e114]:
+              - generic [ref=f17e115]: CPF
+              - generic [ref=f17e116]: "*"
+            - textbox [ref=f17e117]: "00000000111"
+            - generic [ref=f17e118]: 11 dígitos ou 000.000.000-00.
+          - generic [ref=f17e119]:
+            - generic [ref=f17e120]:
+              - generic [ref=f17e121]: RG
+              - generic [ref=f17e122]: "*"
+            - textbox [ref=f17e123]: 99999999-9
+            - generic [ref=f17e124]: Sem pontos ou traços.
+        - generic [ref=f17e125]:
+          - generic [ref=f17e126]:
+            - generic [ref=f17e127]:
+              - generic [ref=f17e128]: Data de nascimento
+              - generic [ref=f17e129]: "*"
+            - textbox [ref=f17e130]: 2003-05-14
+          - generic [ref=f17e131]:
+            - generic [ref=f17e132]:
+              - generic [ref=f17e133]: Nacionalidade
+              - generic [ref=f17e134]: "*"
+            - textbox [ref=f17e135]: Brasileira
+        - generic [ref=f17e136]:
+          - generic [ref=f17e137]:
+            - generic [ref=f17e138]: Gênero
+            - combobox [ref=f17e141]:
+              - option "Prefiro não informar"
+              - option "Feminino" [selected]
+              - option "Masculino"
+              - option "Outro"
+          - generic [ref=f17e142]:
+            - generic [ref=f17e143]:
+              - generic [ref=f17e144]: Telefone / WhatsApp
+              - generic [ref=f17e145]: "*"
+            - textbox [ref=f17e146]: "81990000001"
+            - generic [ref=f17e147]: Inclua o DDD.
+        - generic [ref=f17e148]: Endereço
+        - generic [ref=f17e149]:
+          - generic [ref=f17e150]:
+            - generic [ref=f17e151]:
+              - generic [ref=f17e152]: Logradouro
+              - generic [ref=f17e153]: "*"
+            - textbox [ref=f17e154]: Rua do Estudante
+          - generic [ref=f17e155]:
+            - generic [ref=f17e156]:
+              - generic [ref=f17e157]: Número
+              - generic [ref=f17e158]: "*"
+            - textbox [ref=f17e159]: "123"
+        - generic [ref=f17e160]:
+          - generic [ref=f17e161]:
+            - generic [ref=f17e162]: Complemento
+            - textbox [ref=f17e164]
+          - generic [ref=f17e165]:
+            - generic [ref=f17e166]:
+              - generic [ref=f17e167]: Bairro
+              - generic [ref=f17e168]: "*"
+            - textbox [ref=f17e169]: Centro
+        - generic [ref=f17e170]:
+          - generic [ref=f17e171]:
+            - generic [ref=f17e172]:
+              - generic [ref=f17e173]: Cidade
+              - generic [ref=f17e174]: "*"
+            - textbox [ref=f17e175]: Garanhuns
+          - generic [ref=f17e176]:
+            - generic [ref=f17e177]:
+              - generic [ref=f17e178]: UF
+              - generic [ref=f17e179]: "*"
+            - textbox [ref=f17e180]: PE
+          - generic [ref=f17e181]:
+            - generic [ref=f17e182]:
+              - generic [ref=f17e183]: CEP
+              - generic [ref=f17e184]: "*"
+            - textbox [ref=f17e185]: "55290000"
+      - generic [ref=f17e187] [cursor=pointer]:
+        - checkbox "Declaro que os dados pessoais correspondem aos meus documentos oficiais." [ref=f17e188]
+        - generic [ref=f17e189]: Declaro que os dados pessoais correspondem aos meus documentos oficiais.
+    - generic [ref=f17e190]:
+      - button "Voltar" [ref=f17e191] [cursor=pointer]
+      - button "Salvar e continuar" [ref=f17e196] [cursor=pointer]

@@ -1,0 +1,101 @@
+- generic [ref=f6e5]:
+  - generic [ref=f6e6]:
+    - generic [ref=f6e7]: SGBA
+    - generic [ref=f6e10]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f6e12] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f6e17] [cursor=pointer]
+    - button "Editais & Guias" [ref=f6e22] [cursor=pointer]
+    - button "Meu Perfil" [ref=f6e26] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f6e36] [cursor=pointer]:
+      - generic [ref=f6e37]: MD
+      - generic [ref=f6e39]:
+        - generic [ref=f6e40]: Maria da Silva
+        - generic [ref=f6e41]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f6e46]
+  - generic [ref=f6e47]:
+    - generic [ref=f6e48]:
+      - generic [ref=f6e49]:
+        - generic [ref=f6e50]: Programas de Bolsas
+        - generic [ref=f6e51]: Candidaturas abertas para 2025.1
+      - generic [ref=f6e52]:
+        - textbox "Buscar programas..." [ref=f6e58]
+        - generic [ref=f6e59]:
+          - button "Todos" [ref=f6e60] [cursor=pointer]
+          - button "Iniciação Científica" [ref=f6e63] [cursor=pointer]
+          - button "Monitoria" [ref=f6e66] [cursor=pointer]
+          - button "Extensão" [ref=f6e69] [cursor=pointer]
+          - button "Auxílios" [ref=f6e72] [cursor=pointer]
+    - generic [ref=f6e75]:
+      - generic [ref=f6e78]: Novo por aqui? Consulte o Guia de Candidatura passo a passo antes de se inscrever.
+      - button "Abrir guia" [ref=f6e79] [cursor=pointer]
+    - generic [ref=f6e81]:
+      - generic [ref=f6e82]:
+        - generic [ref=f6e83]:
+          - generic [ref=f6e84]:
+            - generic [ref=f6e85]: Iniciação Científica
+            - generic [ref=f6e87]: Inscrições abertas
+          - generic [ref=f6e89]: PIBIC — Iniciação Científica
+          - generic [ref=f6e90]: Bolsas para projetos de pesquisa de iniciação científica em todas as áreas do conhecimento.
+          - generic [ref=f6e91]: R$ 780/mês · 40 vagas · até 15/03/2025
+          - generic [ref=f6e93]:
+            - button "Ver edital" [ref=f6e94] [cursor=pointer]
+            - button "Candidatar-se" [ref=f6e99] [cursor=pointer]
+        - generic [ref=f6e101]:
+          - generic [ref=f6e102]: Monitoria
+          - generic [ref=f6e105]: Monitoria — Cálculo I
+          - generic [ref=f6e106]: Apoio ao ensino de graduação com monitoria das turmas de Cálculo I do primeiro período.
+          - generic [ref=f6e107]: R$ 620/mês · 8 vagas · até 20/03/2025
+          - generic [ref=f6e109]:
+            - button "Ver edital" [ref=f6e110] [cursor=pointer]
+            - button "Candidatar-se" [ref=f6e115] [cursor=pointer]
+        - generic [ref=f6e117]:
+          - generic [ref=f6e118]: Extensão
+          - generic [ref=f6e121]: PROEX — Extensão Universitária
+          - generic [ref=f6e122]: Projetos de extensão que conectam a universidade às necessidades da comunidade.
+          - generic [ref=f6e123]: R$ 540/mês · 25 vagas · até 28/03/2025
+          - generic [ref=f6e125]:
+            - button "Ver edital" [ref=f6e126] [cursor=pointer]
+            - button "Candidatar-se" [ref=f6e131] [cursor=pointer]
+      - generic [ref=f6e133]:
+        - generic [ref=f6e134]:
+          - generic [ref=f6e135]:
+            - generic [ref=f6e136]: Auxílios
+            - generic [ref=f6e138]: Encerra em 3 dias
+          - generic [ref=f6e140]: Auxílio Permanência
+          - generic [ref=f6e141]: Apoio financeiro para estudantes em situação de vulnerabilidade socioeconômica.
+          - generic [ref=f6e142]: R$ 400/mês · 60 vagas · até 18/03/2025
+          - generic [ref=f6e144]:
+            - button "Ver edital" [ref=f6e145] [cursor=pointer]
+            - button "Candidatar-se" [ref=f6e150] [cursor=pointer]
+        - generic [ref=f6e152]:
+          - generic [ref=f6e153]: Pesquisa
+          - generic [ref=f6e156]: PAIP — Apoio à Pesquisa
+          - generic [ref=f6e157]: Financiamento auxiliar para grupos de pesquisa e laboratórios da UPE.
+          - generic [ref=f6e158]: R$ 700/mês · 15 vagas · até 30/03/2025
+          - generic [ref=f6e160]:
+            - button "Ver edital" [ref=f6e161] [cursor=pointer]
+            - button "Candidatar-se" [ref=f6e166] [cursor=pointer]
+        - generic [ref=f6e168]:
+          - generic [ref=f6e169]:
+            - generic [ref=f6e170]: Iniciação Tecnológica
+            - generic [ref=f6e172]: Em breve
+          - generic [ref=f6e174]: PIBITI — Iniciação Tecnológica
+          - generic [ref=f6e175]: Bolsas voltadas ao desenvolvimento tecnológico, inovação e transferência de conhecimento.
+          - generic [ref=f6e176]: R$ 780/mês · 20 vagas · a partir de 01/04/2025
+          - generic [ref=f6e178]:
+            - button "Ver edital" [ref=f6e179] [cursor=pointer]
+            - button "Candidatar-se" [disabled] [ref=f6e184]
+    - generic [ref=f6e186]:
+      - generic [ref=f6e187]: Editais publicados
+      - generic [ref=f6e188]:
+        - generic [ref=f6e192]:
+          - generic [ref=f6e193]: Edital Nº 012/2025 — PROPG
+          - generic [ref=f6e194]: Publicado em 02/03/2025
+        - button [ref=f6e195] [cursor=pointer]
+        - button [ref=f6e199] [cursor=pointer]
+      - generic [ref=f6e203]:
+        - generic [ref=f6e207]:
+          - generic [ref=f6e208]: Edital Nº 009/2025 — Monitoria
+          - generic [ref=f6e209]: Publicado em 18/02/2025
+        - button [ref=f6e210] [cursor=pointer]
+        - button [ref=f6e214] [cursor=pointer]

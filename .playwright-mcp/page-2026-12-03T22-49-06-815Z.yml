@@ -1,0 +1,78 @@
+- generic [ref=f15e5]:
+  - generic [ref=f15e6]:
+    - generic [ref=f15e7]:
+      - generic [ref=f15e8]: SGBA
+      - generic [ref=f15e9]: UPE · Campus Garanhuns
+    - generic [ref=f15e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f15e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f15e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f15e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f15e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f15e37] [cursor=pointer]:
+      - generic [ref=f15e38]: MD
+      - generic [ref=f15e40]:
+        - generic [ref=f15e41]: Maria da Silva
+        - generic [ref=f15e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f15e47]
+  - generic [ref=f15e48]:
+    - generic [ref=f15e49]:
+      - generic [ref=f15e50]:
+        - generic [ref=f15e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+        - generic [ref=f15e52]: Edital Nº 08/2026 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+      - generic [ref=f15e53]: Rascunho existente
+    - generic [ref=f15e59]:
+      - generic [ref=f15e60]: Dados Pessoais
+      - generic [ref=f15e66]: Dados Acadêmicos
+      - generic [ref=f15e75]:
+        - generic [ref=f15e76]: "3"
+        - generic [ref=f15e78]: Projeto & Plano de Trabalho
+      - generic [ref=f15e81]:
+        - generic [ref=f15e82]: "4"
+        - generic [ref=f15e84]: Documentos
+      - generic [ref=f15e87]:
+        - generic [ref=f15e88]: "5"
+        - generic [ref=f15e90]: Revisão e Envio
+    - generic [ref=f15e91]:
+      - generic [ref=f15e92]:
+        - generic [ref=f15e93]:
+          - generic [ref=f15e94]: 3 · Projeto & Plano de Trabalho
+          - generic [ref=f15e95]: Descreva a proposta e escolha o orientador da lista oficial de professores.
+        - generic [ref=f15e96]: Campos com * são obrigatórios
+      - generic [ref=f15e98]:
+        - generic [ref=f15e103]:
+          - generic [ref=f15e104]: Atenção
+          - generic [ref=f15e105]: O plano de trabalho final em PDF, assinado pelo orientador, será anexado na etapa de Documentos.
+        - generic [ref=f15e106]:
+          - generic [ref=f15e107]:
+            - generic [ref=f15e108]: Orientador
+            - generic [ref=f15e109]: "*"
+          - combobox [ref=f15e111]:
+            - option "Selecione o orientador"
+            - option "Marcos Peres (professor@upe.br)" [selected]
+          - generic [ref=f15e112]: Lista oficial de professores do SGBA (RN10).
+        - generic [ref=f15e113]:
+          - generic [ref=f15e114]:
+            - generic [ref=f15e115]: Título do projeto
+            - generic [ref=f15e116]: "*"
+          - textbox "Título da proposta" [ref=f15e117]: Monitoramento de qualidade da água em reservatórios urbanos de Garanhuns
+          - generic [ref=f15e118]: Máximo de 200 caracteres.
+        - generic [ref=f15e119]:
+          - generic [ref=f15e120]:
+            - generic [ref=f15e121]: Resumo do projeto
+            - generic [ref=f15e122]: "*"
+          - textbox "Descreva o problema, objetivos e resultado esperado" [ref=f15e123]: Desenvolve sensores de baixo custo para monitorar a qualidade da água em reservatórios urbanos de Garanhuns, integrando um painel de dados aberto para a gestão municipal.
+          - generic [ref=f15e124]: Máximo de 5.000 caracteres.
+        - generic [ref=f15e125]:
+          - generic [ref=f15e126]:
+            - generic [ref=f15e127]: Plano de trabalho
+            - generic [ref=f15e128]: "*"
+          - textbox "Etapas, metodologia e cronograma" [ref=f15e129]: "T1: revisão e protótipo (1-6 meses); T2: calibração em campo (7-12); T3: painel de dados (13-18); T4: relatório final (19-24)."
+          - generic [ref=f15e130]: Máximo de 5.000 caracteres.
+      - generic [ref=f15e132] [cursor=pointer]:
+        - checkbox "Declaro que o plano de trabalho será desenvolvido sob a orientação do professor indicado na etapa anterior." [ref=f15e133]
+        - generic [ref=f15e134]: Declaro que o plano de trabalho será desenvolvido sob a orientação do professor indicado na etapa anterior.
+    - generic [ref=f15e135]:
+      - button "Voltar" [ref=f15e136] [cursor=pointer]
+      - generic [ref=f15e140]:
+        - button "Salvar rascunho" [ref=f15e141] [cursor=pointer]
+        - button "Salvar e continuar" [ref=f15e146] [cursor=pointer]

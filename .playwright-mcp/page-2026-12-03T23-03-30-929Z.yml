@@ -1,0 +1,108 @@
+- generic [ref=f17e5]:
+  - generic [ref=f17e6]:
+    - generic [ref=f17e7]:
+      - generic [ref=f17e8]: SGBA
+      - generic [ref=f17e9]: UPE · Campus Garanhuns
+    - generic [ref=f17e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f17e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f17e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f17e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f17e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f17e37] [cursor=pointer]:
+      - generic [ref=f17e38]: MD
+      - generic [ref=f17e40]:
+        - generic [ref=f17e41]: Maria da Silva
+        - generic [ref=f17e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f17e47]
+  - generic [ref=f17e48]:
+    - generic [ref=f17e49]:
+      - generic [ref=f17e50]:
+        - generic [ref=f17e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+        - generic [ref=f17e52]: Edital Nº 07/2025 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+      - generic [ref=f17e53]: Rascunho salvo 20:03
+    - generic [ref=f17e58]:
+      - generic [ref=f17e59]: Dados Pessoais
+      - generic [ref=f17e64]: Dados Acadêmicos
+      - generic [ref=f17e70]: Projeto & Plano de Trabalho
+      - generic [ref=f17e76]: Documentos
+      - generic [ref=f17e84]:
+        - generic [ref=f17e85]: "5"
+        - generic [ref=f17e87]: Revisão e Envio
+    - generic [ref=f17e88]:
+      - generic [ref=f17e89]:
+        - generic [ref=f17e90]:
+          - generic [ref=f17e91]: 5 · Revisão e envio
+          - generic [ref=f17e92]: Revise cada etapa da candidatura antes de enviar.
+        - generic [ref=f17e93]: Última etapa do formulário
+      - generic [ref=f17e95]:
+        - generic [ref=f17e293]:
+          - generic [ref=f17e294]:
+            - generic [ref=f17e295]: Dados Pessoais
+            - button "Editar" [ref=f17e296] [cursor=pointer]
+          - generic [ref=f17e301]:
+            - generic [ref=f17e302]: Nome · E-mail
+            - generic [ref=f17e303]: Maria da Silva · aluno@upe.br
+          - generic [ref=f17e304]:
+            - generic [ref=f17e305]: CPF · RG
+            - generic [ref=f17e306]: 00000000111 · 99999999-9
+          - generic [ref=f17e307]:
+            - generic [ref=f17e308]: Telefone
+            - generic [ref=f17e309]: "81990000001"
+          - generic [ref=f17e310]:
+            - generic [ref=f17e311]: Endereço
+            - generic [ref=f17e312]: Rua do Estudante, 123 — Centro, Garanhuns/PE
+        - generic [ref=f17e313]:
+          - generic [ref=f17e314]:
+            - generic [ref=f17e315]: Dados Acadêmicos
+            - button "Editar" [ref=f17e316] [cursor=pointer]
+          - generic [ref=f17e321]:
+            - generic [ref=f17e322]: Matrícula · Curso
+            - generic [ref=f17e323]: 20230001 · Sistemas de Informação
+          - generic [ref=f17e324]:
+            - generic [ref=f17e325]: Período · CRA
+            - generic [ref=f17e326]: 6 · CRA 8.5
+          - generic [ref=f17e327]:
+            - generic [ref=f17e328]: Unidade Acadêmica
+            - generic [ref=f17e329]: UPE - Campus Garanhuns
+        - generic [ref=f17e330]:
+          - generic [ref=f17e331]:
+            - generic [ref=f17e332]: Projeto & Plano de Trabalho
+            - button "Editar" [ref=f17e333] [cursor=pointer]
+          - generic [ref=f17e338]:
+            - generic [ref=f17e339]: Título do projeto
+            - generic [ref=f17e340]: Candidatura de teste — demo do FORA_DO_PRAZO
+          - generic [ref=f17e341]:
+            - generic [ref=f17e342]: Resumo
+            - generic [ref=f17e343]: —
+          - generic [ref=f17e344]:
+            - generic [ref=f17e345]: Plano de trabalho
+            - generic [ref=f17e346]: —
+          - generic [ref=f17e347]:
+            - generic [ref=f17e348]: Orientador
+            - generic [ref=f17e349]: —
+        - generic [ref=f17e350]:
+          - generic [ref=f17e351]:
+            - generic [ref=f17e352]: Documentos
+            - button "Editar" [ref=f17e353] [cursor=pointer]
+          - generic [ref=f17e358]:
+            - generic [ref=f17e362]: Nenhum documento anexado ainda
+            - generic [ref=f17e363]: —
+        - generic [ref=f17e364]:
+          - generic [ref=f17e365] [cursor=pointer]:
+            - checkbox "Declaro que as informações prestadas são verdadeiras e correspondem aos documentos anexados." [ref=f17e366]
+            - generic [ref=f17e367]: Declaro que as informações prestadas são verdadeiras e correspondem aos documentos anexados.
+          - generic [ref=f17e368] [cursor=pointer]:
+            - checkbox "Autorizo o tratamento dos meus dados pessoais para fins deste processo seletivo (LGPD · Lei 13.709/2018)." [ref=f17e369]
+            - generic [ref=f17e370]: Autorizo o tratamento dos meus dados pessoais para fins deste processo seletivo (LGPD · Lei 13.709/2018).
+          - generic [ref=f17e371] [cursor=pointer]:
+            - checkbox "Li e concordo integralmente com o edital desta candidatura e seus anexos (termo de aceite da inscrição)." [ref=f17e372]
+            - generic [ref=f17e373]: Li e concordo integralmente com o edital desta candidatura e seus anexos (termo de aceite da inscrição).
+        - generic [ref=f17e378]:
+          - generic [ref=f17e379]: Pronto para envio
+          - generic [ref=f17e380]: Ao enviar, o SGBA valida a janela e a completude (RN05/RN12), gera o Formulário de Inscrição em PDF e a candidatura recebe o protocolo.
+    - generic [ref=f17e190]:
+      - button "Voltar" [ref=f17e191] [cursor=pointer]
+      - generic [ref=f17e195]:
+        - button "Salvar rascunho" [ref=f17e259] [cursor=pointer]
+        - button "Baixar PDF parcial" [ref=f17e381] [cursor=pointer]
+        - button "Enviar candidatura" [ref=f17e386] [cursor=pointer]

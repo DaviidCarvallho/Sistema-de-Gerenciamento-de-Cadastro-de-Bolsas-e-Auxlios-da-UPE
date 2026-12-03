@@ -1,0 +1,76 @@
+- generic [ref=f14e5]:
+  - generic [ref=f14e6]:
+    - generic [ref=f14e7]:
+      - generic [ref=f14e8]: SGBA
+      - generic [ref=f14e9]: UPE · Campus Garanhuns
+    - generic [ref=f14e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f14e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f14e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f14e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f14e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f14e37] [cursor=pointer]:
+      - generic [ref=f14e38]: MD
+      - generic [ref=f14e40]:
+        - generic [ref=f14e41]: Maria da Silva
+        - generic [ref=f14e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f14e47]
+  - generic [ref=f14e48]:
+    - generic [ref=f14e50]:
+      - generic [ref=f14e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+      - generic [ref=f14e52]: Edital Nº 08/2026 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+    - generic [ref=f14e58]:
+      - generic [ref=f14e59]: Dados Pessoais
+      - generic [ref=f14e64]: Dados Acadêmicos
+      - generic [ref=f14e72]:
+        - generic [ref=f14e73]: "3"
+        - generic [ref=f14e75]: Projeto & Plano de Trabalho
+      - generic [ref=f14e78]:
+        - generic [ref=f14e79]: "4"
+        - generic [ref=f14e81]: Documentos
+      - generic [ref=f14e84]:
+        - generic [ref=f14e85]: "5"
+        - generic [ref=f14e87]: Revisão e Envio
+    - generic [ref=f14e88]:
+      - generic [ref=f14e89]:
+        - generic [ref=f14e90]:
+          - generic [ref=f14e91]: 3 · Projeto & Plano de Trabalho
+          - generic [ref=f14e92]: Descreva a proposta e escolha o orientador da lista oficial de professores.
+        - generic [ref=f14e93]: Campos com * são obrigatórios
+      - generic [ref=f14e95]:
+        - generic [ref=f14e230]:
+          - generic [ref=f14e231]: Atenção
+          - generic [ref=f14e232]: O plano de trabalho final em PDF, assinado pelo orientador, será anexado na etapa de Documentos.
+        - generic [ref=f14e233]:
+          - generic [ref=f14e234]:
+            - generic [ref=f14e235]: Orientador
+            - generic [ref=f14e236]: "*"
+          - combobox [ref=f14e238]:
+            - option "Selecione o orientador"
+            - option "Marcos Peres (professor@upe.br)" [selected]
+          - generic [ref=f14e239]: Lista oficial de professores do SGBA (RN10).
+        - generic [ref=f14e240]:
+          - generic [ref=f14e241]:
+            - generic [ref=f14e242]: Título do projeto
+            - generic [ref=f14e243]: "*"
+          - textbox "Título da proposta" [ref=f14e244]
+          - generic [ref=f14e245]: Máximo de 200 caracteres.
+        - generic [ref=f14e246]:
+          - generic [ref=f14e247]:
+            - generic [ref=f14e248]: Resumo do projeto
+            - generic [ref=f14e249]: "*"
+          - textbox "Descreva o problema, objetivos e resultado esperado" [ref=f14e250]
+          - generic [ref=f14e251]: Máximo de 5.000 caracteres.
+        - generic [ref=f14e252]:
+          - generic [ref=f14e253]:
+            - generic [ref=f14e254]: Plano de trabalho
+            - generic [ref=f14e255]: "*"
+          - textbox "Etapas, metodologia e cronograma" [ref=f14e256]
+          - generic [ref=f14e257]: Máximo de 5.000 caracteres.
+      - generic [ref=f14e187] [cursor=pointer]:
+        - checkbox "Declaro que o plano de trabalho será desenvolvido sob a orientação do professor indicado na etapa anterior." [ref=f14e258]
+        - generic [ref=f14e189]: Declaro que o plano de trabalho será desenvolvido sob a orientação do professor indicado na etapa anterior.
+    - generic [ref=f14e190]:
+      - button "Voltar" [ref=f14e191] [cursor=pointer]
+      - generic [ref=f14e195]:
+        - button "Salvar rascunho" [ref=f14e259] [cursor=pointer]
+        - button "Salvar e continuar" [ref=f14e196] [cursor=pointer]

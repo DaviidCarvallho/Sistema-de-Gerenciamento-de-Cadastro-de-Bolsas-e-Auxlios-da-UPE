@@ -1,0 +1,86 @@
+- generic [ref=f21e5]:
+  - generic [ref=f21e6]:
+    - generic [ref=f21e7]:
+      - generic [ref=f21e8]: SGBA
+      - generic [ref=f21e9]: UPE · Campus Garanhuns
+    - generic [ref=f21e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f21e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f21e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f21e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f21e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f21e37] [cursor=pointer]:
+      - generic [ref=f21e38]: MD
+      - generic [ref=f21e40]:
+        - generic [ref=f21e41]: Maria da Silva
+        - generic [ref=f21e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f21e47]
+  - generic [ref=f21e48]:
+    - generic [ref=f21e50]:
+      - generic [ref=f21e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+      - generic [ref=f21e52]: Edital Nº 10/2026 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+    - generic [ref=f21e58]:
+      - generic [ref=f21e59]: Dados Pessoais
+      - generic [ref=f21e66]:
+        - generic [ref=f21e67]: "2"
+        - generic [ref=f21e69]: Dados Acadêmicos
+      - generic [ref=f21e72]:
+        - generic [ref=f21e73]: "3"
+        - generic [ref=f21e75]: Projeto & Plano de Trabalho
+      - generic [ref=f21e78]:
+        - generic [ref=f21e79]: "4"
+        - generic [ref=f21e81]: Documentos
+      - generic [ref=f21e84]:
+        - generic [ref=f21e85]: "5"
+        - generic [ref=f21e87]: Revisão e Envio
+    - generic [ref=f21e88]:
+      - generic [ref=f21e89]:
+        - generic [ref=f21e90]:
+          - generic [ref=f21e91]: 2 · Dados Acadêmicos
+          - generic [ref=f21e92]: Dados da sua trajetória acadêmica na UPE — alimentam o snapshot da candidatura.
+        - generic [ref=f21e93]: Campos com * são obrigatórios
+      - generic [ref=f21e95]:
+        - generic [ref=f21e207]:
+          - generic [ref=f21e208]:
+            - generic [ref=f21e209]:
+              - generic [ref=f21e210]: Matrícula
+              - generic [ref=f21e211]: "*"
+            - textbox [ref=f21e212]: "20230001"
+            - generic [ref=f21e213]: Número do seu registro acadêmico.
+          - generic [ref=f21e214]:
+            - generic [ref=f21e215]:
+              - generic [ref=f21e216]: Curso
+              - generic [ref=f21e217]: "*"
+            - textbox [ref=f21e218]: Sistemas de Informação
+        - generic [ref=f21e103]:
+          - generic [ref=f21e104]:
+            - generic [ref=f21e105]:
+              - generic [ref=f21e106]: Período atual
+              - generic [ref=f21e219]: "*"
+            - spinbutton [ref=f21e220]: "6"
+            - generic [ref=f21e221]: "Período letivo em andamento (ex.: 5)."
+          - generic [ref=f21e108]:
+            - generic [ref=f21e109]:
+              - generic [ref=f21e110]: Semestre de ingresso
+              - generic [ref=f21e222]: "*"
+            - textbox [ref=f21e111]: "2023.1"
+            - generic [ref=f21e223]: "Ex.: 2023.1"
+        - generic [ref=f21e112]:
+          - generic [ref=f21e113]:
+            - generic [ref=f21e114]:
+              - generic [ref=f21e115]: CRA / Coeficiente de Rendimento
+              - generic [ref=f21e116]: "*"
+            - textbox [ref=f21e225]: "8.5"
+            - generic [ref=f21e118]: "Mínimo exigido: 7.0"
+          - generic [ref=f21e119]:
+            - generic [ref=f21e120]:
+              - generic [ref=f21e121]: Unidade Acadêmica
+              - generic [ref=f21e122]: "*"
+            - textbox [ref=f21e123]: UPE - Campus Garanhuns
+      - generic [ref=f21e187] [cursor=pointer]:
+        - checkbox "Declaro que as informações acadêmicas são verdadeiras." [ref=f21e228]
+        - generic [ref=f21e189]: Declaro que as informações acadêmicas são verdadeiras.
+    - generic [ref=f21e190]:
+      - button "Voltar" [ref=f21e191] [cursor=pointer]
+      - generic [ref=f21e195]:
+        - button "Salvar rascunho" [ref=f21e200] [cursor=pointer]
+        - button "Salvar e continuar" [ref=f21e196] [cursor=pointer]

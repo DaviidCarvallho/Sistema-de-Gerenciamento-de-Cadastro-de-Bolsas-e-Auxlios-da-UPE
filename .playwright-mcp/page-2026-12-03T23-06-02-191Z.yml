@@ -1,0 +1,83 @@
+- generic [ref=f19e5]:
+  - generic [ref=f19e6]:
+    - generic [ref=f19e7]:
+      - generic [ref=f19e8]: SGBA
+      - generic [ref=f19e9]: UPE · Campus Garanhuns
+    - generic [ref=f19e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f19e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f19e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f19e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f19e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f19e37] [cursor=pointer]:
+      - generic [ref=f19e38]: MD
+      - generic [ref=f19e40]:
+        - generic [ref=f19e41]: Maria da Silva
+        - generic [ref=f19e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f19e47]
+  - generic [ref=f19e48]:
+    - generic [ref=f19e49]:
+      - generic [ref=f19e50]: Meu Perfil
+      - generic [ref=f19e51]: Mantenha seus dados cadastrais e acadêmicos atualizados (snapshot da candidatura usa estes dados)
+    - generic [ref=f19e52]:
+      - generic [ref=f19e53]:
+        - generic [ref=f19e54]: MD
+        - generic [ref=f19e56]:
+          - generic [ref=f19e57]: Maria da Silva
+          - generic [ref=f19e58]: aluno@upe.br · Aluno
+      - generic [ref=f19e60]:
+        - generic [ref=f19e61]:
+          - generic [ref=f19e62]: CPF
+          - textbox [ref=f19e63]: "00000000111"
+        - generic [ref=f19e64]:
+          - generic [ref=f19e65]: RG
+          - textbox [ref=f19e66]: 99999999-9
+        - generic [ref=f19e67]:
+          - generic [ref=f19e68]: Data de nascimento
+          - textbox [ref=f19e69]: 2003-05-14
+        - generic [ref=f19e70]:
+          - generic [ref=f19e71]: Nacionalidade
+          - textbox [ref=f19e72]: Brasileira
+        - generic [ref=f19e73]:
+          - generic [ref=f19e74]: Telefone
+          - textbox [ref=f19e75]: "81990000001"
+        - generic [ref=f19e76]:
+          - generic [ref=f19e77]: Matrícula
+          - textbox [ref=f19e78]: "20230001"
+        - generic [ref=f19e79]:
+          - generic [ref=f19e80]: Curso
+          - textbox [ref=f19e81]: Sistemas de Informação
+        - generic [ref=f19e82]:
+          - generic [ref=f19e83]: Período atual
+          - spinbutton [ref=f19e84]: "6"
+        - generic [ref=f19e85]:
+          - generic [ref=f19e86]: CRA
+          - spinbutton [ref=f19e87]: "8.5"
+        - generic [ref=f19e88]:
+          - generic [ref=f19e89]: Unidade Acadêmica
+          - textbox [ref=f19e90]: UPE - Campus Garanhuns
+        - generic [ref=f19e91]:
+          - generic [ref=f19e92]: Semestre de ingresso
+          - textbox [ref=f19e93]: "2023.1"
+      - generic [ref=f19e94]: Endereço
+      - generic [ref=f19e95]:
+        - generic [ref=f19e96]:
+          - generic [ref=f19e97]: Logradouro
+          - textbox [ref=f19e98]: Rua do Estudante
+        - generic [ref=f19e99]:
+          - generic [ref=f19e100]: Número
+          - textbox [ref=f19e101]: "123"
+        - generic [ref=f19e102]:
+          - generic [ref=f19e103]: Bairro
+          - textbox [ref=f19e104]: Centro
+        - generic [ref=f19e105]:
+          - generic [ref=f19e106]: Cidade
+          - textbox [ref=f19e107]: Garanhuns
+        - generic [ref=f19e108]:
+          - generic [ref=f19e109]: UF
+          - textbox [ref=f19e110]: PE
+        - generic [ref=f19e111]:
+          - generic [ref=f19e112]: CEP
+          - textbox [ref=f19e113]: "55290000"
+      - generic [ref=f19e114]:
+        - button "Cancelar" [ref=f19e115] [cursor=pointer]
+        - button "Salvar alterações" [ref=f19e116] [cursor=pointer]

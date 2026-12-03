@@ -1,0 +1,41 @@
+- generic [ref=f20e5]:
+  - generic [ref=f20e6]:
+    - generic [ref=f20e7]:
+      - generic [ref=f20e8]: SGBA
+      - generic [ref=f20e9]: UPE · Campus Garanhuns
+    - generic [ref=f20e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f20e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f20e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f20e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f20e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f20e37] [cursor=pointer]:
+      - generic [ref=f20e38]: MD
+      - generic [ref=f20e40]:
+        - generic [ref=f20e41]: Maria da Silva
+        - generic [ref=f20e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f20e47]
+  - generic [ref=f20e48]:
+    - generic [ref=f20e49]:
+      - generic [ref=f20e50]: Editais & Guias
+      - generic [ref=f20e51]: Orientações passo a passo para candidatura e editais publicados
+    - generic [ref=f20e52]:
+      - generic [ref=f20e53]: Guia de Candidatura
+      - generic [ref=f20e58]:
+        - generic [ref=f20e63]:
+          - generic [ref=f20e64]: 1 · Escolha o programa
+          - generic [ref=f20e65]: Consulte o catálogo de Programas de Bolsas, filtre por categoria e leia atentamente o edital antes de iniciar a inscrição.
+        - generic [ref=f20e70]:
+          - generic [ref=f20e71]: 2 · Preencha a candidatura
+          - generic [ref=f20e72]: "O formulário é dividido em etapas: Dados Pessoais, Dados Acadêmicos, Projeto & Plano de Trabalho e Documentos. Você pode salvar um rascunho e retomar depois."
+        - generic [ref=f20e77]:
+          - generic [ref=f20e78]: 3 · Anexe os documentos
+          - generic [ref=f20e79]: "Envie os documentos obrigatórios em PDF (até 10 MB por arquivo): histórico escolar, comprovante de matrícula e carta de intenção assinada."
+        - generic [ref=f20e84]:
+          - generic [ref=f20e85]: 4 · Revise e envie
+          - generic [ref=f20e86]: Na etapa de Revisão, confira todas as informações, aceite os termos e envie. O SGBA gera automaticamente o Formulário de Inscrição em PDF.
+        - generic [ref=f20e91]:
+          - generic [ref=f20e92]: 5 · Acompanhe o andamento
+          - generic [ref=f20e93]: Em Minhas Submissões você acompanha a linha do tempo da candidatura e resolve pendências documentais apontadas pela comissão.
+    - generic [ref=f20e94]:
+      - generic [ref=f20e95]: Editais publicados
+      - generic [ref=f20e96]: carregando editais…

@@ -1,0 +1,83 @@
+- generic [ref=f15e5]:
+  - generic [ref=f15e6]:
+    - generic [ref=f15e7]:
+      - generic [ref=f15e8]: SGBA
+      - generic [ref=f15e9]: UPE · Campus Garanhuns
+    - generic [ref=f15e11]: PRINCIPAL
+    - button "Programas de Bolsas" [ref=f15e13] [cursor=pointer]
+    - button "Minhas Submissões" [ref=f15e18] [cursor=pointer]
+    - button "Editais & Guias" [ref=f15e23] [cursor=pointer]
+    - button "Meu Perfil" [ref=f15e27] [cursor=pointer]
+    - button "MD Maria da Silva Aluno" [ref=f15e37] [cursor=pointer]:
+      - generic [ref=f15e38]: MD
+      - generic [ref=f15e40]:
+        - generic [ref=f15e41]: Maria da Silva
+        - generic [ref=f15e42]: Aluno
+    - img "UPE · Campus Garanhuns" [ref=f15e47]
+  - generic [ref=f15e48]:
+    - generic [ref=f15e49]:
+      - generic [ref=f15e50]:
+        - generic [ref=f15e51]: Candidatura — Programa de Iniciacao Cientifica (PIBIC)
+        - generic [ref=f15e52]: Edital Nº 08/2026 · Programa de Iniciacao Cientifica (PIBIC) · UPE
+      - generic [ref=f15e53]: Rascunho salvo 19:51
+    - generic [ref=f15e59]:
+      - generic [ref=f15e60]: Dados Pessoais
+      - generic [ref=f15e66]: Dados Acadêmicos
+      - generic [ref=f15e73]: Projeto & Plano de Trabalho
+      - generic [ref=f15e81]:
+        - generic [ref=f15e82]: "4"
+        - generic [ref=f15e84]: Documentos
+      - generic [ref=f15e87]:
+        - generic [ref=f15e88]: "5"
+        - generic [ref=f15e90]: Revisão e Envio
+    - generic [ref=f15e91]:
+      - generic [ref=f15e92]:
+        - generic [ref=f15e93]:
+          - generic [ref=f15e94]: 4 · Documentos
+          - generic [ref=f15e95]: Responda o formulário do edital e anexe os documentos exigidos em PDF (até 5 MB).
+        - generic [ref=f15e96]: Tipos exigidos pelo edital
+      - generic [ref=f15e98]:
+        - generic [ref=f15e156]:
+          - generic [ref=f15e157]: Formulário do edital — 2 pergunta(s)
+          - generic [ref=f15e158]: As respostas são salvas no rascunho e revisadas pela comissão.
+        - generic [ref=f15e159]:
+          - generic [ref=f15e160]:
+            - generic [ref=f15e161]: Descreva sua experiencia anterior com pesquisa.
+            - generic [ref=f15e162]: "*"
+          - textbox "Sua resposta" [ref=f15e163]: Participei de projeto de extensão em informática básica (2024) e de monitoria de algoritmos (2025).
+        - generic [ref=f15e164]:
+          - generic [ref=f15e165]: Possui computador dedicado ao projeto?
+          - textbox "Sua resposta" [ref=f15e167]
+        - generic [ref=f15e168]: Documentos exigidos pelo edital
+        - generic [ref=f15e170]:
+          - generic [ref=f15e175]:
+            - generic [ref=f15e176]: Histórico escolar
+            - generic [ref=f15e177]: Enviado · documento-teste.pdf · 598 B
+          - generic [ref=f15e178]:
+            - generic [ref=f15e179]: Enviado
+            - button "Baixar documento" [ref=f15e222] [cursor=pointer]
+            - generic [ref=f15e181] [cursor=pointer]: Enviar arquivo
+        - generic [ref=f15e187]:
+          - generic [ref=f15e192]:
+            - generic [ref=f15e193]: Comprovante de matrícula
+            - generic [ref=f15e194]: Opcional · PDF · máx. 5 MB
+          - generic [ref=f15e195]:
+            - generic [ref=f15e196]: Opcional
+            - generic [ref=f15e198] [cursor=pointer]: Enviar arquivo
+        - generic [ref=f15e203]:
+          - generic [ref=f15e204]:
+            - generic [ref=f15e209]:
+              - generic [ref=f15e210]: Enviar outro documento
+              - generic [ref=f15e211]: "Envio opcional · ex.: carta de apresentação do orientador"
+            - generic [ref=f15e212]:
+              - generic [ref=f15e213]: Opcional
+              - generic [ref=f15e215] [cursor=pointer]: Enviar arquivo
+          - textbox "Descreva o documento (obrigatório para o tipo OUTRO)" [ref=f15e220]
+      - generic [ref=f15e132] [cursor=pointer]:
+        - checkbox "Declaro que os documentos anexados são cópias fiéis dos originais." [ref=f15e221]
+        - generic [ref=f15e134]: Declaro que os documentos anexados são cópias fiéis dos originais.
+    - generic [ref=f15e135]:
+      - button "Voltar" [ref=f15e136] [cursor=pointer]
+      - generic [ref=f15e140]:
+        - button "Salvar rascunho" [ref=f15e141] [cursor=pointer]
+        - button "Salvar e continuar" [ref=f15e146] [cursor=pointer]
