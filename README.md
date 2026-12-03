@@ -301,6 +301,37 @@ Os IDs exatos são impressos no log do seed — em banco limpo: usuários 1, 2, 
 
 ---
 
+## 🔐 Checkpoint 4 — Segurança e tratamento de erros
+
+Autenticação por **sessão (cookie `SESSION`, HttpOnly, SameSite=Lax)** com Spring Security, autorização por papel (`ROLE_ALUNO`, `ROLE_PROFESSOR`, `ROLE_GERENCIADOR` via `@PreAuthorize`), validação declarativa (Bean Validation) e tratamento centralizado de erros no formato `{status, erro, mensagem}`.
+
+### Como subir
+
+```bash
+docker compose up -d                                     # PostgreSQL
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev    # app + seed (porta 8080)
+```
+
+### Credenciais do seed (somente desenvolvimento)
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| ALUNO | `aluno@upe.br` | `aluno@123` |
+| PROFESSOR | `professor@upe.br` | `professor@123` |
+| GERENCIADOR | `gerenciador@upe.br` | `gerenciador@123` |
+
+### Evidência e roteiro de demo
+
+- **Coleção Insomnia:** `docs/insomnia/sgba-checkpoint4.insomnia.json` — pasta *8 · Segurança e erros*, 26 requests com o status esperado no nome (401, 403, 400, 404, 409, upload, PDF, CSV). Rode na ordem 01→26.
+- **Roteiro (≤ 6 min):** [`docs/demo-checkpoint4.md`](docs/demo-checkpoint4.md) — login errado/certo, rota de gerenciador como aluno (403), payload inválido (400), rota inexistente (404), upload grande (400) e **plano B** com `./mvnw test` (H2, sem Docker).
+
+| Status | Prova | Exemplo |
+|---|---|---|
+| 401 | autenticação | `GET /api/auth/me` sem cookie → `NAO_AUTENTICADO` |
+| 403 | autorização | `GET /api/gerenciador/submissoes` como aluno → `PERMISSAO_INSUFICIENTE` |
+| 400 | dado inválido | `POST /api/submissoes` com `{}` → `VALIDACAO_FALHOU` (lista os campos) |
+| 409 | regra de negócio | `enviar` em edital encerrado → `FORA_DO_PRAZO` |
+
 ## 📌 Sobre
 
 O SGBA é um projeto acadêmico voltado ao desenvolvimento de uma solução para gerenciamento de bolsas e auxílios no contexto da Universidade de Pernambuco (UPE).
