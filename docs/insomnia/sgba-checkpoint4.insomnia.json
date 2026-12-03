@@ -11,7 +11,7 @@
       "modified": 1764720000000,
       "created": 1764720000000,
       "name": "SGBA — Checkpoint 4 (Segurança e erros)",
-      "description": "Evidência do Checkpoint 4: autenticação (401), autorização (403), dado inválido (400/409) e tratamento centralizado de erros (D2). Rode a pasta '8 · Segurança e erros' NA ORDEM (01→25), em banco recém-criado com o profile dev (seed). Todo erro tem o formato {status, erro, mensagem}.",
+      "description": "Evidência do Checkpoint 4: autenticação (401), autorização (403), dado inválido (400/409) e tratamento centralizado de erros (D2). Rode a pasta '8 · Segurança e erros' NA ORDEM (01→26), em banco recém-criado com o profile dev (seed). Todo erro tem o formato {status, erro, mensagem}.",
       "scope": "collection"
     },
     {
@@ -21,7 +21,7 @@
       "modified": 1764720000000,
       "created": 1764720000000,
       "name": "dev (seed — banco recém-criado)",
-      "description": "Credenciais do seed (README). submissaoId=1 em banco limpo (é a submissão criada no request 12).",
+      "description": "Credenciais do seed (README). submissaoCId=1 (rascunho no Edital C, request 11) e submissaoId=2 (Edital A, request 13) em banco limpo.",
       "color": null,
       "isPrivate": false,
       "metaSortKey": 0,
@@ -36,7 +36,8 @@
         "senhaOutroAluno": "outro@12345",
         "editalAId": "1",
         "editalCId": "3",
-        "submissaoId": "1"
+        "submissaoCId": "1",
+        "submissaoId": "2"
       }
     },
     {
@@ -46,7 +47,7 @@
       "modified": 1764720000000,
       "created": 1764720000000,
       "name": "8 · Segurança e erros (Checkpoint 4)",
-      "description": "25 requests na ordem da demo. Os 3 primeiros não enviam cookie; depois o Insomnia guarda o cookie SESSION do último login (aluno → gerenciador → outro aluno). O status esperado está no nome de cada request.",
+      "description": "26 requests na ordem da demo. Os 3 primeiros não enviam cookie; depois o Insomnia guarda o cookie SESSION do último login (aluno → gerenciador → outro aluno). O status esperado está no nome de cada request.",
       "environment": {},
       "metaSortKey": 100
     },
@@ -324,8 +325,8 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "11 · POST /api/submissoes no Edital C (encerrado) → 409 FORA_DO_PRAZO",
-      "description": "Perfil: ALUNO. Esperado: 409 FORA_DO_PRAZO (RN05) — janela do edital C (07/2025) já passou.",
+      "name": "11 · POST /api/submissoes no Edital C (rascunho) → 201",
+      "description": "Perfil: ALUNO. Esperado: 201. Criar o RASCUNHO em edital encerrado é permitido; a janela (RN05) é cobrada no ENVIO — próximo request. Id em banco limpo = {{ _.submissaoCId }}.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/submissoes",
       "body": {
@@ -354,20 +355,12 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "12 · POST /api/submissoes no Edital A (válido) → 201",
-      "description": "Perfil: ALUNO. Esperado: 201 + Location. Cria a submissão do aluno do seed (id 1 em banco limpo = {{ _.submissaoId }}) usada pelos próximos casos.",
+      "name": "12 · POST /api/submissoes/{{submissaoCId}}/enviar (Edital C encerrado) → 409 FORA_DO_PRAZO",
+      "description": "Perfil: ALUNO (dono). Esperado: 409 {\"status\":409,\"erro\":\"FORA_DO_PRAZO\",...} — RN05: a janela do edital C (07/2025) já passou.",
       "method": "POST",
-      "url": "{{ _.baseUrl }}/api/submissoes",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"editalId\": \"{{ _.editalAId }}\",\n  \"tituloProjeto\": \"IA aplicada ao ensino de algoritmos\",\n  \"projetoResumo\": \"Resumo\",\n  \"planoTrabalho\": \"Plano\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoCId }}/enviar",
+      "body": {},
+      "headers": [],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 120,
@@ -384,12 +377,20 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "13 · GET /api/submissoes/{{submissaoId}}/formulario-pdf → 200 (application/pdf)",
-      "description": "Perfil: ALUNO (dono). Esperado: 200 com Content-Type application/pdf e Content-Disposition attachment (RF10) — gerado em memória.",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/formulario-pdf",
-      "body": {},
-      "headers": [],
+      "name": "13 · POST /api/submissoes no Edital A (válido) → 201",
+      "description": "Perfil: ALUNO. Esperado: 201 + Location. Cria a submissão do aluno do seed (id 2 em banco limpo = {{ _.submissaoId }}; a do Edital C foi a 1) usada pelos próximos casos.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/submissoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"editalId\": \"{{ _.editalAId }}\",\n  \"tituloProjeto\": \"IA aplicada ao ensino de algoritmos\",\n  \"projetoResumo\": \"Resumo\",\n  \"planoTrabalho\": \"Plano\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 130,
@@ -406,19 +407,11 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "14 · POST /api/submissoes/{{submissaoId}}/documentos sem 'arquivo' → 400 ARQUIVO_INVALIDO",
-      "description": "Perfil: ALUNO (dono). Multipart só com tipoDocumento, SEM o campo 'arquivo'.\nEsperado: 400 {\"status\":400,\"erro\":\"ARQUIVO_INVALIDO\",...} no formato D2.",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
-      "body": {
-        "mimeType": "multipart/form-data",
-        "params": [
-          {
-            "name": "tipoDocumento",
-            "value": "HISTORICO_ESCOLAR"
-          }
-        ]
-      },
+      "name": "14 · GET /api/submissoes/{{submissaoId}}/formulario-pdf → 200 (application/pdf)",
+      "description": "Perfil: ALUNO (dono). Esperado: 200 com Content-Type application/pdf e Content-Disposition attachment (RF10) — gerado em memória.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/formulario-pdf",
+      "body": {},
       "headers": [],
       "parameters": [],
       "authentication": {},
@@ -436,18 +429,13 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "15 · POST /api/submissoes/{{submissaoId}}/documentos (> 5 MB) → 400 ARQUIVO_MUITO_GRANDE",
-      "description": "Perfil: ALUNO (dono). Esperado: 400 ARQUIVO_MUITO_GRANDE (limite de 5 MB por documento).\nAnexe um PDF > 5 MB no campo 'arquivo'. Para gerar um: `dd if=/dev/zero of=documento-6mb.pdf bs=1M count=6` (ou use o `curl` do roteiro docs/demo-checkpoint4.md).",
+      "name": "15 · POST /api/submissoes/{{submissaoId}}/documentos sem 'arquivo' → 400 ARQUIVO_INVALIDO",
+      "description": "Perfil: ALUNO (dono). Multipart só com tipoDocumento, SEM o campo 'arquivo'.\nEsperado: 400 {\"status\":400,\"erro\":\"ARQUIVO_INVALIDO\",...} no formato D2.",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
       "body": {
         "mimeType": "multipart/form-data",
         "params": [
-          {
-            "name": "arquivo",
-            "type": "file",
-            "fileName": "documento-6mb.pdf"
-          },
           {
             "name": "tipoDocumento",
             "value": "HISTORICO_ESCOLAR"
@@ -471,11 +459,24 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "16 · GET /api/inexistente (com sessão) → 404",
-      "description": "Perfil: qualquer logado. Esperado: 404 {\"status\":404,\"erro\":\"RECURSO_NAO_ENCONTRADO\",\"mensagem\":\"Rota não mapeada na aplicação\"}.\nProva do tratamento centralizado (GlobalExceptionHandler).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/inexistente",
-      "body": {},
+      "name": "16 · POST /api/submissoes/{{submissaoId}}/documentos (> 5 MB) → 400 ARQUIVO_MUITO_GRANDE",
+      "description": "Perfil: ALUNO (dono). Esperado: 400 ARQUIVO_MUITO_GRANDE (limite de 5 MB por documento).\nAnexe um PDF > 5 MB no campo 'arquivo'. Para gerar um: `dd if=/dev/zero of=documento-6mb.pdf bs=1M count=6` (ou use o `curl` do roteiro docs/demo-checkpoint4.md).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "arquivo",
+            "type": "file",
+            "fileName": "documento-6mb.pdf"
+          },
+          {
+            "name": "tipoDocumento",
+            "value": "HISTORICO_ESCOLAR"
+          }
+        ]
+      },
       "headers": [],
       "parameters": [],
       "authentication": {},
@@ -493,10 +494,10 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "17 · POST /api/auth/logout → 200",
-      "description": "Esperado: 200 (a sessão é invalidada; o corpo é vazio). Depois disso GET /api/auth/me volta a dar 401.",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/auth/logout",
+      "name": "17 · GET /api/inexistente (com sessão) → 404",
+      "description": "Perfil: qualquer logado. Esperado: 404 {\"status\":404,\"erro\":\"RECURSO_NAO_ENCONTRADO\",\"mensagem\":\"Rota não mapeada na aplicação\"}.\nProva do tratamento centralizado (GlobalExceptionHandler).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/inexistente",
       "body": {},
       "headers": [],
       "parameters": [],
@@ -515,20 +516,12 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "18 · POST /api/auth/login (gerenciador) → 200",
-      "description": "Perfil: GERENCIADOR (seed). Esperado: 200 + cookie SESSION novo (substitui o do aluno no cookie jar).",
+      "name": "18 · POST /api/auth/logout → 200",
+      "description": "Esperado: 200 (a sessão é invalidada; o corpo é vazio). Depois disso GET /api/auth/me volta a dar 401.",
       "method": "POST",
-      "url": "{{ _.baseUrl }}/api/auth/login",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"email\": \"{{ _.emailGerenciador }}\",\n  \"senha\": \"{{ _.senhaGerenciador }}\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
+      "url": "{{ _.baseUrl }}/api/auth/logout",
+      "body": {},
+      "headers": [],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 180,
@@ -545,12 +538,20 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "19 · GET /api/gerenciador/submissoes (como gerenciador) → 200",
-      "description": "Perfil: GERENCIADOR. Esperado: 200 com a página de submissões (a mesma rota que o aluno viu como 403).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/gerenciador/submissoes",
-      "body": {},
-      "headers": [],
+      "name": "19 · POST /api/auth/login (gerenciador) → 200",
+      "description": "Perfil: GERENCIADOR (seed). Esperado: 200 + cookie SESSION novo (substitui o do aluno no cookie jar).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.emailGerenciador }}\",\n  \"senha\": \"{{ _.senhaGerenciador }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 190,
@@ -567,10 +568,10 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "20 · GET /api/gerenciador/submissoes/exportar-csv → 200 (text/csv)",
-      "description": "Perfil: GERENCIADOR. Esperado: 200 text/csv (separador ';', BOM UTF-8) — RF18.",
+      "name": "20 · GET /api/gerenciador/submissoes (como gerenciador) → 200",
+      "description": "Perfil: GERENCIADOR. Esperado: 200 com a página de submissões (a mesma rota que o aluno viu como 403).",
       "method": "GET",
-      "url": "{{ _.baseUrl }}/api/gerenciador/submissoes/exportar-csv",
+      "url": "{{ _.baseUrl }}/api/gerenciador/submissoes",
       "body": {},
       "headers": [],
       "parameters": [],
@@ -589,20 +590,12 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "21 · POST /api/usuarios e-mail fora de @upe.br → 400 EMAIL_INSTITUCIONAL_INVALIDO",
-      "description": "Perfil: GERENCIADOR. Esperado: 400 EMAIL_INSTITUCIONAL_INVALIDO (RN01).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/usuarios",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Usuario Teste\",\n  \"email\": \"fulano@gmail.com\",\n  \"senha\": \"senha-1234\",\n  \"funcao\": \"PROFESSOR\"\n}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
+      "name": "21 · GET /api/gerenciador/submissoes/exportar-csv → 200 (text/csv)",
+      "description": "Perfil: GERENCIADOR. Esperado: 200 text/csv (separador ';', BOM UTF-8) — RF18.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/gerenciador/submissoes/exportar-csv",
+      "body": {},
+      "headers": [],
       "parameters": [],
       "authentication": {},
       "metaSortKey": 210,
@@ -619,13 +612,13 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "22 · POST /api/usuarios e-mail duplicado → 409 EMAIL_JA_CADASTRADO",
-      "description": "Perfil: GERENCIADOR. Esperado: 409 EMAIL_JA_CADASTRADO (professor@upe.br já existe no seed).",
+      "name": "22 · POST /api/usuarios e-mail fora de @upe.br → 400 EMAIL_INSTITUCIONAL_INVALIDO",
+      "description": "Perfil: GERENCIADOR. Esperado: 400 EMAIL_INSTITUCIONAL_INVALIDO (RN01).",
       "method": "POST",
       "url": "{{ _.baseUrl }}/api/usuarios",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"nome\": \"Usuario Teste\",\n  \"email\": \"professor@upe.br\",\n  \"senha\": \"senha-1234\",\n  \"funcao\": \"PROFESSOR\"\n}"
+        "text": "{\n  \"nome\": \"Usuario Teste\",\n  \"email\": \"fulano@gmail.com\",\n  \"senha\": \"senha-1234\",\n  \"funcao\": \"PROFESSOR\"\n}"
       },
       "headers": [
         {
@@ -649,13 +642,13 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "23 · POST /api/alunos (cria o 'outro aluno') → 201",
-      "description": "Perfil: GERENCIADOR. Esperado: 201. Cria outro.aluno@upe.br para provar o isolamento entre alunos (RN06) no próximo passo.",
+      "name": "23 · POST /api/usuarios e-mail duplicado → 409 EMAIL_JA_CADASTRADO",
+      "description": "Perfil: GERENCIADOR. Esperado: 409 EMAIL_JA_CADASTRADO (professor@upe.br já existe no seed).",
       "method": "POST",
-      "url": "{{ _.baseUrl }}/api/alunos",
+      "url": "{{ _.baseUrl }}/api/usuarios",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"usuario\": {\n    \"nome\": \"Outro Aluno\",\n    \"email\": \"{{ _.emailOutroAluno }}\",\n    \"senha\": \"{{ _.senhaOutroAluno }}\"\n  },\n  \"cpf\": \"11122233344\",\n  \"matricula\": \"20260099\",\n  \"curso\": \"Sistemas de Informacao\"\n}"
+        "text": "{\n  \"nome\": \"Usuario Teste\",\n  \"email\": \"professor@upe.br\",\n  \"senha\": \"senha-1234\",\n  \"funcao\": \"PROFESSOR\"\n}"
       },
       "headers": [
         {
@@ -679,13 +672,13 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "24 · POST /api/auth/login (outro aluno) → 200",
-      "description": "Perfil: OUTRO ALUNO. Esperado: 200.",
+      "name": "24 · POST /api/alunos (cria o 'outro aluno') → 201",
+      "description": "Perfil: GERENCIADOR. Esperado: 201. Cria outro.aluno@upe.br para provar o isolamento entre alunos (RN06) no próximo passo.",
       "method": "POST",
-      "url": "{{ _.baseUrl }}/api/auth/login",
+      "url": "{{ _.baseUrl }}/api/alunos",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"email\": \"{{ _.emailOutroAluno }}\",\n  \"senha\": \"{{ _.senhaOutroAluno }}\"\n}"
+        "text": "{\n  \"usuario\": {\n    \"nome\": \"Outro Aluno\",\n    \"email\": \"{{ _.emailOutroAluno }}\",\n    \"senha\": \"{{ _.senhaOutroAluno }}\"\n  },\n  \"cpf\": \"11122233344\",\n  \"matricula\": \"20260099\",\n  \"curso\": \"Sistemas de Informacao\"\n}"
       },
       "headers": [
         {
@@ -709,7 +702,37 @@
       "parentId": "fld_cp4_seguranca",
       "modified": 1764720000000,
       "created": 1764720000000,
-      "name": "25 · GET /api/submissoes/{{submissaoId}} (submissão de OUTRO aluno) → 404",
+      "name": "25 · POST /api/auth/login (outro aluno) → 200",
+      "description": "Perfil: OUTRO ALUNO. Esperado: 200.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.emailOutroAluno }}\",\n  \"senha\": \"{{ _.senhaOutroAluno }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 250,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_cp4_26",
+      "_type": "request",
+      "parentId": "fld_cp4_seguranca",
+      "modified": 1764720000000,
+      "created": 1764720000000,
+      "name": "26 · GET /api/submissoes/{{submissaoId}} (submissão de OUTRO aluno) → 404",
       "description": "Perfil: OUTRO ALUNO. Esperado: 404 RECURSO_NAO_ENCONTRADO — RN06: não vaza nem a existência da submissão de terceiros.",
       "method": "GET",
       "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}",
@@ -717,7 +740,7 @@
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "metaSortKey": 250,
+      "metaSortKey": 260,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
