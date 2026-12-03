@@ -240,9 +240,12 @@ class UsuarioAlunoApiTest {
         rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
                 .body(jsonAluno(emailUnico(), "123", numeroUnico(100_000_000L)))
                 .exchange()
-                .expectStatus().isEqualTo(400);
-        // Issue #13: o CPF malformado agora é barrado pelo @Pattern do DTO (MethodArgumentNotValidException).
-        // O formato {status, erro, mensagem} desse 400 é do GlobalExceptionHandler da Issue #15 — reforçar aqui depois dela.
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.erro").isEqualTo("VALIDACAO_FALHOU")
+                .jsonPath("$.mensagem").value(m -> assertTrue(m.toString().contains("'cpf'"), m.toString()));
+        // CPF malformado é barrado pelo @Pattern do DTO (Issue #13); o corpo D2 vem do handler da Issue #15.
     }
 
     @Test

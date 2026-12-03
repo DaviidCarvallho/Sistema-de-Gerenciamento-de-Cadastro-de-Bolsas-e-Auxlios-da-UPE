@@ -4,12 +4,24 @@ import br.edu.upe.sgba.exception.ErrorResponse;
 import br.edu.upe.sgba.exception.RecursoNaoEncontradoException;
 import br.edu.upe.sgba.exception.RegraNegocioException;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unitária do handler base D2: cada exceção do domínio mapeia para o status
@@ -63,5 +75,98 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.NOT_FOUND, resp.getStatusCode());
         assertEquals(404, resp.getBody().status());
         assertEquals("RECURSO_NAO_ENCONTRADO", resp.getBody().erro());
+    }
+
+    // ------------------------- Issue #15 -------------------------
+
+    private record Dto(Long editalId, String titulo) {}
+
+    @Test
+    void validacao_deveMapear400ComNomeDosCamposNaMensagem() throws NoSuchMethodException {
+        BeanPropertyBindingResult br = new BeanPropertyBindingResult(new Dto(null, ""), "dto");
+        br.rejectValue("editalId", "NotNull", "O edital é obrigatório");
+        br.rejectValue("titulo", "NotBlank", "O título do projeto é obrigatório");
+        MethodParameter parametro = new MethodParameter(
+                GlobalExceptionHandlerTest.class.getDeclaredMethod("dummy", Dto.class), 0);
+
+        ResponseEntity<ErrorResponse> resp = handler.handleValidacao(
+                new MethodArgumentNotValidException(parametro, br));
+
+        assertEquals(HttpStatus.BAD_REQUEST, resp.getStatusCode());
+        assertEquals(400, resp.getBody().status());
+        assertEquals("VALIDACAO_FALHOU", resp.getBody().erro());
+        assertEquals("O campo 'editalId' é inválido: O edital é obrigatório; "
+                + "O campo 'titulo' é inválido: O título do projeto é obrigatório", resp.getBody().mensagem());
+    }
+
+    @SuppressWarnings("unused")
+    private void dummy(Dto dto) {}
+
+    @Test
+    void parteMultipartAusente_deveMapear400ArquivoInvalido() {
+        ResponseEntity<ErrorResponse> resp = handler.handleParteAusente(
+                new MissingServletRequestPartException("arquivo"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, resp.getStatusCode());
+        assertEquals("ARQUIVO_INVALIDO", resp.getBody().erro());
+        assertTrue(resp.getBody().mensagem().contains("arquivo"));
+    }
+
+    @Test
+    void uploadGrande_deveMapear400ArquivoMuitoGrande() {
+        ResponseEntity<ErrorResponse> resp = handler.handleTamanhoExcedido(new MaxUploadSizeExceededException(10));
+
+        assertEquals(HttpStatus.BAD_REQUEST, resp.getStatusCode());
+        assertEquals(400, resp.getBody().status());
+        assertEquals("ARQUIVO_MUITO_GRANDE", resp.getBody().erro());
+    }
+
+    @Test
+    void mediaTypeErrado_deveMapear415() {
+        ResponseEntity<ErrorResponse> resp = handler.handleMediaTypeNaoSuportado(
+                new HttpMediaTypeNotSupportedException(MediaType.TEXT_PLAIN, java.util.List.of(MediaType.APPLICATION_JSON)));
+
+        assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, resp.getStatusCode());
+        assertEquals(415, resp.getBody().status());
+        assertEquals("MEDIA_TYPE_NAO_SUPORTADO", resp.getBody().erro());
+    }
+
+    @Test
+    void acessoNegado_deveMapear403() {
+        ResponseEntity<ErrorResponse> resp = handler.handleAcessoNegado(new AccessDeniedException("negado"));
+
+        assertEquals(HttpStatus.FORBIDDEN, resp.getStatusCode());
+        assertEquals(403, resp.getBody().status());
+        assertEquals("PERMISSAO_INSUFICIENTE", resp.getBody().erro());
+    }
+
+    @Test
+    void naoAutenticado_deveMapear401() {
+        ResponseEntity<ErrorResponse> resp = handler.handleNaoAutenticado(new BadCredentialsException("x"));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, resp.getStatusCode());
+        assertEquals("NAO_AUTENTICADO", resp.getBody().erro());
+    }
+
+    @Test
+    void excecaoInesperada_deveMapear500SemVazarDetalhes() {
+        ResponseEntity<ErrorResponse> resp = handler.handleInesperado(
+                new NullPointerException("detalhe interno secreto"));
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, resp.getStatusCode());
+        assertEquals(500, resp.getBody().status());
+        assertEquals("ERRO_INTERNO", resp.getBody().erro());
+        assertEquals("Erro interno inesperado", resp.getBody().mensagem());
+        assertFalse(resp.getBody().mensagem().contains("secreto"));
+    }
+
+    @Test
+    void excecaoDoSpringComStatusProprio_naoViraFallback500() {
+        ResponseEntity<ErrorResponse> resp = handler.handleInesperado(
+                new HttpRequestMethodNotSupportedException("DELETE", java.util.List.of("GET")));
+
+        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, resp.getStatusCode());
+        assertEquals(405, resp.getBody().status());
+        assertEquals("METODO_NAO_PERMITIDO", resp.getBody().erro());
     }
 }

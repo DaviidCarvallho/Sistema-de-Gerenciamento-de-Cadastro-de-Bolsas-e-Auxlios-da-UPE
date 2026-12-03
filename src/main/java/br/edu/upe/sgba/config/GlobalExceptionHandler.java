@@ -12,7 +12,19 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.BindException;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Base mínima de tratamento de erro (D2 — Checkpoint 3).
@@ -28,9 +40,15 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *       → <b>400</b>.</li>
  * </ul>
  *
- * <p>O tratamento centralizado completo (Bean Validation robusto, handlers de
- * autenticação/autorização) é do Checkpoint 4 — esta base não disputa esses
- * critérios.</p>
+ * <p>Checkpoint 4 (Issue #15): completa o tratamento com Bean Validation
+ * ({@code VALIDACAO_FALHOU}), upload ({@code ARQUIVO_INVALIDO} /
+ * {@code ARQUIVO_MUITO_GRANDE}), {@code Content-Type} errado (415),
+ * autenticação/autorização (401/403) e um fallback 500 que não vaza stack trace.
+ * Este é o <b>único</b> {@code @RestControllerAdvice} do projeto.</p>
+ *
+ * <p>Toda resposta de erro segue o contrato {@code {status, erro, mensagem}}
+ * ({@link ErrorResponse}); o detalhe por campo da validação vai dentro da
+ * {@code mensagem}, separado por {@code "; "}.</p>
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -78,5 +96,99 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(409, "VIOLACAO_DE_INTEGRIDADE",
                         "Operação viola unicidade ou integridade dos dados"));
+    }
+
+    /**
+     * Bean Validation (Issue #13) → 400 {@code VALIDACAO_FALHOU}. Cada violação vira
+     * {@code "campo: mensagem"}; várias são unidas por {@code "; "} (ordem estável).
+     */
+    @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
+    public ResponseEntity<ErrorResponse> handleValidacao(BindException ex) {
+        String detalhe = Stream.concat(
+                        ex.getFieldErrors().stream().map(this::descreverCampo),
+                        ex.getGlobalErrors().stream().map(this::descreverObjeto))
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(400, "VALIDACAO_FALHOU",
+                        detalhe.isBlank() ? "Dados inválidos" : detalhe));
+    }
+
+    private String descreverCampo(FieldError e) {
+        return "O campo '" + e.getField() + "' é inválido: " + e.getDefaultMessage();
+    }
+
+    private String descreverObjeto(ObjectError e) {
+        return e.getDefaultMessage();
+    }
+
+    /** Multipart sem a parte esperada (ex.: {@code arquivo}) → 400 {@code ARQUIVO_INVALIDO}. */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleParteAusente(MissingServletRequestPartException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(400, "ARQUIVO_INVALIDO",
+                        "A parte '%s' do multipart é obrigatória".formatted(ex.getRequestPartName())));
+    }
+
+    /** Upload acima do limite do Spring (10 MB no edital / 5 MB no documento) → 400. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleTamanhoExcedido(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(400, "ARQUIVO_MUITO_GRANDE",
+                        "O arquivo excede o tamanho máximo permitido"));
+    }
+
+    /** {@code Content-Type} não aceito pelo endpoint (ex.: text/plain num endpoint JSON) → 415. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaTypeNaoSuportado(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(new ErrorResponse(415, "MEDIA_TYPE_NAO_SUPORTADO",
+                        "Content-Type não suportado; use application/json"));
+    }
+
+    /**
+     * Papel insuficiente lançado dentro do controller (ex.: {@code @PreAuthorize}, Issue #16) → 403.
+     * Sem este handler o fallback {@code Exception} o transformaria em 500.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAcessoNegado(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(403, "PERMISSAO_INSUFICIENTE",
+                        "Seu perfil não permite acessar este recurso"));
+    }
+
+    /** Falta de autenticação lançada dentro do controller → 401 (mesmo corpo do entry point). */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleNaoAutenticado(AuthenticationException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse(401, "NAO_AUTENTICADO",
+                        "Autenticação necessária: faça login para continuar"));
+    }
+
+    /**
+     * Fallback — qualquer exceção não prevista → 500 {@code ERRO_INTERNO}. A stack completa vai
+     * para o log em {@code error}; o cliente recebe só uma mensagem genérica (sem vazar detalhes).
+     *
+     * <p>Exceções do próprio Spring que já carregam um status correto (405 verbo errado, 400 parâmetro
+     * obrigatório ausente, 406...) implementam {@link org.springframework.web.ErrorResponse}: mantêm o
+     * status delas, apenas no corpo D2 — sem isso este handler as transformaria em 500.</p>
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleInesperado(Exception ex) {
+        if (ex instanceof org.springframework.web.ErrorResponse springErro) {
+            HttpStatus status = HttpStatus.valueOf(springErro.getStatusCode().value());
+            log.debug("Erro de requisição ({}): {}", status, ex.getMessage());
+            return ResponseEntity.status(status).body(new ErrorResponse(status.value(),
+                    status == HttpStatus.METHOD_NOT_ALLOWED ? "METODO_NAO_PERMITIDO" : codigoGenerico(status),
+                    springErro.getBody().getDetail() != null ? springErro.getBody().getDetail()
+                            : status.getReasonPhrase()));
+        }
+        log.error("Erro interno inesperado", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(500, "ERRO_INTERNO", "Erro interno inesperado"));
+    }
+
+    private String codigoGenerico(HttpStatus status) {
+        return status.is4xxClientError() ? "ARGUMENTO_INVALIDO" : "ERRO_INTERNO";
     }
 }
