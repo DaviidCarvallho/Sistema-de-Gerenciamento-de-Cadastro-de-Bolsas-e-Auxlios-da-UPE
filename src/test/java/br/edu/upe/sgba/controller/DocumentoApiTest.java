@@ -59,8 +59,17 @@ class DocumentoApiTest {
 
     private RestTestClient rest;
 
+    private final java.util.Map<Long, RestTestClient> clientesPorUsuario = new java.util.HashMap<>();
+
+    /** Sessão do usuário (as contas de teste usam a senha "x"); substitui o antigo header X-Usuario-Id. */
+    private RestTestClient clienteComo(Long usuarioId) {
+        return clientesPorUsuario.computeIfAbsent(usuarioId,
+                id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
+    }
+
     @BeforeEach
     void setUp() {
+        clientesPorUsuario.clear();
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
@@ -155,26 +164,23 @@ class DocumentoApiTest {
 
     /** Fluxo: rascunho → responde pergunta(s) → termoAceite (não envia). */
     private Long submissaoEmRascunho(Long alunoId, Long editalId, Long perguntaId) {
-        Long submissaoId = extrairId(rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        Long submissaoId = extrairId(clienteComo(alunoId).post().uri("/api/submissoes")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"editalId\":" + editalId + ",\"tituloProjeto\":\"Projeto " + sufixoUnico()
                         + "\",\"projetoResumo\":\"r\",\"planoTrabalho\":\"p\"}")
                 .exchange()
                 .expectStatus().isEqualTo(201)
                 .returnResult(String.class).getResponseBody());
         if (perguntaId != null) {
-            rest.put().uri("/api/submissoes/" + submissaoId)
-                    .header("X-Usuario-Id", String.valueOf(alunoId))
-                    .contentType(MediaType.APPLICATION_JSON)
+            clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                        .contentType(MediaType.APPLICATION_JSON)
                     .body("{\"respostas\":[{\"perguntaId\":" + perguntaId
                             + ",\"respostaTexto\":\"resp\"}],\"termoAceite\":true}")
                     .exchange()
                     .expectStatus().isEqualTo(200);
         } else {
-            rest.put().uri("/api/submissoes/" + submissaoId)
-                    .header("X-Usuario-Id", String.valueOf(alunoId))
-                    .contentType(MediaType.APPLICATION_JSON)
+            clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                        .contentType(MediaType.APPLICATION_JSON)
                     .body("{\"termoAceite\":true}")
                     .exchange()
                     .expectStatus().isEqualTo(200);
@@ -201,9 +207,8 @@ class DocumentoApiTest {
         Cenario c = cenarioCompleto();
         byte[] pdf = "%PDF-1.4 conteudo valido de teste".getBytes(StandardCharsets.UTF_8);
 
-        rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "historico.pdf", "application/pdf",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
@@ -213,9 +218,8 @@ class DocumentoApiTest {
                 .jsonPath("$.tipoDocumento").isEqualTo("HISTORICO_ESCOLAR")
                 .jsonPath("$.nomeOriginal").isEqualTo("historico.pdf");
 
-        rest.get().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .exchange()
+        clienteComo(c.alunoId()).get().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()
                 .jsonPath("$.length()").isEqualTo(1);
@@ -226,9 +230,8 @@ class DocumentoApiTest {
         Cenario c = cenarioCompleto();
         byte[] textoPdfFalso = "conteudo texto".getBytes(StandardCharsets.UTF_8);
 
-        String corpo = rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(textoPdfFalso, "notas.txt", "text/plain",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
@@ -242,9 +245,8 @@ class DocumentoApiTest {
         Cenario c = cenarioCompleto();
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
 
-        String corpo = rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "outro.pdf", "application/pdf",
                         TipoDocumento.OUTRO.name(), null))
                 .exchange()
@@ -260,15 +262,13 @@ class DocumentoApiTest {
         Long editalId = criarEditalAberto(criarPrograma());          // sem perguntas/exigências → envio possível
         Long submissaoId = submissaoEmRascunho(alunoId, editalId, null);
         // envia a submissão → RECEBIDA (aluno não edita mais; RN03)
-        rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .exchange()
+        clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
+                                .exchange()
                 .expectStatus().isEqualTo(200);
 
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
-        String corpo = rest.post().uri("/api/submissoes/" + submissaoId + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "atrasado.pdf", "application/pdf",
                         TipoDocumento.OUTRO.name(), "comprovante extra"))
                 .exchange()
@@ -283,9 +283,8 @@ class DocumentoApiTest {
         byte[] grande = new byte[5 * 1024 * 1024 + 1];
         grande[0] = '%'; grande[1] = 'P'; grande[2] = 'D'; grande[3] = 'F';
 
-        String corpo = rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(grande, "grande.pdf", "application/pdf",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
@@ -298,9 +297,8 @@ class DocumentoApiTest {
     void upload_eDownload_devolveMesmosBytes_eDeleteRemove() {
         Cenario c = cenarioCompleto();
         byte[] pdf = ("%PDF-1.4 bytes distintos " + sufixoUnico()).getBytes(StandardCharsets.UTF_8);
-        String corpoUpload = rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpoUpload = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "historico-original.pdf", "application/pdf",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
@@ -308,21 +306,18 @@ class DocumentoApiTest {
                 .returnResult(String.class).getResponseBody();
         Long documentoId = extrairId(corpoUpload);
 
-        byte[] baixado = rest.get().uri("/api/documentos/" + documentoId + "/download")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .exchange()
+        byte[] baixado = clienteComo(c.alunoId()).get().uri("/api/documentos/" + documentoId + "/download")
+                                .exchange()
                 .expectStatus().isEqualTo(200)
                 .returnResult(byte[].class).getResponseBody();
         assertArrayEquals(pdf, baixado);
 
-        rest.delete().uri("/api/documentos/" + documentoId)
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .exchange()
+        clienteComo(c.alunoId()).delete().uri("/api/documentos/" + documentoId)
+                                .exchange()
                 .expectStatus().isEqualTo(204);
 
-        rest.get().uri("/api/documentos/" + documentoId + "/download")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .exchange()
+        clienteComo(c.alunoId()).get().uri("/api/documentos/" + documentoId + "/download")
+                                .exchange()
                 .expectStatus().isEqualTo(404);
     }
 
@@ -332,9 +327,8 @@ class DocumentoApiTest {
         Long intruso = criarAluno();
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
 
-        rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(intruso))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        clienteComo(intruso).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "x.pdf", "application/pdf",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
@@ -346,9 +340,8 @@ class DocumentoApiTest {
         Cenario c = cenarioCompleto();
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
 
-        String corpo = rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "x.pdf", "application/pdf",
                         "RECEITUARIA", null))
                 .exchange()
@@ -365,27 +358,23 @@ class DocumentoApiTest {
         Long gerenciadorId = criarGerenciador();
         Long editalId = criarEditalAberto(criarPrograma());          // sem perguntas/exigências → envio possível
         Long submissaoId = submissaoEmRascunho(alunoId, editalId, null);
-        rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .exchange()
+        clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
+                                .exchange()
                 .expectStatus().isEqualTo(200);
-        rest.patch().uri("/api/submissoes/" + submissaoId + "/status")
-                .header("X-Usuario-Id", String.valueOf(gerenciadorId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(gerenciadorId).patch().uri("/api/submissoes/" + submissaoId + "/status")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"novoStatus\":\"EM_ANALISE\"}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
-        rest.patch().uri("/api/submissoes/" + submissaoId + "/status")
-                .header("X-Usuario-Id", String.valueOf(gerenciadorId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(gerenciadorId).patch().uri("/api/submissoes/" + submissaoId + "/status")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"novoStatus\":\"PENDENTE_DOCUMENTOS\",\"motivo\":\"Falta historico\"}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
 
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
-        String corpo = rest.post().uri("/api/submissoes/" + submissaoId + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        String corpo = clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "historico.pdf", "application/pdf",
                         TipoDocumento.OUTRO.name(), "Historico reenviado"))
                 .exchange()
@@ -400,27 +389,24 @@ class DocumentoApiTest {
     void validacao_incompletoSemObservacao_retorna400() {
         Cenario c = cenarioCompleto();
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);
-        Long documentoId = extrairId(rest.post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .contentType(MediaType.MULTIPART_FORM_DATA)
+        Long documentoId = extrairId(clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(parteArquivoPdfComTipo(pdf, "h.pdf", "application/pdf",
                         TipoDocumento.HISTORICO_ESCOLAR.name(), null))
                 .exchange()
                 .expectStatus().isEqualTo(201)
                 .returnResult(String.class).getResponseBody());
 
-        String corpo = rest.patch().uri("/api/documentos/" + documentoId + "/status")
-                .header("X-Usuario-Id", String.valueOf(c.gerenciadorId()))
-                .contentType(MediaType.APPLICATION_JSON)
+        String corpo = clienteComo(c.gerenciadorId()).patch().uri("/api/documentos/" + documentoId + "/status")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"statusValidacao\":\"INCOMPLETO\"}")
                 .exchange()
                 .expectStatus().isEqualTo(400)
                 .returnResult(String.class).getResponseBody();
         assertTrue(corpo.contains("OBSERVACAO_OBRIGATORIA"), "RF15 com observação: " + corpo);
 
-        rest.patch().uri("/api/documentos/" + documentoId + "/status")
-                .header("X-Usuario-Id", String.valueOf(c.gerenciadorId()))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(c.gerenciadorId()).patch().uri("/api/documentos/" + documentoId + "/status")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"statusValidacao\":\"INCOMPLETO\",\"observacaoValidacao\":\"PDF ilegível\"}")
                 .exchange()
                 .expectStatus().isEqualTo(200)
@@ -428,9 +414,8 @@ class DocumentoApiTest {
                 .jsonPath("$.statusValidacao").isEqualTo("INCOMPLETO")
                 .jsonPath("$.observacaoValidacao").isEqualTo("PDF ilegível");
 
-        rest.get().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(c.alunoId()))
-                .exchange()
+        clienteComo(c.alunoId()).get().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                                .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()
                 .jsonPath("$[0].statusValidacao").isEqualTo("INCOMPLETO");

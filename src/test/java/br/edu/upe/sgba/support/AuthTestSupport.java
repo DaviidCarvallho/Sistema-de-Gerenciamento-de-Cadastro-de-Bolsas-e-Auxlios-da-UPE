@@ -51,6 +51,12 @@ public final class AuthTestSupport {
         return RestTestClient.bindToServer().baseUrl(base).defaultHeader("Cookie", cookie).build();
     }
 
+    /** Cliente autenticado como um usuário já existente (busca o e-mail pelo id e faz login). */
+    public static RestTestClient clienteComo(int porta, ApplicationContext ctx, Long usuarioId, String senha) {
+        String email = ctx.getBean(UsuarioRepository.class).findById(usuarioId).orElseThrow().getEmail();
+        return clienteAutenticado(porta, email, senha);
+    }
+
     /** verificar o retorno 401 quando não existe uma sessão autenticada. */
     public static RestTestClient clienteAnonimo(int porta) {
         return RestTestClient.bindToServer()
