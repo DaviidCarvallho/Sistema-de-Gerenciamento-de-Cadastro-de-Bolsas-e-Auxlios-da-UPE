@@ -331,6 +331,12 @@ profile `dev`, desde que ainda não existam usuários cadastrados no banco.
 As credenciais acima são exclusivamente para desenvolvimento e demonstração.
 Não devem ser utilizadas em produção.
 
+Exemplo de login (devolve `200` e o cookie `SESSION`):
+
+```bash
+curl -i -X POST http://localhost:8080/api/auth/login   -H 'Content-Type: application/json'   -d '{"email":"aluno@upe.br","senha":"aluno@123"}'
+```
+
 #### Dados acadêmicos criados
 
 | Dado | Valor |
