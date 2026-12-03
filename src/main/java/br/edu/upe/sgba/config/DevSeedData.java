@@ -1,3 +1,4 @@
+
 package br.edu.upe.sgba.config;
 
 import br.edu.upe.sgba.entity.Aluno;
@@ -17,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,46 +26,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Seed de desenvolvimento (Issue 1 — Checkpoint 3).
- *
- * <p>Ativo <b>somente no profile {@code dev}</b>. Executa uma vez: se já houver
- * usuários no banco, registra no log e não insere nada (idempotente).</p>
- *
- * <p><b>Contrato público do seed (Issues 2–6 usam estes dados em suas demos —
- * não mudar sem avisar no PR):</b></p>
- * <ul>
- *   <li>Usuários: {@code aluno@upe.br} (ALUNO), {@code professor@upe.br}
- *       (PROFESSOR) e {@code gerenciador@upe.br} (GERENCIADOR) — sem auth no
- *       cp3 (D1: header {@code X-Usuario-Id});</li>
- *   <li>Perfil Aluno completo ligado a {@code aluno@upe.br} (CPF/matrícula
- *       fictícias, curso/CRA/endereço preenchidos — RN09 tem snapshot confiável);</li>
- *   <li>1 {@link ProgramaBolsa} (janela aberta — aparece em
- *       {@code GET /api/programas/abertos} da Issue 3) + 4 editais:
- *       <ul>
- *         <li><b>Edital A</b> — 08/2026 — janela ABERTA, 2 perguntas (1
- *             obrigatória) e 2 exigências OPCIONAIS → fluxo feliz da Issue 5
- *             (envio possível sem documentos);</li>
- *         <li><b>Edital B</b> — 09/2026 — janela ABERTA, 1 pergunta obrigatória
- *             e 2 exigências OBRIGATÓRIAS → Issue 6 demonstra RN12 (envio
- *             incompleto → com docs → envio OK);</li>
- *         <li><b>Edital C</b> — 07/2025 — janela ENCERRADA (datas no passado)
- *             → Issue 5 demonstra RN05 (409 {@code FORA_DO_PRAZO});</li>
- *         <li><b>Edital D</b> — 10/2026 — janela ABERTA, sem perguntas/exigências
- *             → infraestrutura do módulo Editais da Issue 4 (criação de
- *             perguntas/exigências e duplicata 409 de {@code numero_edital+ano}).</li>
- *       </ul></li>
- * </ul>
- *
- * <p>Persistência direta via {@link EntityManager} para não acoplar a Issue 1
- * aos repositórios de negócio que pertencem às Issues 2–4 (C2) — o seed é o
- * único dono deste arquivo e evita conflitos de merge entre os PRs paralelos.</p>
- */
 @Component
 @Profile("dev")
 public class DevSeedData implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevSeedData.class);
+
+    private static final BCryptPasswordEncoder PASSWORD_ENCODER =
+            new BCryptPasswordEncoder();
 
     @PersistenceContext
     private EntityManager em;
@@ -79,9 +49,14 @@ public class DevSeedData implements CommandLineRunner {
 
         log.info("[DevSeedData] Aplicando seed de desenvolvimento (profile dev)...");
 
-        Usuario aluno = persistirUsuario("Maria da Silva", "aluno@upe.br", FuncaoUsuario.ALUNO);
-        Usuario professor = persistirUsuario("Marcos Peres", "professor@upe.br", FuncaoUsuario.PROFESSOR);
-        Usuario gerenciador = persistirUsuario("Gerente Gestor", "gerenciador@upe.br", FuncaoUsuario.GERENCIADOR);
+        Usuario aluno = persistirUsuario(
+                "Maria da Silva", "aluno@upe.br", "aluno@123", FuncaoUsuario.ALUNO);
+
+        Usuario professor = persistirUsuario(
+                "Marcos Peres", "professor@upe.br", "professor@123", FuncaoUsuario.PROFESSOR);
+
+        Usuario gerenciador = persistirUsuario(
+                "Gerente Gestor", "gerenciador@upe.br", "gerenciador@123", FuncaoUsuario.GERENCIADOR);
 
         Aluno perfilAluno = persistirPerfilAluno(aluno);
         ProgramaBolsa programa = persistirPrograma();
@@ -95,12 +70,17 @@ public class DevSeedData implements CommandLineRunner {
         persistirExigencias(editalA, editalB);
 
         log.info("""
-                [DevSeedData] Seed aplicado. Contrato público (Issues 2–6): \
-                  Usuarios -> aluno(id={})=aluno@upe.br | professor(id={})=professor@upe.br | gerenciador(id={})=gerenciador@upe.br \
-                  Aluno: perfil(id={}) ligado a usuario(id={}) \
-                  Programas -> id={} = '{}' (janela aberta) \
-                  Editais -> A(id={}, 08/2026, aberto) | B(id={}, 09/2026, aberto, exigencias obrigatorias) \
-                | C(id={}, 07/2025, janela encerrada) | D(id={}, 10/2026, aberto, sem formulario)
+                [DevSeedData] Seed aplicado.
+                Credenciais de demonstração:
+                  ALUNO: aluno@upe.br
+                  PROFESSOR: professor@upe.br
+                  GERENCIADOR: gerenciador@upe.br
+                  Senhas: consulte a documentação de desenvolvimento.
+                Contrato público:
+                  Usuarios -> aluno(id={}) | professor(id={}) | gerenciador(id={})
+                  Aluno: perfil(id={}) ligado a usuario(id={})
+                  Programas -> id={} = '{}'
+                  Editais -> A(id={}) | B(id={}) | C(id={}) | D(id={})
                 """,
                 aluno.getId(), professor.getId(), gerenciador.getId(),
                 perfilAluno.getId(), perfilAluno.getUsuario().getId(),
@@ -111,16 +91,22 @@ public class DevSeedData implements CommandLineRunner {
     // ------------------------------- Helpers --------------------------------
 
     private long count(Class<?> entity) {
-        return em.createQuery("SELECT COUNT(x) FROM " + entity.getSimpleName() + " x", Long.class).getSingleResult();
+        return em.createQuery(
+                "SELECT COUNT(x) FROM " + entity.getSimpleName() + " x",
+                Long.class
+        ).getSingleResult();
     }
 
-    private Usuario persistirUsuario(String nome, String email, FuncaoUsuario funcao) {
+    private Usuario persistirUsuario(
+            String nome, String email, String senha, FuncaoUsuario funcao) {
+
         Usuario u = new Usuario();
         u.setNome(nome);
         u.setEmail(email);
-        u.setSenhaHash("cp3-sem-auth-substituido-no-cp4");
+        u.setSenhaHash(PASSWORD_ENCODER.encode(senha));
         u.setFuncao(funcao);
         u.setCriadoEm(LocalDateTime.now());
+
         em.persist(u);
         return u;
     }
@@ -146,6 +132,7 @@ public class DevSeedData implements CommandLineRunner {
         a.setCidade("Garanhuns");
         a.setUf("PE");
         a.setCep("55290000");
+
         em.persist(a);
         return a;
     }
@@ -161,12 +148,19 @@ public class DevSeedData implements CommandLineRunner {
         p.setDataAbertura(LocalDateTime.now().minusDays(30));
         p.setDataLimite(LocalDateTime.now().plusDays(90));
         p.setStatus(StatusPrograma.ABERTO);
+
         em.persist(p);
         return p;
     }
 
-    private Edital editalBase(ProgramaBolsa programa, String numero, short ano, LocalDate publicacao,
-                              LocalDateTime inicio, LocalDateTime fim) {
+    private Edital editalBase(
+            ProgramaBolsa programa,
+            String numero,
+            short ano,
+            LocalDate publicacao,
+            LocalDateTime inicio,
+            LocalDateTime fim) {
+
         Edital e = new Edital();
         e.setPrograma(programa);
         e.setNumeroEdital(numero);
@@ -174,31 +168,54 @@ public class DevSeedData implements CommandLineRunner {
         e.setDataPublicacao(publicacao);
         e.setDataInicioSubmissoes(inicio);
         e.setDataFimSubmissoes(fim);
-        e.setCaminhoArquivoPdf(null); // v3: preenchido apenas no upload (Issue 4)
+        e.setCaminhoArquivoPdf(null);
+
         em.persist(e);
         return e;
     }
 
     private Edital persistirEditalA(ProgramaBolsa programa) {
-        // Janela aberta: agora-20d até agora+60d
-        return editalBase(programa, "08", (short) 2026, LocalDate.now().minusDays(25),
-                LocalDateTime.now().minusDays(20), LocalDateTime.now().plusDays(60));
+        return editalBase(
+                programa,
+                "08",
+                (short) 2026,
+                LocalDate.now().minusDays(25),
+                LocalDateTime.now().minusDays(20),
+                LocalDateTime.now().plusDays(60)
+        );
     }
 
     private Edital persistirEditalB(ProgramaBolsa programa) {
-        return editalBase(programa, "09", (short) 2026, LocalDate.now().minusDays(25),
-                LocalDateTime.now().minusDays(20), LocalDateTime.now().plusDays(60));
+        return editalBase(
+                programa,
+                "09",
+                (short) 2026,
+                LocalDate.now().minusDays(25),
+                LocalDateTime.now().minusDays(20),
+                LocalDateTime.now().plusDays(60)
+        );
     }
 
     private Edital persistirEditalC(ProgramaBolsa programa) {
-        // Janela encerrada no passado — demonstra RN05 (409 FORA_DO_PRAZO)
-        return editalBase(programa, "07", (short) 2025, LocalDate.of(2025, 8, 1),
-                LocalDateTime.of(2025, 8, 10, 0, 0), LocalDateTime.of(2025, 9, 30, 23, 59, 59));
+        return editalBase(
+                programa,
+                "07",
+                (short) 2025,
+                LocalDate.of(2025, 8, 1),
+                LocalDateTime.of(2025, 8, 10, 0, 0),
+                LocalDateTime.of(2025, 9, 30, 23, 59, 59)
+        );
     }
 
     private Edital persistirEditalD(ProgramaBolsa programa) {
-        return editalBase(programa, "10", (short) 2026, LocalDate.now().minusDays(10),
-                LocalDateTime.now().minusDays(5), LocalDateTime.now().plusDays(75));
+        return editalBase(
+                programa,
+                "10",
+                (short) 2026,
+                LocalDate.now().minusDays(10),
+                LocalDateTime.now().minusDays(5),
+                LocalDateTime.now().plusDays(75)
+        );
     }
 
     private void persistirPerguntas(Edital editalA, Edital editalB) {
@@ -212,7 +229,7 @@ public class DevSeedData implements CommandLineRunner {
         PerguntaEdital a2 = new PerguntaEdital();
         a2.setEdital(editalA);
         a2.setEnunciado("Possui computador dedicado ao projeto?");
-        a2.setObrigatoria(false); // opcional
+        a2.setObrigatoria(false);
         a2.setOrdemExibicao((short) 2);
         em.persist(a2);
 
@@ -225,7 +242,6 @@ public class DevSeedData implements CommandLineRunner {
     }
 
     private void persistirExigencias(Edital editalA, Edital editalB) {
-        // Edital A: 2 exigências OPCIONAIS (envio possível sem documentos)
         ExigenciaEdital a1 = new ExigenciaEdital();
         a1.setEdital(editalA);
         a1.setTipoDocumento(TipoDocumento.HISTORICO_ESCOLAR);
@@ -238,7 +254,6 @@ public class DevSeedData implements CommandLineRunner {
         a2.setObrigatorio(false);
         em.persist(a2);
 
-        // Edital B: 2 exigências OBRIGATÓRIAS (RN12 — Issue 6)
         ExigenciaEdital b1 = new ExigenciaEdital();
         b1.setEdital(editalB);
         b1.setTipoDocumento(TipoDocumento.HISTORICO_ESCOLAR);
