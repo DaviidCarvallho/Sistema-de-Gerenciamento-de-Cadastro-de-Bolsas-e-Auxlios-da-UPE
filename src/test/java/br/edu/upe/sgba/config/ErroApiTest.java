@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+import br.edu.upe.sgba.entity.enums.FuncaoUsuario;
 import br.edu.upe.sgba.support.AuthTestSupport;
 
 /**
@@ -113,4 +114,42 @@ class ErroApiTest {
     void rotaInexistente_continua404() {
         rest.get().uri("/api/inexistente").exchange().expectStatus().isEqualTo(404);
     }
+    @Test
+    void cadastroUsuario_emailForaDoDominioUpe_retorna400() {
+        rest.post().uri("/api/usuarios")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                    {
+                      "nome": "Usuario Teste",
+                      "email": "usuario@gmail.com",
+                      "senha": "senha123",
+                      "funcao": "PROFESSOR"
+                    }
+                    """)
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.erro").isEqualTo("EMAIL_INSTITUCIONAL_INVALIDO");
+    }
+
+    @Test
+    void submissao_semEditalId_retorna400() {
+        AuthTestSupport.clienteAutenticado(porta, ctx, FuncaoUsuario.ALUNO).post().uri("/api/submissoes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""
+                    {
+                      "editalId": null,
+                      "tituloProjeto": "Projeto de teste",
+                      "projetoResumo": "Resumo",
+                      "planoTrabalho": "Plano"
+                    }
+                    """)
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.erro").isEqualTo("VALIDACAO_FALHOU");
+    }
+
 }

@@ -312,3 +312,47 @@ O desenvolvimento é orientado por requisitos funcionais e não funcionais e por
 **Instituição:** Universidade de Pernambuco (UPE).
 
 **Área:** Desenvolvimento de Software / Engenharia de Software.
+
+
+### Dados do seed (ambiente de desenvolvimento)
+
+O seed é executado automaticamente quando a aplicação inicia com o
+profile `dev`, desde que ainda não existam usuários cadastrados no banco.
+
+#### Credenciais de demonstração
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| ALUNO | `aluno@upe.br` | `aluno@123` |
+| PROFESSOR | `professor@upe.br` | `professor@123` |
+| GERENCIADOR | `gerenciador@upe.br` | `gerenciador@123` |
+
+**Segurança:** as senhas são armazenadas no banco utilizando BCrypt.
+As credenciais acima são exclusivamente para desenvolvimento e demonstração.
+Não devem ser utilizadas em produção.
+
+Exemplo de login (devolve `200` e o cookie `SESSION`):
+
+```bash
+curl -i -X POST http://localhost:8080/api/auth/login   -H 'Content-Type: application/json'   -d '{"email":"aluno@upe.br","senha":"aluno@123"}'
+```
+
+#### Dados acadêmicos criados
+
+| Dado | Valor |
+|---|---|
+| Aluno | Maria da Silva |
+| Professor | Marcos Peres |
+| Gerenciador | Gerente Gestor |
+| Programa | Programa de Iniciacao Cientifica (PIBIC) |
+| Edital A | 08/2026 — janela aberta |
+| Edital B | 09/2026 — janela aberta |
+| Edital C | 07/2025 — janela encerrada |
+| Edital D | 10/2026 — janela aberta |
+
+Os IDs exatos são impressos no log de inicialização do seed.
+Em um banco limpo, os usuários começam com IDs 1, 2 e 3,
+o programa com ID 1 e os editais com IDs 1 a 4.
+
+Para executar o seed, inicie a aplicação com o profile `dev`.
+
