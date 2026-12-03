@@ -21,7 +21,7 @@
 - Problema: candidaturas a bolsas/auxílios da UPE eram processo manual (papel/e-mail).
 - 3 atores: **aluno** candidata; **professor** orienta (rotas já autorizadas, telas "em breve");
   **gerenciador** (PROPG) gere programas/editais e avalia.
-- Escopo: back-end Spring Boot 3 com regras de negócio completas (RN01–RN12) + front React
+- Escopo: back-end Spring Boot 4 com regras de negócio completas (RN01–RN12) + front React
   integrado à API real.
 
 ### 1 · Arquitetura — 2 min

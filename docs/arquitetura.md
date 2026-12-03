@@ -8,7 +8,7 @@
 
 ## 1. Visão geral
 
-O **SGBA (Sistema de Gerenciamento de Bolsas e Auxílios)** é uma API Spring Boot 3 + um front-end
+O **SGBA (Sistema de Gerenciamento de Bolsas e Auxílios)** é uma API Spring Boot 4 + um front-end
 React (Vite + TypeScript) que automatiza a candidatura de alunos da UPE a programas de bolsas.
 
 **Atores:** `ALUNO` (candidata-se), `PROFESSOR` (orientador — sem telas no protótipo), `GERENCIADOR`
