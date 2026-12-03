@@ -118,19 +118,46 @@ As entidades utilizam relacionamentos JPA para representar as associações defi
 - **Lombok** — Redução de código repetitivo nas classes Java.
 - **Jakarta Validation** — Suporte à validação de dados.
 
-## 🚧 Estado atual do desenvolvimento
+## 📈 Estado atual do desenvolvimento
 
-O projeto encontra-se em fase inicial de desenvolvimento.
+O projeto está **funcional de ponta a ponta** (login → candidatura → avaliação), com os
+checkpoints 1–4 concluídos e o checkpoint 5 (integração front↔back) em revisão final:
 
-Até o momento, esta etapa contempla:
+| Checkpoint | Entrega |
+|---|---|
+| **cp1** | Protótipo navegável do front (Vite + React + TS, 12 telas) — `Mur1love/SGBA-Frontend` |
+| **cp2** | DER v3 (`docs/der.dbml`) + auditoria das entidades |
+| **cp3** | Entidades ↔ DER, 11 repositories, services com RN01–RN12, controllers REST, coleções Insomnia/Postman (`docs/insomnia`, `docs/postman`) |
+| **cp4** | Bean Validation (`@Valid`), tratamento de erros centralizado (D2), **autenticação por sessão** + RBAC (`@PreAuthorize`), seed com credenciais reais + suíte de testes de segurança (401/403/400) |
+| **cp5** | Front integrado à API real (camada `src/api/**`), fluxos ponta a ponta, docs de arguição (este repo) |
 
-- Definição da arquitetura em camadas.
-- Organização dos pacotes da aplicação.
-- Criação das entidades JPA.
-- Definição dos relacionamentos entre as entidades.
-- Criação dos enums utilizados na modelagem.
+**Documentação de arquitetura:** [`docs/arquitetura.md`](docs/arquitetura.md) — camadas, fluxo de
+um request, mapa RN → arquivo:método, matriz de rotas × papéis e o que não está pronto.
 
-As próximas etapas envolvem a implementação dos repositórios, DTOs, serviços, controladores, regras de negócio e demais funcionalidades previstas nos requisitos.
+**Credenciais de desenvolvimento** (seed do profile `dev`, Issues #14/#17 — **não** são
+credenciais de produção; o seed só roda com `@Profile("dev")`):
+
+| Papel | E-mail | Senha |
+|---|---|---|
+| Aluno | `aluno@upe.br` | `aluno@123` |
+| Professor | `professor@upe.br` | `professor@123` |
+| Gerenciador | `gerenciador@upe.br` | `gerenciador@123` |
+
+**Como rodar back + front juntos:**
+
+```bash
+# 1 · banco do dev
+docker compose up -d
+# 2 · back-end (profile dev aplica o seed na primeira execução)
+export JAVA_HOME=$HOME/.jdks/jdk-21.0.13+9   # se o javac não estiver no PATH
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+# 3 · front-end (proxy /api -> :8080 já configurado), em outro terminal
+cd ../sgba-frontend/frontend && npm run dev   # http://localhost:5173
+```
+
+> Se o login falhar com `401 CREDENCIAIS_INVALIDAS` usando a senha correta, o volume do banco tem
+> o seed antigo (senha placeholder do cp3): `docker compose down -v && docker compose up -d` e
+> suba o back de novo — o log do seed avisa sobre isso.
 
 ## ▶️ Como executar o projeto
 
