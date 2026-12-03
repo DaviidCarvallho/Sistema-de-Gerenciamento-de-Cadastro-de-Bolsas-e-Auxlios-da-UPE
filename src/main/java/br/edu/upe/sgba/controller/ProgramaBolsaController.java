@@ -13,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.net.URI;
 import java.util.List;
@@ -29,6 +30,7 @@ public class ProgramaBolsaController {
 
     // LISTAR COM FILTROS
     @GetMapping
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<Page<ProgramaResponse>> listar(@RequestParam(required = false) CategoriaPrograma categoria, @RequestParam(required = false) String q,
                                                          @RequestParam(required = false) StatusPrograma status,
                                                          @PageableDefault(size = 10, sort = "id") Pageable pageable) {
@@ -38,6 +40,7 @@ public class ProgramaBolsaController {
 
     // CATÁLOGO PÚBLICO
     @GetMapping("/abertos")
+    @PreAuthorize("hasAnyRole('ALUNO','PROFESSOR', 'GERENCIADOR')")
     public ResponseEntity<List<ProgramaCatalogoResponse>> listarAbertos() {
 
         return ResponseEntity.ok(service.listarAbertos());
@@ -45,6 +48,7 @@ public class ProgramaBolsaController {
 
     // BUSCAR POR ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> buscar(@PathVariable Long id) {
 
         return ResponseEntity.ok(service.buscarPorId(id));
@@ -52,6 +56,7 @@ public class ProgramaBolsaController {
 
     // CADASTRAR
     @PostMapping
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> cadastrar(@Valid @RequestBody ProgramaUpsertRequest request) {
         ProgramaResponse response = service.cadastrar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(response.id()).toUri();
@@ -61,6 +66,7 @@ public class ProgramaBolsaController {
 
     // ATUALIZAR
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> atualizar(@PathVariable Long id, @Valid @RequestBody ProgramaUpsertRequest request) {
 
         return ResponseEntity.ok(service.atualizar(id, request));
@@ -68,8 +74,9 @@ public class ProgramaBolsaController {
 
     // ENCERRAR
     @PostMapping("/{id}/encerrar")
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> encerrar(@PathVariable Long id) {
 
         return ResponseEntity.ok(service.encerrar(id));
     }
-}
+}

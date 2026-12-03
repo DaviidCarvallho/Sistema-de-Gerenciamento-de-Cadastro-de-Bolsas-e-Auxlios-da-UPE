@@ -50,7 +50,7 @@ import lombok.RequiredArgsConstructor;
  * edição (RN03), envio (RN02/RN05/RN09/RN12) e histórico append-only (RN07/RF12),
  * transições de status do gerenciador (RF16/RN04/§9.2) e o painel (RF11/RF14).
  *
- * <p>Isolamento D1/RN06: o usuário vem do header {@code X-Usuario-Id}; consulta
+ * <p>Isolamento D1/RN06: o usuário é identificado pela sessão autenticada; consulta
  * do recurso aceita dono <b>ou</b> GERENCIADOR, e o restante responde 404 sem
  * vazar existência. Escritas do aluno exigem o dono.</p>
  */
@@ -380,7 +380,7 @@ public class SubmissaoService {
     void exigirUsuarioId(Long usuarioId) {
         if (usuarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",
-                    "Usuário não informado (header X-Usuario-Id)");
+                    "Usuário não informado");
         }
     }
 

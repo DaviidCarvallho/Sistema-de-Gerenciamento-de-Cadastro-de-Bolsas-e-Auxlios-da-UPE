@@ -4,6 +4,8 @@ import br.edu.upe.sgba.support.AuthTestSupport;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import br.edu.upe.sgba.entity.Edital;
 import br.edu.upe.sgba.entity.PerguntaEdital;
@@ -31,8 +34,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Fluxo da Issue 5 (fundação do módulo central): rascunho — RN08 (duplicada),
- * RN10 (orientador), RN03 (editável), RN06 (isolamento), D1 (header),
+ * Fluxo da Issue 5: rascunho, RN08 (duplicada),
+ * RN10 (orientador), RN03 (editável), RN06 (isolamento),
+ * D1 (usuário autenticado por sessão) e
  * upsert de respostas por uk_resposta_unica.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -52,13 +56,25 @@ class SubmissaoApiTest {
     private org.springframework.context.ApplicationContext ctx;
 
     private RestTestClient rest;
+    private final Map<Long, RestTestClient> clientesAutenticados = new HashMap<>();
 
     @BeforeEach
     void setUp() {
+        clientesAutenticados.clear();
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
     // ------------------------------ helpers ------------------------------
+
+    private RestTestClient clienteComo(Long usuarioId) {
+        return clientesAutenticados.computeIfAbsent(usuarioId, id -> {
+            String email = new TransactionTemplate(tm).execute(status ->
+                    em.find(Usuario.class, id).getEmail()
+            );
+
+            return AuthTestSupport.clienteAutenticado(porta, email, "x");
+        });
+    }
 
     private static String sufixoUnico() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 10);
@@ -171,8 +187,7 @@ class SubmissaoApiTest {
         Long alunoId = criarAluno();
         Long editalId = criarEditalAberto(criarPrograma());
 
-        rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId))
                 .exchange()
@@ -189,15 +204,13 @@ class SubmissaoApiTest {
         Long alunoId = criarAluno();
         Long editalId = criarEditalAberto(criarPrograma());
 
-        rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId))
                 .exchange()
                 .expectStatus().isEqualTo(201);
 
-        rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId))
                 .exchange()
@@ -211,8 +224,7 @@ class SubmissaoApiTest {
         Long alunoId = criarAluno();
         Long editalId = criarEditalAberto(criarPrograma());
 
-        rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId) .replace("}", ",\"orientadorId\":" + alunoId + "}"))
                 .exchange()
@@ -222,16 +234,17 @@ class SubmissaoApiTest {
     }
 
     @Test
-    void criarRascunho_semHeader_retorna400() {
+    void criarRascunho_semAutenticacao_retorna401() {
         Long editalId = criarEditalAberto(criarPrograma());
 
-        rest.post().uri("/api/submissoes")
+        AuthTestSupport.clienteAnonimo(porta)
+                .post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId))
                 .exchange()
-                .expectStatus().isEqualTo(400)
+                .expectStatus().isEqualTo(401)
                 .expectBody()
-                .jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
+                .jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
     @Test
@@ -243,8 +256,7 @@ class SubmissaoApiTest {
 
         putRespostas(alunoId, submissaoId, perguntaId, "Primeira resposta", true);
 
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"respostas\":[{\"perguntaId\":" + perguntaId
                         + ",\"respostaTexto\":\"Resposta revisada\"}],\"termoAceite\":true}")
@@ -265,8 +277,7 @@ class SubmissaoApiTest {
         Long perguntaOutroEdital = criarPergunta(outroEditalId, false);
         Long submissaoId = submeter(alunoId, editalId);
 
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"respostas\":[{\"perguntaId\":" + perguntaOutroEdital
                         + ",\"respostaTexto\":\"tchau\"}]}")
@@ -277,8 +288,7 @@ class SubmissaoApiTest {
     // ------------------------------ infra do teste ------------------------------
 
     private Long submeter(Long alunoId, Long editalId) {
-        String corpo = rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(corpoRascunho(editalId))
                 .exchange()
@@ -288,8 +298,7 @@ class SubmissaoApiTest {
     }
 
     private void putRespostas(Long alunoId, Long submissaoId, Long perguntaId, String texto, boolean termo) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"respostas\":[{\"perguntaId\":" + perguntaId + ",\"respostaTexto\":\"" + texto
                         + "\"}],\"termoAceite\":" + termo + "}")
@@ -350,8 +359,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("\"status\":\"RECEBIDA\""), "status RECEBIDA: " + corpo);
 
         // RN09 — snapshot do mérito no envio (campos *_Momento)
-        rest.get().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).get().uri("/api/submissoes/" + submissaoId)
                 .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()
@@ -361,8 +369,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.unidadeMomento").isEqualTo("UPE Campus");
 
         // RN07/RF12 — 1 evento: RASCUNHO → RECEBIDA
-        rest.get().uri("/api/submissoes/" + submissaoId + "/historico")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).get().uri("/api/submissoes/" + submissaoId + "/historico")
                 .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()
@@ -394,8 +401,7 @@ class SubmissaoApiTest {
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = submeter(alunoId, editalId);
 
-        rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", intrusoId.toString())
+        clienteComo(intrusoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
                 .exchange()
                 .expectStatus().isEqualTo(404);
     }
@@ -409,7 +415,7 @@ class SubmissaoApiTest {
             Usuario u = new Usuario();
             u.setNome("Aluno Sem Perfil");
             u.setEmail("al.sem." + sufixoUnico() + "@upe.br");
-            u.setSenhaHash("x");
+            u.setSenhaHash(ctx.getBean(PasswordEncoder.class).encode("x"));
             u.setFuncao(FuncaoUsuario.ALUNO);
             u.setCriadoEm(LocalDateTime.now());
             em.persist(u);
@@ -427,8 +433,7 @@ class SubmissaoApiTest {
     // --------- helpers de envio ---------
 
     private Long putTermoAceite(Long alunoId, Long submissaoId) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"termoAceite\":true}")
                 .exchange()
@@ -437,8 +442,8 @@ class SubmissaoApiTest {
     }
 
     private String postEnviar(Long usuarioId, Long submissaoId, int statusEsperado) {
-        var resposta = rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", String.valueOf(usuarioId))
+        var resposta = clienteComo(usuarioId).post()
+                .uri("/api/submissoes/" + submissaoId + "/enviar")
                 .exchange()
                 .returnResult(String.class);
         assertTrue(resposta.getStatus().value() == statusEsperado,
@@ -457,8 +462,8 @@ class SubmissaoApiTest {
 
     /** Helper do fluxo do gerenciador: PATCH /api/submissoes/{id}/status — asserção de STATUS + corpo. */
     private String patchStatus(Long usuarioId, Long submissaoId, String body, int statusEsperado) {
-        var resposta = rest.patch().uri("/api/submissoes/" + submissaoId + "/status")
-                .header("X-Usuario-Id", String.valueOf(usuarioId))
+        var resposta = clienteComo(usuarioId).patch()
+                .uri("/api/submissoes/" + submissaoId + "/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
                 .exchange()
@@ -482,8 +487,7 @@ class SubmissaoApiTest {
         patchStatus(gerenciadorId, submissaoId, "{\"novoStatus\":\"PENDENTE_DOCUMENTOS\",\"motivo\":\"" + motivo + "\"}", 200);
         patchStatus(gerenciadorId, submissaoId, "{\"novoStatus\":\"APROVADA\"}", 200);
 
-        rest.get().uri("/api/submissoes/" + submissaoId + "/historico")
-                .header("X-Usuario-Id", alunoId.toString())
+        clienteComo(alunoId).get().uri("/api/submissoes/" + submissaoId + "/historico")
                 .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()
@@ -492,8 +496,7 @@ class SubmissaoApiTest {
                 .jsonPath("$[0].statusNovo").isEqualTo("APROVADA");
 
         // RF17 — notificações criadas nas transições + marcar-lida idempotente
-        String inbox = rest.get().uri("/api/notificacoes")
-                .header("X-Usuario-Id", alunoId.toString())
+        String inbox = clienteComo(alunoId).get().uri("/api/notificacoes")
                 .exchange()
                 .expectStatus().isEqualTo(200)
                 .returnResult(String.class).getResponseBody();
@@ -501,12 +504,8 @@ class SubmissaoApiTest {
         Matcher idLida = Pattern.compile("\"id\":(\\d+)").matcher(inbox);
         assertTrue(idLida.find(), "id de notificação no inbox: " + inbox);
         Long notificacaoId = Long.parseLong(idLida.group(1));
-        rest.patch().uri("/api/notificacoes/" + notificacaoId + "/lida")
-                .header("X-Usuario-Id", alunoId.toString())
-                .exchange().expectStatus().isEqualTo(200);
-        rest.patch().uri("/api/notificacoes/" + notificacaoId + "/lida")
-                .header("X-Usuario-Id", alunoId.toString())
-                .exchange().expectStatus().isEqualTo(200); // idempotente
+        clienteComo(alunoId).patch().uri("/api/notificacoes/" + notificacaoId + "/lida").exchange().expectStatus().isEqualTo(200);
+        clienteComo(alunoId).patch().uri("/api/notificacoes/" + notificacaoId + "/lida").exchange().expectStatus().isEqualTo(200); // idempotente
     }
 
     @Test
@@ -534,28 +533,30 @@ class SubmissaoApiTest {
     }
 
     @Test
-    void patchStatus_headerDeAluno_retorna400() {
+    void patchStatus_comAluno_retorna403() {
         Long alunoId = criarAluno();
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = submeter(alunoId, editalId);
 
-        String corpo = patchStatus(alunoId, submissaoId, "{\"novoStatus\":\"APROVADA\"}", 400);
-        assertTrue(corpo.contains("PERMISSAO_INSUFICIENTE"), "esperava PERMISSAO_INSUFICIENTE: " + corpo);
+        String corpo = patchStatus(alunoId, submissaoId, "{\"novoStatus\":\"APROVADA\"}", 403);
+        assertTrue(corpo.contains("PERMISSAO_INSUFICIENTE"),
+                "esperava PERMISSAO_INSUFICIENTE: " + corpo);
     }
 
     @Test
-    void patchStatus_semHeader_retorna400() {
+    void patchStatus_semAutenticacao_retorna401() {
         Long alunoId = criarAluno();
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = submeter(alunoId, editalId);
 
-        String corpo = rest.patch().uri("/api/submissoes/" + submissaoId + "/status")
+        AuthTestSupport.clienteAnonimo(porta)
+                .patch().uri("/api/submissoes/" + submissaoId + "/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"novoStatus\":\"EM_ANALISE\"}")
                 .exchange()
-                .returnResult(String.class)
-                .getResponseBody();
-        assertTrue(corpo.contains("ARGUMENTO_INVALIDO"), "esperava ARGUMENTO_INVALIDO: " + corpo);
+                .expectStatus().isEqualTo(401)
+                .expectBody()
+                .jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
     /** RN06 (Review Focus #2) — consulta por não-dono responde 404 SEM vazar existência,
@@ -567,22 +568,19 @@ class SubmissaoApiTest {
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = putTermoAceite(alunoId, submeter(alunoId, editalId));
 
-        rest.get().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", String.valueOf(intrusoId))
+        clienteComo(intrusoId).get().uri("/api/submissoes/" + submissaoId)
                 .exchange()
                 .expectStatus().isEqualTo(404)
                 .expectBody()
                 .jsonPath("$.erro").isEqualTo("RECURSO_NAO_ENCONTRADO");
 
-        rest.get().uri("/api/submissoes/" + submissaoId + "/historico")
-                .header("X-Usuario-Id", String.valueOf(intrusoId))
+        clienteComo(intrusoId).get().uri("/api/submissoes/" + submissaoId + "/historico")
                 .exchange()
                 .expectStatus().isEqualTo(404)
                 .expectBody()
                 .jsonPath("$.erro").isEqualTo("RECURSO_NAO_ENCONTRADO");
 
-        rest.get().uri("/api/submissoes/" + submissaoId + "/documentos")
-                .header("X-Usuario-Id", String.valueOf(intrusoId))
+        clienteComo(intrusoId).get().uri("/api/submissoes/" + submissaoId + "/documentos")
                 .exchange()
                 .expectStatus().isEqualTo(404)
                 .expectBody()
@@ -597,7 +595,6 @@ class SubmissaoApiTest {
         postEnviar(alunoId, submissaoId, 200);
 
         rest.get().uri("/api/gerenciador/submissoes?status=RECEBIDA&editalId=" + editalId)
-                .header("X-Usuario-Id", alunoId.toString()) // consulta aberta no cp3 (decisão documentada)
                 .exchange()
                 .expectStatus().isEqualTo(200)
                 .expectBody()

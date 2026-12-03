@@ -13,12 +13,13 @@ import br.edu.upe.sgba.entity.enums.FuncaoUsuario;
 import br.edu.upe.sgba.repository.UsuarioRepository;
 
 /**
- * Issue #14 — as rotas agora exigem sessão. Este helper cria um usuário de teste direto no
- * repositório (senha em BCrypt), faz login por {@code POST /api/auth/login} e devolve um
- * {@link RestTestClient} que reenvia o cookie {@code SESSION} em todas as chamadas.
+ * Helper de autenticação para testes de integração.
+ * Cria um usuário de teste no repositório com senha em BCrypt,
+ * realiza o login e devolve um RestTestClient que reenvia
+ * o cookie de sessão em todas as chamadas.
  *
- * <p>A troca do header {@code X-Usuario-Id} pelo usuário autenticado é da Issue #16; até lá os
- * testes continuam mandando o header, e a sessão só precisa existir.</p>
+ * A autenticação e a autorização utilizam a sessão do usuário,
+ * conforme as Issues #14 e #16.
  */
 public final class AuthTestSupport {
 
@@ -26,7 +27,7 @@ public final class AuthTestSupport {
 
     private AuthTestSupport() {}
 
-    /** Cliente já autenticado como GERENCIADOR (o RBAC por rota entra na Issue #16). */
+    /** Cliente autenticado com a função GERENCIADOR. */
     public static RestTestClient clienteAutenticado(int porta, ApplicationContext ctx) {
         return clienteAutenticado(porta, ctx, FuncaoUsuario.GERENCIADOR);
     }
@@ -48,6 +49,13 @@ public final class AuthTestSupport {
                 .getResponseHeaders().getFirst("Set-Cookie");
         String cookie = setCookie.substring(0, setCookie.indexOf(';'));
         return RestTestClient.bindToServer().baseUrl(base).defaultHeader("Cookie", cookie).build();
+    }
+
+    /** verificar o retorno 401 quando não existe uma sessão autenticada. */
+    public static RestTestClient clienteAnonimo(int porta) {
+        return RestTestClient.bindToServer()
+                .baseUrl("http://localhost:" + porta)
+                .build();
     }
 
     /** Cria um usuário com a função dada e a {@link #SENHA} padrão; devolve o e-mail. */

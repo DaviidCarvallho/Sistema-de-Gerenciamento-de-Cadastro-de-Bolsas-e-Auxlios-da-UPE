@@ -25,7 +25,7 @@ import lombok.RequiredArgsConstructor;
  *
  * <p>O hook é chamado pelo {@code SubmissaoService} a cada transição de status
  * (RN07) na mesma transação; {@link #notificarTransicao} apenas persiste.
- * {@code lista}/,{@code PATCH /lida} usam o header {@code X-Usuario-Id} (D1).</p>
+ * {@code lista} e {@code PATCH /lida} utilizam o usuário autenticado na sessão.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -40,7 +40,7 @@ public class NotificacaoService implements NotificacaoPort {
     public void notificarTransicao(Long destinatarioId, Long submissaoId, String mensagem) {
         if (destinatarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",
-                    "Usuário não informado (header X-Usuario-Id)");
+                    "Usuário não informado");
         }
         Notificacao n = new Notificacao();
         n.setDestinatario(usuarios.getReferenceById(destinatarioId));
@@ -76,7 +76,7 @@ public class NotificacaoService implements NotificacaoPort {
     private void exigirUsuario(Long destinatarioId) {
         if (destinatarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",
-                    "Usuário não informado (header X-Usuario-Id)");
+                    "Usuário não informado");
         }
         if (!usuarios.existsById(destinatarioId)) {
             throw RecursoNaoEncontradoException.porId("Usuario", destinatarioId);

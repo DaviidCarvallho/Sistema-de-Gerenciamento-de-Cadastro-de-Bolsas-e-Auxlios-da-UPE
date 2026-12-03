@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import br.edu.upe.sgba.dto.AlunoResponse;
 import br.edu.upe.sgba.dto.AlunoUpsertRequest;
@@ -33,17 +34,20 @@ public class AlunoController {
     private final AlunoService service;
 
     @GetMapping("/{usuarioId}")
+    @PreAuthorize("hasRole('GERENCIADOR') or (#usuarioId == principal.id)")
     public AlunoResponse buscar(@PathVariable Long usuarioId) {
         return service.buscar(usuarioId);
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<AlunoResponse> criar(@Valid @RequestBody AlunoUpsertRequest req) {
         AlunoResponse criado = service.criar(req);
         return ResponseEntity.created(URI.create("/api/alunos/" + criado.usuarioId())).body(criado);
     }
 
     @PutMapping("/{usuarioId}")
+    @PreAuthorize("hasRole('GERENCIADOR') or (#usuarioId == principal.id)")
     public AlunoResponse atualizar(@PathVariable Long usuarioId, @Valid @RequestBody AlunoUpsertRequest req) {
         return service.atualizar(usuarioId, req);
     }

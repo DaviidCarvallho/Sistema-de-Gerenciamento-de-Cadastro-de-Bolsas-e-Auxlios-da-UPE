@@ -1,7 +1,5 @@
 package br.edu.upe.sgba.config.security;
 
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,9 +23,6 @@ public class SgbaUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Usuario u = usuarioRepository.findByEmail(email == null ? "" : email.trim().toLowerCase())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
-        return User.withUsername(u.getEmail())
-                .password(u.getSenhaHash())
-                .authorities(new SimpleGrantedAuthority("ROLE_" + u.getFuncao().name()))
-                .build();
+        return new SgbaUserPrincipal(u);
     }
 }

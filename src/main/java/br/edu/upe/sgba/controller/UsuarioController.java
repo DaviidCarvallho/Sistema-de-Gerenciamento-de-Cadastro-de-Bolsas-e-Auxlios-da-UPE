@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import br.edu.upe.sgba.dto.ProfessorResponse;
 import br.edu.upe.sgba.dto.UsuarioCreateRequest;
@@ -40,6 +41,7 @@ public class UsuarioController {
     private final UsuarioService service;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public List<ProfessorResponse> listar(@RequestParam(required = false) FuncaoUsuario funcao) {
         if (funcao == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",
@@ -49,17 +51,20 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('GERENCIADOR') or (#id == principal.id)")
     public UsuarioResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioCreateRequest req) {
         UsuarioResponse criado = service.criar(req);
         return ResponseEntity.created(URI.create("/api/usuarios/" + criado.id())).body(criado);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('GERENCIADOR') or (#id == principal.id)")
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioUpdateRequest req) {
         return service.atualizar(id, req);
     }

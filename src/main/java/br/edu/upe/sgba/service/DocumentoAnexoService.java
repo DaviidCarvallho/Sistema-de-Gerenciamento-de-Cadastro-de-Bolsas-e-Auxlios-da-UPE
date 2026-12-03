@@ -157,7 +157,7 @@ public class DocumentoAnexoService {
     private void exigirUsuarioId(Long usuarioId) {
         if (usuarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",
-                    "Usuário não informado (header X-Usuario-Id)");
+                    "Usuário não informado");
         }
     }
 
