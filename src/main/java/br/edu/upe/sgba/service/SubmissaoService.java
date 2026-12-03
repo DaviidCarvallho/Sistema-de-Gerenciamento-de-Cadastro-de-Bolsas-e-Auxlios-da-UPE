@@ -282,7 +282,7 @@ public class SubmissaoService {
                             StatusSubmissao.APROVADA, StatusSubmissao.INDEFERIDA),
                     StatusSubmissao.RASCUNHO, Set.of(),
                     StatusSubmissao.APROVADA, Set.of(),
-                    StatusSubmissao.INDEFERIDA, Set.of()));
+                    StatusSubmissao.INDEFERIDA, Set.of(StatusSubmissao.EM_ANALISE)));   // ajuste ao vivo A2: reabrir indeferida
 
     /** PATCH /{id}/status — exige GERENCIADOR (§9.2) + tabela RF16 + RN04. Ordem: completude do
      *  argumento (motivo, RN04) antes da validade da transição — o roteiro do checkpoint prova

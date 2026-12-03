@@ -519,6 +519,34 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("TRANSICAO_INVALIDA"), "esperava TRANSICAO_INVALIDA: " + corpo);
     }
 
+    /** Ajuste ao vivo A2 (Issue #25): reabrir INDEFERIDA -> EM_ANALISE (tabela RF16). */
+    @Test
+    void patchStatus_indeferidaParaEmAnalise_reabre_retorna200() {
+        Long alunoId = criarAluno();
+        Long gerenciadorId = criarGerenciador();
+        Long editalId = criarEditalAberto(criarPrograma());
+        Long submissaoId = putTermoAceite(alunoId, submeter(alunoId, editalId));
+        postEnviar(alunoId, submissaoId, 200);
+
+        patchStatus(gerenciadorId, submissaoId, "{\"novoStatus\":\"EM_ANALISE\"}", 200);
+        patchStatus(gerenciadorId, submissaoId,
+                "{\"novoStatus\":\"INDEFERIDA\",\"motivo\":\"CRA abaixo do minimo do edital\"}", 200);
+        // antes do ajuste: 409 TRANSICAO_INVALIDA — agora a decisão pode ser reavaliada
+        String corpo = patchStatus(gerenciadorId, submissaoId, "{\"novoStatus\":\"EM_ANALISE\"}", 200);
+        assertTrue(corpo.contains("\"status\":\"EM_ANALISE\""), "reaberta: " + corpo);
+    }
+
+    @Test
+    void patchStatus_rascunhoParaEmAnalise_continua409() {
+        Long alunoId = criarAluno();
+        Long gerenciadorId = criarGerenciador();
+        Long editalId = criarEditalAberto(criarPrograma());
+        Long submissaoId = submeter(alunoId, editalId);
+
+        String corpo = patchStatus(gerenciadorId, submissaoId, "{\"novoStatus\":\"EM_ANALISE\"}", 409);
+        assertTrue(corpo.contains("TRANSICAO_INVALIDA"), "esperava TRANSICAO_INVALIDA: " + corpo);
+    }
+
     @Test
     void patchStatus_semMotivoParaPendente_retorna400() {
         Long alunoId = criarAluno();
