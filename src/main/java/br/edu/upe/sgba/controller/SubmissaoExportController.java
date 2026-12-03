@@ -47,12 +47,12 @@ public class SubmissaoExportController {
             @RequestParam(required = false) StatusSubmissao status,
             @RequestParam(required = false) Long editalId,
             @RequestParam(required = false) Long programaId,
-            // 'q' (busca por nome/protocolo) é aceito e IGNORADO nesta versão: o painel
-            // RF14 de hoje não tem busca e alterar a query 'filtrar' é proibido pela
-            // Issue #20 (mesma query, sem divergência). Quando o painel ganhar busca,
-            // o export passa a filtrar junto — o front não precisa mudar nada.
+            // 'q' (busca por nome/protocolo, RF18) refina EM MEMÓRIA sobre a mesma query
+            // 'filtrar' do painel — sem segunda query SQL e sem tocar no repositório
+            // (mandato da Issue #20). Quando o painel (RF14) ganhar busca, coordenar a
+            // semântica com a Issue #16 para manter export == painel.
             @RequestParam(required = false) String q) {
-        byte[] csv = service.exportar(status, editalId, programaId);
+        byte[] csv = service.exportar(status, editalId, programaId, q);
         String nomeArquivo = "submissoes-"
                 + LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) + ".csv";
         return ResponseEntity.ok()

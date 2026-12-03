@@ -78,6 +78,10 @@ class SubmissaoCsvServiceTest {
         assertEquals("'+2", SubmissaoCsvService.escapar("+2"));
         assertEquals("'@cmd", SubmissaoCsvService.escapar("@cmd"));
         assertEquals("'-(nota)", SubmissaoCsvService.escapar("-(nota)"));
+        // TAB/CR/LF iniciais também disparam fórmulas em planilhas (OWASP CSV injection)
+        assertEquals("'\t=SOMA(1)", SubmissaoCsvService.escapar("\t=SOMA(1)"));
+        assertEquals("\"'\r=cmd\"", SubmissaoCsvService.escapar("\r=cmd"));
+        assertEquals("\"'\n=cmd\"", SubmissaoCsvService.escapar("\n=cmd"));
     }
 
     // ------------------------------ montarCsv ------------------------------

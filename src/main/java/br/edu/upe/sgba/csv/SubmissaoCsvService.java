@@ -47,13 +47,31 @@ public class SubmissaoCsvService {
      * CSV completo (BOM UTF-8 + cabeçalho + linhas) das submissões que casam com
      * os filtros do painel. Sem filtro → exporta todas (inclui rascunhos: células
      * sem snapshot saem vazias — é relatório de dados, não texto de exibição).
+     *
+     * <p>{@code q} (busca por nome do aluno ou protocolo, insensível a maiúsculas)
+     * é refinado <b>em memória sobre a mesma query</b> {@code filtrar} — sem
+     * segunda query SQL e sem tocar no repositório (mandato da Issue #20).</p>
      */
     @Transactional(readOnly = true)
-    public byte[] exportar(StatusSubmissao status, Long editalId, Long programaId) {
-        return comBom(montarCsv(submissoes
+    public byte[] exportar(StatusSubmissao status, Long editalId, Long programaId, String q) {
+        List<Submissao> achados = submissoes
                 .filtrar(status, editalId, programaId, Pageable.unpaged())
-                .getContent())
-                .getBytes(StandardCharsets.UTF_8));
+                .getContent();
+        if (q != null && !q.isBlank()) {
+            String alvo = q.trim().toLowerCase();
+            achados = achados.stream().filter(s -> casa(s, alvo)).toList();
+        }
+        return comBom(montarCsv(achados).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Busca por nome/protocolo (RF18): contém, insensível a maiúsculas. */
+    private static boolean casa(Submissao s, String alvo) {
+        Usuario aluno = s.getAluno();
+        if (aluno != null && aluno.getNome() != null
+                && aluno.getNome().toLowerCase().contains(alvo)) {
+            return true;
+        }
+        return s.getProtocolo() != null && s.getProtocolo().toLowerCase().contains(alvo);
     }
 
     /** Cabeçalho + uma linha CRLF por submissão. */
@@ -67,8 +85,8 @@ public class SubmissaoCsvService {
 
     /**
      * Escape CSV padrão: valor com ';', '"', '\n' ou '\r' vai entre aspas com '"'
-     * dobrado; valor que começa com '=', '+', '-', '@' recebe prefixo "'"
-     * (OWASP — impede o Excel de interpretar o valor como fórmula).
+     * dobrado; valor que começa com '=', '+', '-', '@', TAB, CR ou LF recebe
+     * prefixo "'" (OWASP — impede a planilha de interpretar o valor como fórmula).
      */
     static String escapar(String valor) {
         if (valor == null || valor.isEmpty()) {
@@ -76,7 +94,8 @@ public class SubmissaoCsvService {
         }
         String v = valor;
         char primeiro = v.charAt(0);
-        if (primeiro == '=' || primeiro == '+' || primeiro == '-' || primeiro == '@') {
+        if (primeiro == '=' || primeiro == '+' || primeiro == '-' || primeiro == '@'
+                || primeiro == '\t' || primeiro == '\r' || primeiro == '\n') {
             v = "'" + v;
         }
         boolean precisaAspas = v.indexOf(';') >= 0 || v.indexOf('"') >= 0

@@ -139,18 +139,6 @@ class SubmissaoExportTest {
         return extrairId(corpo);
     }
 
-    private Long criarPergunta(Long editalId, String enunciado) {
-        return new TransactionTemplate(tm).execute(status -> {
-            PerguntaEdital p = new PerguntaEdital();
-            p.setEdital(em.find(Edital.class, editalId));
-            p.setEnunciado(enunciado);
-            p.setObrigatoria(true);
-            p.setOrdemExibicao((short) 1);
-            em.persist(p);
-            return p.getId();
-        });
-    }
-
     private Long criarRascunho(Long alunoId, Long editalId, Long orientadorId) {
         String corpo = rest.post().uri("/api/submissoes")
                 .header("X-Usuario-Id", String.valueOf(alunoId))
@@ -188,10 +176,26 @@ class SubmissaoExportTest {
                 .expectStatus().isEqualTo(200);
     }
 
-    /** Fluxo RN12 completo: pergunta respondida + termo + envio. */
+    /** Fluxo RN12 completo: pergunta (cria OU reutiliza a do edital) respondida + termo + envio. */
     private void submissaoEnviada(Long alunoId, Long editalId, Long orientadorId) {
         Long submissaoId = criarRascunho(alunoId, editalId, orientadorId);
-        Long perguntaId = criarPergunta(editalId, "Por que escolheu o tema " + sufixoUnico() + "?");
+        Long perguntaId = new TransactionTemplate(tm).execute(status -> {
+            PerguntaEdital existente = em
+                    .createQuery("select p from PerguntaEdital p where p.edital.id = :editalId"
+                            + " order by p.ordemExibicao", PerguntaEdital.class)
+                    .setParameter("editalId", editalId)
+                    .getResultStream().findFirst().orElse(null);
+            if (existente != null) {
+                return existente.getId();
+            }
+            PerguntaEdital p = new PerguntaEdital();
+            p.setEdital(em.find(Edital.class, editalId));
+            p.setEnunciado("Por que escolheu o tema " + sufixoUnico() + "?");
+            p.setObrigatoria(true);
+            p.setOrdemExibicao((short) 1);
+            em.persist(p);
+            return p.getId();
+        });
         responder(submissaoId, alunoId, perguntaId, "Por causa do tema.");
         aceitarTermo(submissaoId, alunoId);
         enviar(submissaoId, alunoId);
@@ -327,9 +331,9 @@ class SubmissaoExportTest {
         assertEquals(2, linhasB.length, "1 cabeçalho + 1 linha do edital B");
         assertTrue(csvCombinado.contains("Aluno do Edital B"));
 
-        // ?q= é aceito e ignorado nesta versão (painel não tem busca; ver nota no PR)
-        String csvComQ = textoSemBom(baixarCsv("?editalId=" + editalA + "&q=nada-vera-isto"));
-        assertEquals(csvA, csvComQ, "?q= não pode alterar o resultado");
+        // ?q= sem correspondência → só o cabeçalho (busca em memória ativa; ver teste qFiltraPorNomeOuProtocolo)
+        String csvQSemMatch = textoSemBom(baixarCsv("?editalId=" + editalA + "&q=inexistente-qualquer"));
+        assertEquals(CABECALHO_ESPERADO + "\r\n", csvQSemMatch, "q sem match → só cabeçalho");
     }
 
     @Test
@@ -394,6 +398,39 @@ class SubmissaoExportTest {
                 "orientador com ; e \" em aspas com \" dobrado");
         assertTrue(texto.contains("\"Aluno\nQuebrado\""),
                 "nome com \\n entre aspas (quebra fica dentro da célula)");
+    }
+
+    @Test
+    void qFiltraPorNomeOuProtocolo() {
+        Long programaId = criarPrograma();
+        Long editalId = criarEditalAberto(programaId);
+        AlunoCriado alunoA = criarAluno("Beatriz Seara Unica", "7.00");
+        AlunoCriado alunoB = criarAluno("Carlos Ferrari Unico", "7.10");
+        submissaoEnviada(alunoA.id(), editalId, null);
+        submissaoEnviada(alunoB.id(), editalId, null);
+
+        // busca por nome (fragmento único do nome de A)
+        String csvPorNome = textoSemBom(baixarCsv("?q=Seara"));
+        assertTrue(csvPorNome.contains("Beatriz Seara Unica"), "nome bate → linha presente");
+        assertFalse(csvPorNome.contains("Carlos Ferrari Unico"), "outros alunos ficam fora");
+
+        // busca por protocolo (protocolo real de A, obtido do painel)
+        String corpoPainel = rest.get().uri("/api/gerenciador/submissoes?editalId=" + editalId
+                        + "&page=0&size=50")
+                .exchange()
+                .expectStatus().isOk()
+                .returnResult(String.class).getResponseBody();
+        Matcher protocolos = Pattern.compile("(#\\d{4}-\\d{4})").matcher(corpoPainel);
+        assertTrue(protocolos.find(), "painel sem protocolo: " + corpoPainel);
+        String protocoloAlvo = protocolos.group(1);
+
+        String csvPorProtocolo = textoSemBom(baixarCsv("?q=" + protocoloAlvo.substring(1)));
+        assertTrue(csvPorProtocolo.contains(protocoloAlvo), "protocolo bate → linha presente");
+        List<String> linhasDados = new ArrayList<>();
+        for (String linha : csvPorProtocolo.split("\r\n")) {
+            linhasDados.add(linha);
+        }
+        assertEquals(2, linhasDados.size(), "cabeçalho + 1 linha (protocolo único)");
     }
 
     @Test
