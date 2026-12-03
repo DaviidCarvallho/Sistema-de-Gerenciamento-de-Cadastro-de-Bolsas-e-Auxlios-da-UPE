@@ -241,6 +241,27 @@ class DocumentoApiTest {
     }
 
     @Test
+    void upload_semParteArquivo_retorna400ArquivoInvalidoNoFormatoD2() {
+        Cenario c = cenarioCompleto();
+
+        clienteComo(c.alunoId()).post().uri("/api/submissoes/" + c.submissaoId() + "/documentos")
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(partesSoComTipo(TipoDocumento.HISTORICO_ESCOLAR.name()))
+                .exchange()
+                .expectStatus().isEqualTo(400)
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.erro").isEqualTo("ARQUIVO_INVALIDO")
+                .jsonPath("$.mensagem").isNotEmpty();
+    }
+
+    private MultiValueMap<String, Object> partesSoComTipo(String tipoDocumento) {
+        MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
+        partes.add("tipoDocumento", tipoDocumento);
+        return partes;
+    }
+
+    @Test
     void upload_tipoOutro_semDescricao_retorna400() {
         Cenario c = cenarioCompleto();
         byte[] pdf = "%PDF-1.4".getBytes(StandardCharsets.UTF_8);

@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
+import br.edu.upe.sgba.entity.enums.FuncaoUsuario;
 import br.edu.upe.sgba.support.AuthTestSupport;
 
 /**
@@ -134,8 +135,7 @@ class ErroApiTest {
 
     @Test
     void submissao_semEditalId_retorna400() {
-        rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", "1")
+        AuthTestSupport.clienteAutenticado(porta, ctx, FuncaoUsuario.ALUNO).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body("""
                     {
@@ -150,18 +150,6 @@ class ErroApiTest {
                 .expectBody()
                 .jsonPath("$.status").isEqualTo(400)
                 .jsonPath("$.erro").isEqualTo("VALIDACAO_FALHOU");
-    }
-
-    @Test
-    void uploadSemArquivo_retorna400() {
-        rest.post().uri("/api/submissoes/1/documentos")
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .body(multipart(null, null, "HISTORICO_ESCOLAR"))
-                .exchange()
-                .expectStatus().isEqualTo(400)
-                .expectBody()
-                .jsonPath("$.status").isEqualTo(400)
-                .jsonPath("$.erro").isEqualTo("ARQUIVO_INVALIDO");
     }
 
 }
