@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import br.edu.upe.sgba.dto.ProfessorResponse;
 import br.edu.upe.sgba.dto.UsuarioCadastroRequest;
@@ -135,12 +136,12 @@ public class UsuarioService {
 
     /**
      * Helper das Issues 5 e 6 (decisão §9.2): usuário inexistente → 404;
-     * função fora das permitidas → 400 PERMISSAO_INSUFICIENTE.
+     * função fora das permitidas → 403 PERMISSAO_INSUFICIENTE (Issue #16).
      */
     @Transactional(readOnly = true)
     public Usuario exigeFuncao(Long usuarioId, FuncaoUsuario... permitidas) {
         if (usuarioId == null) {
-            throw Validacao.argumentoInvalido("Usuário não informado (header X-Usuario-Id)");
+            throw Validacao.argumentoInvalido("Usuário não informado");
         }
         Usuario u = buscarEntidade(usuarioId);
         if (!Arrays.asList(permitidas).contains(u.getFuncao())) {

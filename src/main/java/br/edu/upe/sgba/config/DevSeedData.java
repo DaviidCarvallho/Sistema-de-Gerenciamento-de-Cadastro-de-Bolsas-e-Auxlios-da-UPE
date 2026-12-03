@@ -26,6 +26,43 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Seed de desenvolvimento (Issue 1 — Checkpoint 3).
+ *
+ * <p>Ativo <b>somente no profile {@code dev}</b>. Executa uma vez: se já houver
+ * usuários no banco, registra no log e não insere nada (idempotente).</p>
+ *
+ * <p><b>Contrato público do seed (Issues 2–6 usam estes dados em suas demos —
+ * não mudar sem avisar no PR):</b></p>
+ * <ul>
+ *   <li>Usuários: {@code aluno@upe.br} (ALUNO), {@code professor@upe.br}
+ *       (PROFESSOR) e {@code gerenciador@upe.br} (GERENCIADOR) —
+ *       autenticação por sessão (Issue #14) e autorização por função (Issue #16).
+ *       Senhas de demonstração (gravadas em BCrypt, Issue #17): {@code aluno@123},
+ *       {@code professor@123} e {@code gerenciador@123};</li>
+ *   <li>Perfil Aluno completo ligado a {@code aluno@upe.br} (CPF/matrícula
+ *       fictícias, curso/CRA/endereço preenchidos — RN09 tem snapshot confiável);</li>
+ *   <li>1 {@link ProgramaBolsa} (janela aberta — aparece em
+ *       {@code GET /api/programas/abertos} da Issue 3) + 4 editais:
+ *       <ul>
+ *         <li><b>Edital A</b> — 08/2026 — janela ABERTA, 2 perguntas (1
+ *             obrigatória) e 2 exigências OPCIONAIS → fluxo feliz da Issue 5
+ *             (envio possível sem documentos);</li>
+ *         <li><b>Edital B</b> — 09/2026 — janela ABERTA, 1 pergunta obrigatória
+ *             e 2 exigências OBRIGATÓRIAS → Issue 6 demonstra RN12 (envio
+ *             incompleto → com docs → envio OK);</li>
+ *         <li><b>Edital C</b> — 07/2025 — janela ENCERRADA (datas no passado)
+ *             → Issue 5 demonstra RN05 (409 {@code FORA_DO_PRAZO});</li>
+ *         <li><b>Edital D</b> — 10/2026 — janela ABERTA, sem perguntas/exigências
+ *             → infraestrutura do módulo Editais da Issue 4 (criação de
+ *             perguntas/exigências e duplicata 409 de {@code numero_edital+ano}).</li>
+ *       </ul></li>
+ * </ul>
+ *
+ * <p>Persistência direta via {@link EntityManager} para não acoplar a Issue 1
+ * aos repositórios de negócio que pertencem às Issues 2–4 (C2) — o seed é o
+ * único dono deste arquivo e evita conflitos de merge entre os PRs paralelos.</p>
+ */
 @Component
 @Profile("dev")
 public class DevSeedData implements CommandLineRunner {

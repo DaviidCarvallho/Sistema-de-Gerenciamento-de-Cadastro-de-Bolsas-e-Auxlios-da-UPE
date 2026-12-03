@@ -29,8 +29,17 @@ class NotificacaoApiTest {
 
     private RestTestClient rest;
 
+    private final java.util.Map<Long, RestTestClient> clientesPorUsuario = new java.util.HashMap<>();
+
+    /** Sessão do usuário (as contas de teste usam a senha "x"); substitui o antigo header X-Usuario-Id. */
+    private RestTestClient clienteComo(Long usuarioId) {
+        return clientesPorUsuario.computeIfAbsent(usuarioId,
+                id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
+    }
+
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
+        clientesPorUsuario.clear();
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
@@ -56,9 +65,8 @@ class NotificacaoApiTest {
     @Test
     void listar_inbox_vazio_retorna200() {
         Long usuarioId = criarUsuario("inbox" + System.nanoTime());
-        rest.get().uri("/api/notificacoes")
-                .header("X-Usuario-Id", usuarioId.toString())
-                .exchange()
+        clienteComo(usuarioId).get().uri("/api/notificacoes")
+                                .exchange()
                 .expectStatus()
                 .isEqualTo(200)
                 .expectBody()
@@ -69,17 +77,16 @@ class NotificacaoApiTest {
     }
 
     @Test
-    void semHeader_retorna400() {
-        rest.get().uri("/api/notificacoes").exchange().expectStatus().isEqualTo(400)
-                .expectBody().jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
+    void semSessao_retorna401() {
+        AuthTestSupport.clienteAnonimo(porta).get().uri("/api/notificacoes").exchange().expectStatus().isEqualTo(401)
+                .expectBody().jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
     @Test
     void marcarLida_idInexistente_retorna404() {
         Long usuarioId = criarUsuario("inboxnao" + System.nanoTime());
-        rest.patch().uri("/api/notificacoes/999999/lida")
-                .header("X-Usuario-Id", usuarioId.toString())
-                .exchange()
+        clienteComo(usuarioId).patch().uri("/api/notificacoes/999999/lida")
+                                .exchange()
                 .expectStatus().isEqualTo(404)
                 .expectBody()
                 .jsonPath("$.erro")

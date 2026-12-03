@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import br.edu.upe.sgba.dto.PerguntaRequest;
 import br.edu.upe.sgba.dto.PerguntaResponse;
@@ -25,6 +26,7 @@ public class PerguntaEditalController {
     private final PerguntaEditalService service;
 
     @PostMapping
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<PerguntaResponse> criar(@PathVariable Long editalId, @Valid @RequestBody PerguntaRequest req) {
         PerguntaResponse criada = service.criar(editalId, req);
         return ResponseEntity.created(
@@ -32,12 +34,14 @@ public class PerguntaEditalController {
     }
 
     @PutMapping("/{perguntaId}")
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public PerguntaResponse atualizar(@PathVariable Long editalId, @PathVariable Long perguntaId,
                                       @Valid @RequestBody PerguntaRequest req) {
         return service.atualizar(editalId, perguntaId, req);
     }
 
     @DeleteMapping("/{perguntaId}")
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<Void> remover(@PathVariable Long editalId, @PathVariable Long perguntaId) {
         service.remover(editalId, perguntaId);
         return ResponseEntity.noContent().build();

@@ -10,9 +10,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import br.edu.upe.sgba.dto.DecisaoRequest;
 import br.edu.upe.sgba.dto.DocumentoResponse;
@@ -24,11 +25,12 @@ import br.edu.upe.sgba.dto.SubmissaoRascunhoRequest;
 import br.edu.upe.sgba.dto.SubmissaoUpdateRequest;
 import br.edu.upe.sgba.service.DocumentoAnexoService;
 import br.edu.upe.sgba.service.SubmissaoService;
+import br.edu.upe.sgba.config.security.SgbaUserPrincipal;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Endpoints do aluno (RF07/RF11) — D1: usuário corrente no header
- * {@code X-Usuario-Id}; o Service valida existência/função/dono (RN06/§9.2).
+ * Endpoints de submissões (RF07/RF11) — usuário corrente obtido
+ * pela sessão autenticada; o Service valida existência/função/dono (RN06/§9.2).
  */
 @RestController
 @RequestMapping("/api/submissoes")
@@ -39,79 +41,88 @@ public class SubmissaoController {
     private final DocumentoAnexoService documentoService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ALUNO')")
     public ResponseEntity<SubmissaoDetalheResponse> criar(
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
+            @AuthenticationPrincipal SgbaUserPrincipal principal,
             @Valid @RequestBody SubmissaoRascunhoRequest req) {
-        SubmissaoDetalheResponse criada = service.criar(usuarioId, req);
+        SubmissaoDetalheResponse criada = service.criar(principal.getId(), req);
         return ResponseEntity.created(URI.create("/api/submissoes/" + criada.id())).body(criada);
     }
 
     @GetMapping("/minhas")
+    @PreAuthorize("hasRole('ALUNO')")
     public List<SubmissaoPainelResponse> minhas(
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId) {
-        return service.minhas(usuarioId);
+            @AuthenticationPrincipal SgbaUserPrincipal principal)  {
+        return service.minhas(principal.getId());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ALUNO', 'GERENCIADOR')")
     public SubmissaoDetalheResponse detalhe(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId) {
-        return service.detalhe(id, usuarioId);
+            @AuthenticationPrincipal SgbaUserPrincipal principal) {
+        return service.detalhe(id, principal.getId());
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ALUNO')")
     public SubmissaoDetalheResponse atualizar(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
+            @AuthenticationPrincipal SgbaUserPrincipal principal,
             @Valid @RequestBody SubmissaoUpdateRequest req) {
-        return service.atualizar(id, usuarioId, req);
+        return service.atualizar(id, principal.getId(), req);
     }
 
     /** Envia o rascunho (RN02/RN05/RN09/RN12) — 200 (o recurso já existe). */
     @PostMapping("/{id}/enviar")
+    @PreAuthorize("hasRole('ALUNO')")
     public SubmissaoEnviadaResponse enviar(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId) {
-        return service.enviar(id, usuarioId);
+            @AuthenticationPrincipal SgbaUserPrincipal principal) {
+        return service.enviar(id, principal.getId());
     }
 
     /** Timeline RF12 (append-only), mais recente primeiro. */
     @GetMapping("/{id}/historico")
+    @PreAuthorize("hasAnyRole('ALUNO', 'GERENCIADOR')")
     public List<HistoricoResponse> historico(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId) {
-        return service.historico(id, usuarioId);
+            @AuthenticationPrincipal SgbaUserPrincipal principal) {
+        return service.historico(id, principal.getId());
     }
 
     /** RF16 pelo gerenciador (§9.2) — requer função GERENCIADOR; 409 transição, 400 motivo. */
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('GERENCIADOR')")
     public SubmissaoDetalheResponse mudarStatus(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
+            @AuthenticationPrincipal SgbaUserPrincipal principal,
             @Valid @RequestBody DecisaoRequest req) {
-        return service.mudarStatus(id, usuarioId, req);
+        return service.mudarStatus(id, principal.getId(), req);
     }
 
     // ------------------------------ documentos da submissão (Issue 6) ------------------------------
 
     /** RF09 — upload multipart: campo 'arquivo' + 'tipoDocumento' (+ descricaoPersonalizada se OUTRO). */
     @PostMapping(path = "/{id}/documentos", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ALUNO', 'GERENCIADOR')")
     public ResponseEntity<DocumentoResponse> anexarDocumento(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId,
+            @AuthenticationPrincipal SgbaUserPrincipal principal,
             @org.springframework.web.bind.annotation.RequestPart(value = "arquivo", required = false) org.springframework.web.multipart.MultipartFile arquivo,
             @org.springframework.web.bind.annotation.RequestParam("tipoDocumento") String tipoDocumento,
             @org.springframework.web.bind.annotation.RequestParam(value = "descricaoPersonalizada", required = false) String descricaoPersonalizada) {
-        DocumentoResponse criado = documentoService.anexar(id, usuarioId, arquivo, tipoDocumento,
+        DocumentoResponse criado = documentoService.anexar(id, principal.getId(), arquivo, tipoDocumento,
                 descricaoPersonalizada);
         return ResponseEntity.created(URI.create("/api/documentos/" + criado.id())).body(criado);
     }
 
     /** Metadados dos anexos (RF15) — dono OU gerenciador (RN06). */
     @GetMapping("/{id}/documentos")
+    @PreAuthorize("hasAnyRole('ALUNO', 'GERENCIADOR')")
     public List<DocumentoResponse> listarDocumentos(
             @PathVariable Long id,
-            @RequestHeader(value = "X-Usuario-Id", required = false) Long usuarioId) {
-        return documentoService.listar(id, usuarioId);
+            @AuthenticationPrincipal SgbaUserPrincipal principal) {
+        return documentoService.listar(id, principal.getId());
     }
 }
