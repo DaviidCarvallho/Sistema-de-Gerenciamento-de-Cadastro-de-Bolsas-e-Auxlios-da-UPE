@@ -34,8 +34,8 @@ import java.time.LocalDateTime;
  * não mudar sem avisar no PR):</b></p>
  * <ul>
  *   <li>Usuários: {@code aluno@upe.br} (ALUNO), {@code professor@upe.br}
- *       (PROFESSOR) e {@code gerenciador@upe.br} (GERENCIADOR) — sem auth no
- *       cp3 (D1: header {@code X-Usuario-Id});</li>
+ *       (PROFESSOR) e {@code gerenciador@upe.br} (GERENCIADOR) —
+ *       autenticação por sessão (Issue #14) e autorização por função (Issue #16);</li>
  *   <li>Perfil Aluno completo ligado a {@code aluno@upe.br} (CPF/matrícula
  *       fictícias, curso/CRA/endereço preenchidos — RN09 tem snapshot confiável);</li>
  *   <li>1 {@link ProgramaBolsa} (janela aberta — aparece em

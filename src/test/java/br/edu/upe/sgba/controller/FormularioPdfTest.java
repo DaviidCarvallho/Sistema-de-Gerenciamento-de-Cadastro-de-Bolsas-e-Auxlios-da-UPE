@@ -57,8 +57,17 @@ class FormularioPdfTest {
 
     private RestTestClient rest;
 
+    private final java.util.Map<Long, RestTestClient> clientesPorUsuario = new java.util.HashMap<>();
+
+    /** Sessão do usuário (as contas de teste usam a senha "x"); substitui o antigo header X-Usuario-Id. */
+    private RestTestClient clienteComo(Long usuarioId) {
+        return clientesPorUsuario.computeIfAbsent(usuarioId,
+                id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
+    }
+
     @BeforeEach
     void setUp() {
+        clientesPorUsuario.clear();
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
@@ -184,9 +193,8 @@ class FormularioPdfTest {
     }
 
     private Long criarRascunho(Long alunoId, Long editalId, Long orientadorId) {
-        String corpo = rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"editalId\":" + editalId + ",\"tituloProjeto\":\"Projeto PDF " + sufixoUnico()
                         + "\",\"orientadorId\":" + orientadorId
                         + ",\"projetoResumo\":\"Resumo do projeto.\",\"planoTrabalho\":\"Plano do projeto.\"}")
@@ -198,34 +206,30 @@ class FormularioPdfTest {
 
     /** RN12 — termoAceite true (e respostas, se houver) antes do envio. */
     private void aceitarTermo(Long submissaoId, Long alunoId) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"termoAceite\":true}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
     private void responder(Long submissaoId, Long alunoId, Long perguntaId, String texto) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"respostas\":[{\"perguntaId\":" + perguntaId + ",\"respostaTexto\":\"" + texto + "\"}]}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
     private void enviar(Long submissaoId, Long alunoId) {
-        rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .exchange()
+        clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
+                                .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
     private byte[] baixarPdf(Long submissaoId, Long usuarioId) {
-        return rest.get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
-                .header("X-Usuario-Id", String.valueOf(usuarioId))
-                .exchange()
+        return clienteComo(usuarioId).get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
+                                .exchange()
                 .expectStatus().isOk()
                 .expectBody(byte[].class)
                 .returnResult()
@@ -248,9 +252,8 @@ class FormularioPdfTest {
         aceitarTermo(submissaoId, aluno.id());
         enviar(submissaoId, aluno.id());
 
-        var resultado = rest.get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
-                .header("X-Usuario-Id", String.valueOf(aluno.id()))
-                .exchange()
+        var resultado = clienteComo(aluno.id()).get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
+                                .exchange()
                 .expectStatus().isOk()
                 .expectBody(byte[].class)
                 .returnResult();
@@ -290,9 +293,8 @@ class FormularioPdfTest {
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = criarRascunho(donoId, editalId, null);
 
-        String corpo = rest.get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
-                .header("X-Usuario-Id", String.valueOf(outroId))
-                .exchange()
+        String corpo = clienteComo(outroId).get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
+                                .exchange()
                 .expectStatus().isNotFound()
                 .returnResult(String.class).getResponseBody();
 
@@ -302,9 +304,8 @@ class FormularioPdfTest {
 
     @Test
     void idInexistenteRecebe404D2() {
-        String corpo = rest.get().uri("/api/submissoes/999999/formulario-pdf")
-                .header("X-Usuario-Id", String.valueOf(criarAluno("Aluno Qualquer", "6.00")))
-                .exchange()
+        String corpo = clienteComo(criarAluno("Aluno Qualquer", "6.00")).get().uri("/api/submissoes/999999/formulario-pdf")
+                                .exchange()
                 .expectStatus().isNotFound()
                 .returnResult(String.class).getResponseBody();
 
@@ -331,9 +332,8 @@ class FormularioPdfTest {
         aceitarTermo(submissaoId, alunoId);
         enviar(submissaoId, alunoId);
 
-        rest.put().uri("/api/alunos/" + alunoId)                     // RN09 — muda o CRA DEPOIS do envio
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(alunoId).put().uri("/api/alunos/" + alunoId)                     // RN09 — muda o CRA DEPOIS do envio
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"craAtual\":9.90}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
@@ -371,9 +371,8 @@ class FormularioPdfTest {
         Long editalId = criarEditalAberto(criarPrograma());
         Long submissaoId = criarRascunho(alunoId, editalId, null);     // sem respostas, sem envio
 
-        var resultado = rest.get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .exchange()
+        var resultado = clienteComo(alunoId).get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
+                                .exchange()
                 .expectStatus().isOk()
                 .expectBody(byte[].class)
                 .returnResult();

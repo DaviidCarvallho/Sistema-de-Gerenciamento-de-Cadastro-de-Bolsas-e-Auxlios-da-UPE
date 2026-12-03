@@ -63,8 +63,17 @@ class SubmissaoExportTest {
 
     private RestTestClient rest;
 
+    private final java.util.Map<Long, RestTestClient> clientesPorUsuario = new java.util.HashMap<>();
+
+    /** Sessão do usuário (as contas de teste usam a senha "x"); substitui o antigo header X-Usuario-Id. */
+    private RestTestClient clienteComo(Long usuarioId) {
+        return clientesPorUsuario.computeIfAbsent(usuarioId,
+                id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
+    }
+
     @BeforeEach
     void setUp() {
+        clientesPorUsuario.clear();
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
@@ -140,9 +149,8 @@ class SubmissaoExportTest {
     }
 
     private Long criarRascunho(Long alunoId, Long editalId, Long orientadorId) {
-        String corpo = rest.post().uri("/api/submissoes")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"editalId\":" + editalId + ",\"tituloProjeto\":\"Projeto CSV " + sufixoUnico()
                         + "\",\"orientadorId\":" + orientadorId + "}")
                 .exchange()
@@ -152,27 +160,24 @@ class SubmissaoExportTest {
     }
 
     private void responder(Long submissaoId, Long alunoId, Long perguntaId, String texto) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"respostas\":[{\"perguntaId\":" + perguntaId + ",\"respostaTexto\":\"" + texto + "\"}]}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
     private void aceitarTermo(Long submissaoId, Long alunoId) {
-        rest.put().uri("/api/submissoes/" + submissaoId)
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"termoAceite\":true}")
                 .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
     private void enviar(Long submissaoId, Long alunoId) {
-        rest.post().uri("/api/submissoes/" + submissaoId + "/enviar")
-                .header("X-Usuario-Id", String.valueOf(alunoId))
-                .exchange()
+        clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
+                                .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
@@ -342,9 +347,8 @@ class SubmissaoExportTest {
         Long editalId = criarEditalAberto(criarPrograma());
         submissaoEnviada(aluno.id(), editalId, null);
 
-        rest.put().uri("/api/alunos/" + aluno.id())              // RN09 — CRA muda DEPOIS do envio
-                .header("X-Usuario-Id", String.valueOf(aluno.id()))
-                .contentType(MediaType.APPLICATION_JSON)
+        clienteComo(aluno.id()).put().uri("/api/alunos/" + aluno.id())              // RN09 — CRA muda DEPOIS do envio
+                                .contentType(MediaType.APPLICATION_JSON)
                 .body("{\"craAtual\":9.90}")
                 .exchange()
                 .expectStatus().isEqualTo(200);

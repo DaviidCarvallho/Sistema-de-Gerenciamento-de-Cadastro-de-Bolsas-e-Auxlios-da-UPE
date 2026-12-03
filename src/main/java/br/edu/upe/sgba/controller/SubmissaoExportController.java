@@ -29,9 +29,8 @@ import lombok.RequiredArgsConstructor;
  * <p>Acesso: apenas {@code ROLE_GERENCIADOR} — verificado pela <b>sessão</b>
  * ({@code @PreAuthorize}; sem sessão → 401 pelo SecurityConfig, sessão de
  * aluno/professor → 403 {@code PERMISSAO_INSUFICIENTE}). O RBAC generalizado por
- * rota continua sendo da Issue #16; este endpoint já nasce no formato final e
- * independe do header {@code X-Usuario-Id} (a exportação não usa identidade do
- * usuário — só os filtros).</p>
+ * rota é da Issue #16; este endpoint já nasce no formato final e não usa a
+ * identidade do usuário — só os filtros.</p>
  */
 @RestController
 @RequestMapping("/api/gerenciador")
