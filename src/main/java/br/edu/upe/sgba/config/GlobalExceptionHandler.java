@@ -55,12 +55,14 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    /** Recurso inexistente (ex.: id que não existe) → responde 404 no formato de erro padrão D2. */
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ErrorResponse> handleRecursoNaoEncontrado(RecursoNaoEncontradoException ex) {
         log.debug("Recurso não encontrado: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.de(ex));
     }
 
+    /** Violação de regra de negócio → responde com o status e o código definidos na própria exceção (400, 409...). */
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ErrorResponse> handleRegraNegocio(RegraNegocioException ex) {
         log.debug("Regra de negócio violada [{}]: {}", ex.getCodigoErro(), ex.getMessage());
@@ -114,10 +116,12 @@ public class GlobalExceptionHandler {
                         detalhe.isBlank() ? "Dados inválidos" : detalhe));
     }
 
+    /** Monta a mensagem de erro de um campo inválido: "O campo 'x' é inválido: motivo". */
     private String descreverCampo(FieldError e) {
         return "O campo '" + e.getField() + "' é inválido: " + e.getDefaultMessage();
     }
 
+    /** Devolve a mensagem de um erro de validação que não pertence a um campo específico. */
     private String descreverObjeto(ObjectError e) {
         return e.getDefaultMessage();
     }
@@ -188,6 +192,7 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(500, "ERRO_INTERNO", "Erro interno inesperado"));
     }
 
+    /** Escolhe o código de erro genérico: ARGUMENTO_INVALIDO para erros 4xx e ERRO_INTERNO para o resto. */
     private String codigoGenerico(HttpStatus status) {
         return status.is4xxClientError() ? "ARGUMENTO_INVALIDO" : "ERRO_INTERNO";
     }

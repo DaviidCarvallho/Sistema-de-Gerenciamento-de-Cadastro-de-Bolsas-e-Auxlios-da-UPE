@@ -37,6 +37,7 @@ class NotificacaoApiTest {
                 id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
     }
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
         clientesPorUsuario.clear();
@@ -62,6 +63,7 @@ class NotificacaoApiTest {
         return Long.parseLong(m.group(1));
     }
 
+    /** Caixa de notificações vazia responde 200 com lista vazia. */
     @Test
     void listar_inbox_vazio_retorna200() {
         Long usuarioId = criarUsuario("inbox" + System.nanoTime());
@@ -76,12 +78,14 @@ class NotificacaoApiTest {
                 .isEmpty();
     }
 
+    /** Listar notificações sem sessão responde 401. */
     @Test
     void semSessao_retorna401() {
         AuthTestSupport.clienteAnonimo(porta).get().uri("/api/notificacoes").exchange().expectStatus().isEqualTo(401)
                 .expectBody().jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
+    /** Marcar como lida uma notificação inexistente responde 404. */
     @Test
     void marcarLida_idInexistente_retorna404() {
         Long usuarioId = criarUsuario("inboxnao" + System.nanoTime());

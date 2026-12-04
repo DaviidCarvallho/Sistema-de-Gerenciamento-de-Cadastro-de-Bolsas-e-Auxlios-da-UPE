@@ -21,6 +21,9 @@ public class ArmazenamentoService {
     private final long maxBytes;
     private final long maxDocumentoBytes;
 
+    /**
+     * Construtor: lê do application.properties a pasta de armazenamento e os limites de tamanho (edital 10 MB, documento 5 MB).
+     */
     public ArmazenamentoService(@Value("${sgba.storage.dir:./storage}") String dir,
                                 @Value("${sgba.storage.edital-max-bytes:10485760}") long maxBytes,
                                 @Value("${sgba.storage.documento-max-bytes:5242880}") long maxDocumentoBytes) {
@@ -61,6 +64,7 @@ public class ArmazenamentoService {
         return relativo;
     }
 
+    /** Lê um arquivo do armazenamento; bloqueia caminhos fora da pasta raiz e lança 404 se o arquivo não existir. */
     public byte[] ler(String caminhoRelativo) {
         Path origem = raiz.resolve(caminhoRelativo).normalize();
         if (!origem.startsWith(raiz) || !Files.isRegularFile(origem)) {

@@ -25,6 +25,7 @@ public final class AuthTestSupport {
 
     public static final String SENHA = "senha-de-teste";
 
+    /** Construtor privado: a classe só tem métodos estáticos e não deve ser instanciada. */
     private AuthTestSupport() {}
 
     /** Cliente autenticado com a função GERENCIADOR. */
@@ -32,11 +33,13 @@ public final class AuthTestSupport {
         return clienteAutenticado(porta, ctx, FuncaoUsuario.GERENCIADOR);
     }
 
+    /** Cria um cliente HTTP autenticado: cria o usuário (ou usa o e-mail/senha informados) e faz o login. */
     public static RestTestClient clienteAutenticado(int porta, ApplicationContext ctx, FuncaoUsuario funcao) {
         String email = criarUsuario(ctx, funcao);
         return clienteAutenticado(porta, email, SENHA);
     }
 
+    /** Cria um cliente HTTP autenticado: cria o usuário (ou usa o e-mail/senha informados) e faz o login. */
     public static RestTestClient clienteAutenticado(int porta, String email, String senha) {
         String base = "http://localhost:" + porta;
         RestTestClient anonimo = RestTestClient.bindToServer().baseUrl(base).build();

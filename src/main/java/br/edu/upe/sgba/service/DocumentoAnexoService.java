@@ -142,11 +142,13 @@ public class DocumentoAnexoService {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Busca a submissão pelo id ou lança 404. */
     private Submissao buscarSubmissao(Long submissaoId) {
         return submissoesRepository.findById(submissaoId)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Submissao", submissaoId));
     }
 
+    /** Busca o documento e confere se o usuário pode vê-lo (dono ou gerenciador — RN06). */
     private DocumentoAnexo buscaDocumentoComVisibilidade(Long documentoId, Long usuarioId) {
         DocumentoAnexo documento = documentosRepository.findById(documentoId)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Documento", documentoId));
@@ -154,6 +156,7 @@ public class DocumentoAnexoService {
         return documento;
     }
 
+    /** Garante que o id do usuário foi informado; caso contrário responde 400. */
     private void exigirUsuarioId(Long usuarioId) {
         if (usuarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",

@@ -65,6 +65,7 @@ class FormularioPdfTest {
                 id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
     }
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         clientesPorUsuario.clear();
@@ -73,16 +74,19 @@ class FormularioPdfTest {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Gera um sufixo único para evitar colisão de e-mails e números entre testes. */
     private static String sufixoUnico() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
+    /** Extrai do JSON de resposta o id (campo "id" ou "usuarioId"). */
     private static long extrairId(String corpo) {
         Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
         assertTrue(m.find(), "corpo sem id: " + corpo);
         return Long.parseLong(m.group(1));
     }
 
+    /** Extrai o texto de um PDF para os testes conferirem o conteúdo. */
     private String textoDoPdf(byte[] pdf) throws Exception {
         try (PdfReader reader = new PdfReader(pdf)) {
             PdfTextExtractor extrator = new PdfTextExtractor(reader);
@@ -94,6 +98,7 @@ class FormularioPdfTest {
         }
     }
 
+    /** Cria um programa de bolsa de apoio ao teste e devolve o id. */
     private Long criarPrograma() {
         return new TransactionTemplate(tm).execute(status -> {
             ProgramaBolsa p = new ProgramaBolsa();
@@ -110,6 +115,7 @@ class FormularioPdfTest {
         });
     }
 
+    /** Cria um edital com janela de inscrições aberta e devolve o id. */
     private Long criarEditalAberto(Long programaId) {
         String corpo = rest.post().uri("/api/editais")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -122,6 +128,7 @@ class FormularioPdfTest {
         return extrairId(corpo);
     }
 
+    /** Cria uma pergunta no edital e devolve o id. */
     private Long criarPergunta(Long editalId, short ordemExibicao, String enunciado) {
         return new TransactionTemplate(tm).execute(status -> {
             PerguntaEdital p = new PerguntaEdital();
@@ -150,9 +157,11 @@ class FormularioPdfTest {
         return extrairId(corpo);
     }
 
+    /** Guarda o id e a matrícula do aluno criado pelo teste. */
     private record AlunoCriado(Long id, String matricula) {
     }
 
+    /** Cria um aluno com matrícula e CRA definidos e devolve o id e a matrícula. */
     private AlunoCriado criarAlunoComMatricula(String nome, String cra) {
         String numeros = String.format("%010d",
                 Math.abs(java.util.concurrent.ThreadLocalRandom.current().nextLong() % 10_000_000_000L));
@@ -170,6 +179,7 @@ class FormularioPdfTest {
         return new AlunoCriado(extrairId(corpo), m.group(1));
     }
 
+    /** Cria um professor de apoio (orientador) e devolve o id. */
     private Long criarProfessor() {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -181,6 +191,7 @@ class FormularioPdfTest {
         return extrairId(corpo);
     }
 
+    /** Cria um usuário gerenciador de apoio e devolve o id. */
     private Long criarGerenciador() {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -192,6 +203,7 @@ class FormularioPdfTest {
         return extrairId(corpo);
     }
 
+    /** Cria um rascunho de submissão do aluno no edital e devolve o id. */
     private Long criarRascunho(Long alunoId, Long editalId, Long orientadorId) {
         String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -213,6 +225,7 @@ class FormularioPdfTest {
                 .expectStatus().isEqualTo(200);
     }
 
+    /** Responde a pergunta na submissão (PUT com a resposta), esperando 200. */
     private void responder(Long submissaoId, Long alunoId, Long perguntaId, String texto) {
         clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -221,12 +234,14 @@ class FormularioPdfTest {
                 .expectStatus().isEqualTo(200);
     }
 
+    /** Envia a submissão (POST /enviar), esperando 200. */
     private void enviar(Long submissaoId, Long alunoId) {
         clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
                                 .exchange()
                 .expectStatus().isEqualTo(200);
     }
 
+    /** Baixa o formulário em PDF da submissão e devolve os bytes. */
     private byte[] baixarPdf(Long submissaoId, Long usuarioId) {
         return clienteComo(usuarioId).get().uri("/api/submissoes/" + submissaoId + "/formulario-pdf")
                                 .exchange()
@@ -236,6 +251,7 @@ class FormularioPdfTest {
                 .getResponseBody();
     }
 
+    /** Confere que os bytes recebidos formam um PDF (cabeçalho %PDF). */
     private static void assegurarPdf(byte[] pdf) {
         assertTrue(pdf.length > 5 && pdf[0] == '%' && pdf[1] == 'P' && pdf[2] == 'D' && pdf[3] == 'F',
                 "corpo deve começar com %PDF-");
@@ -243,6 +259,7 @@ class FormularioPdfTest {
 
     // ------------------------------ testes ------------------------------
 
+    /** O dono da submissão consegue baixar o formulário em PDF. */
     @Test
     void donoBaixaFormulario() throws Exception {
         AlunoCriado aluno = criarAlunoComMatricula("Maria da Conceição", "8.50");
@@ -274,6 +291,7 @@ class FormularioPdfTest {
         assertTrue(protocolo.find(), "protocolo no PDF");
     }
 
+    /** O gerenciador também consegue baixar o formulário em PDF. */
     @Test
     void gerenciadorBaixaFormulario() {
         Long alunoId = criarAluno("Aluno Gerenciador", "7.00");
@@ -286,6 +304,7 @@ class FormularioPdfTest {
         assegurarPdf(baixarPdf(submissaoId, gerenciadorId));
     }
 
+    /** Outro aluno recebe 404 (não vaza a existência da submissão — RN06). */
     @Test
     void outroAlunoRecebe404SemVazar() {
         Long donoId = criarAluno("Aluno Dono", "6.00");
@@ -302,6 +321,7 @@ class FormularioPdfTest {
         assertFalse(corpo.contains("403"), "não vaza existência com 403");
     }
 
+    /** Id de submissão inexistente responde 404 no formato padrão. */
     @Test
     void idInexistenteRecebe404D2() {
         String corpo = clienteComo(criarAluno("Aluno Qualquer", "6.00")).get().uri("/api/submissoes/999999/formulario-pdf")
@@ -313,6 +333,7 @@ class FormularioPdfTest {
         assertTrue(corpo.contains("RECURSO_NAO_ENCONTRADO"), "corpo D2: " + corpo);
     }
 
+    /** Baixar o formulário sem sessão responde 401. */
     @Test
     void semSessaoRecebe401() {
         RestTestClient anonimo = RestTestClient.bindToServer()
@@ -324,6 +345,7 @@ class FormularioPdfTest {
                 .expectStatus().isUnauthorized();
     }
 
+    /** RN09: o PDF mostra o CRA do momento do envio, mesmo depois de o CRA do aluno mudar. */
     @Test
     void provaRN09CraCongelado() throws Exception {
         Long alunoId = criarAluno("Aluno CRA Congelado", "8.50");
@@ -343,6 +365,7 @@ class FormularioPdfTest {
         assertFalse(texto.contains("9.90"), "o CRA atualizado NÃO pode aparecer no PDF");
     }
 
+    /** As respostas aparecem no PDF na ordem de exibição das perguntas. */
     @Test
     void respostasNaOrdemDeExibicao() throws Exception {
         Long alunoId = criarAluno("Aluno Ordinal", "7.00");
@@ -365,6 +388,7 @@ class FormularioPdfTest {
                 "ordemExibicao (1 antes de 2) vence a ordem de criação");
     }
 
+    /** Um rascunho sem respostas ainda gera um PDF válido. */
     @Test
     void rascunhoSemRespostasGeraPdf() throws Exception {
         Long alunoId = criarAluno("Aluno Rascunho", "6.00");

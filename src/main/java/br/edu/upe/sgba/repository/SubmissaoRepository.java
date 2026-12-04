@@ -29,6 +29,7 @@ public interface SubmissaoRepository extends JpaRepository<Submissao, Long> {
     /** Contador anual para o gerador de protocolo (D6): "#<ano>-". */
     long countByProtocoloStartingWith(String prefixo);
 
+    /** Lista, com paginação, as submissões de um edital. */
     Page<Submissao> findByEditalId(Long editalId, Pageable pageable);
 
     /** RF14 — painel do gerenciador com filtros combináveis por status/edital/programa (D4). */

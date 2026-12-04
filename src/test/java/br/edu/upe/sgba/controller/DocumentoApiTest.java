@@ -67,6 +67,7 @@ class DocumentoApiTest {
                 id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
     }
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         clientesPorUsuario.clear();
@@ -75,10 +76,12 @@ class DocumentoApiTest {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Gera um sufixo único para evitar colisão de e-mails e números entre testes. */
     private static String sufixoUnico() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
+    /** Extrai do JSON de resposta o id (campo "id" ou "usuarioId"). */
     private static long extrairId(String corpo) {
         // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
         Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
@@ -86,6 +89,7 @@ class DocumentoApiTest {
         return Long.parseLong(m.group(1));
     }
 
+    /** Cria um programa de bolsa de apoio ao teste e devolve o id. */
     private Long criarPrograma() {
         return new TransactionTemplate(tm).execute(status -> {
             ProgramaBolsa p = new ProgramaBolsa();
@@ -102,6 +106,7 @@ class DocumentoApiTest {
         });
     }
 
+    /** Cria um edital com janela de inscrições aberta e devolve o id. */
     private Long criarEditalAberto(Long programaId) {
         return extrairId(rest.post().uri("/api/editais")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -129,6 +134,7 @@ class DocumentoApiTest {
         return extrairId(corpo);
     }
 
+    /** Cria um usuário gerenciador de apoio e devolve o id. */
     private Long criarGerenciador() {
         return extrairId(rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -150,6 +156,7 @@ class DocumentoApiTest {
         return editalId;
     }
 
+    /** Cria uma pergunta obrigatória no edital e devolve o id. */
     private Long criarPerguntaObrigatoria(Long editalId) {
         return new TransactionTemplate(tm).execute(status -> {
             PerguntaEdital p = new PerguntaEdital();
@@ -192,6 +199,7 @@ class DocumentoApiTest {
     private record Cenario(Long alunoId, Long gerenciadorId, Long editalId, Long submissaoId, Long perguntaId) {
     }
 
+    /** Monta o cenário completo (programa, edital, aluno e rascunho) usado pelos testes de documento. */
     private Cenario cenarioCompleto() {
         Long studentId = criarAluno();
         Long eid = criarEditalComExigenciaObrigatoria(criarPrograma());
@@ -202,6 +210,7 @@ class DocumentoApiTest {
 
     // ------------------------------ RF09 — upload ------------------------------
 
+    /** Upload de PDF válido responde 201 e o documento nasce com status de validação pendente. */
     @Test
     void upload_pdfValido_retorna201ComPendente() {
         Cenario c = cenarioCompleto();
@@ -225,6 +234,7 @@ class DocumentoApiTest {
                 .jsonPath("$.length()").isEqualTo(1);
     }
 
+    /** Upload de arquivo que não é PDF responde 400. */
     @Test
     void upload_naoPdf_retorna400() {
         Cenario c = cenarioCompleto();
@@ -240,6 +250,7 @@ class DocumentoApiTest {
         assertTrue(corpo.contains("ARQUIVO_INVALIDO"), "PDF obrigatório: " + corpo);
     }
 
+    /** Upload sem a parte "arquivo" responde 400 ARQUIVO_INVALIDO no formato padrão. */
     @Test
     void upload_semParteArquivo_retorna400ArquivoInvalidoNoFormatoD2() {
         Cenario c = cenarioCompleto();
@@ -255,12 +266,14 @@ class DocumentoApiTest {
                 .jsonPath("$.mensagem").isNotEmpty();
     }
 
+    /** Monta um multipart apenas com o tipo de documento (sem a parte do arquivo). */
     private MultiValueMap<String, Object> partesSoComTipo(String tipoDocumento) {
         MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
         partes.add("tipoDocumento", tipoDocumento);
         return partes;
     }
 
+    /** Tipo OUTRO sem descrição responde 400 (RN11). */
     @Test
     void upload_tipoOutro_semDescricao_retorna400() {
         Cenario c = cenarioCompleto();
@@ -276,6 +289,7 @@ class DocumentoApiTest {
         assertTrue(corpo.contains("DESCRICAO_OBRIGATORIA"), "RN11: " + corpo);
     }
 
+    /** Anexar documento a submissão que não está editável responde 409 (RN03). */
     @Test
     void upload_emSubmissaoNaoEditavel_retorna409() {
         Long alunoId = criarAluno();
@@ -298,6 +312,7 @@ class DocumentoApiTest {
         assertTrue(corpo.contains("STATUS_NAO_EDITAVEL"), "RN03: " + corpo);
     }
 
+    /** Arquivo acima de 5 MB responde 400 ARQUIVO_MUITO_GRANDE. */
     @Test
     void upload_acimaDe5MB_retorna400() {
         Cenario c = cenarioCompleto();
@@ -314,6 +329,7 @@ class DocumentoApiTest {
         assertTrue(corpo.contains("ARQUIVO_MUITO_GRANDE"), "D7 5MB: " + corpo);
     }
 
+    /** Fluxo completo: o download devolve exatamente os bytes enviados e o DELETE remove o documento. */
     @Test
     void upload_eDownload_devolveMesmosBytes_eDeleteRemove() {
         Cenario c = cenarioCompleto();
@@ -342,6 +358,7 @@ class DocumentoApiTest {
                 .expectStatus().isEqualTo(404);
     }
 
+    /** Outro aluno tentando anexar na submissão alheia recebe 404 (RN06). */
     @Test
     void upload_porNaoDono_retorna404() {
         Cenario c = cenarioCompleto();
@@ -356,6 +373,7 @@ class DocumentoApiTest {
                 .expectStatus().isEqualTo(404);
     }
 
+    /** Tipo de documento fora do enum responde 400. */
     @Test
     void upload_tipoDocumentoInvalido_retorna400() {
         Cenario c = cenarioCompleto();
@@ -373,6 +391,7 @@ class DocumentoApiTest {
 
     // ------------------------------ RN03 — PENDENTE_DOCUMENTOS permite upload ------------------------------
 
+    /** Em PENDENTE_DOCUMENTOS ainda é permitido anexar documento (201). */
     @Test
     void upload_emPendenteDocumentos_permite201() {
         Long alunoId = criarAluno();
@@ -406,6 +425,7 @@ class DocumentoApiTest {
 
     // ------------------------------ RF15 — validação do gerenciador ------------------------------
 
+    /** Marcar documento como INCOMPLETO sem observação responde 400 (RF15). */
     @Test
     void validacao_incompletoSemObservacao_retorna400() {
         Cenario c = cenarioCompleto();
@@ -444,6 +464,7 @@ class DocumentoApiTest {
 
     // ------------------------------ suporte multipart ------------------------------
 
+    /** Monta um multipart com um arquivo e o tipo de documento informado. */
     private MultiValueMap<String, Object> parteArquivoPdfComTipo(byte[] conteudo, String nome,
             String contentType, String tipoDocumento, String descricaoPersonalizada) {
         HttpHeaders c = new HttpHeaders();

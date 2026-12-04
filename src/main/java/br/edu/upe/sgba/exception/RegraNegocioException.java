@@ -27,20 +27,24 @@ public class RegraNegocioException extends RuntimeException {
     /** Status HTTP a devolver (409 por padrão; 400 para regras de argumento inválido). */
     private final HttpStatus status;
 
+    /** Cria a exceção de regra de negócio com status padrão 409 (Conflict), o código de erro e a mensagem. */
     public RegraNegocioException(String codigoErro, String mensagem) {
         this(HttpStatus.CONFLICT, codigoErro, mensagem);
     }
 
+    /** Cria a exceção de regra de negócio com status HTTP, código de erro e mensagem informados. */
     public RegraNegocioException(HttpStatus status, String codigoErro, String mensagem) {
         super(mensagem);
         this.codigoErro = codigoErro;
         this.status = status;
     }
 
+    /** Devolve o código de erro (ex.: FORA_DO_PRAZO) enviado ao cliente no campo "erro". */
     public String getCodigoErro() {
         return codigoErro;
     }
 
+    /** Devolve o status HTTP que a API deve responder para esta exceção. */
     public HttpStatus getStatus() {
         return status;
     }

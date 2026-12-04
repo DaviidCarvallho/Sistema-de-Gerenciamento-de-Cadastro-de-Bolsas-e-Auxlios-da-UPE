@@ -365,12 +365,14 @@ public class SubmissaoService {
         }
     }
 
+    /** Monta o detalhe da submissão com as respostas e a contagem de documentos. */
     private SubmissaoDetalheResponse montarDetalhe(Submissao s) {
         return SubmissaoDetalheResponse.from(s,
                 respostasRepository.findBySubmissaoId(s.getId()),
                 documentosRepository.countBySubmissaoId(s.getId()));
     }
 
+    /** Busca a submissão pelo id ou lança 404. */
     Submissao buscar(Long id) {
         return submissoes.findById(id)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Submissao", id));

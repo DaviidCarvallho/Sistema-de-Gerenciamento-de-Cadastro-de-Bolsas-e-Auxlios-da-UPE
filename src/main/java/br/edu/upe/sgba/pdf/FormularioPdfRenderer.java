@@ -59,6 +59,7 @@ public final class FormularioPdfRenderer {
 
     // ------------------------------ blocos ------------------------------
 
+    /** Escreve o cabeçalho do PDF: instituição, nome do sistema, título do formulário e edital/programa. */
     private void montarCabecalho(Document doc, FormularioDados d) throws Exception {
         Paragraph topo = new Paragraph("Universidade de Pernambuco (UPE)", fonteFina);
         doc.add(topo);
@@ -78,6 +79,7 @@ public final class FormularioPdfRenderer {
         doc.add(linhaEdital);
     }
 
+    /** Escreve o bloco "Dados do aluno" (nome, e-mail, matrícula e snapshot de curso, período e CRA do envio). */
     private void montarAluno(Document doc, FormularioDados d) throws Exception {
         doc.add(secao("Dados do aluno"));
         doc.add(rotuloValor("Nome", d.alunoNome()));
@@ -89,6 +91,7 @@ public final class FormularioPdfRenderer {
         doc.add(rotuloValor("Unidade acadêmica (no momento do envio)", d.unidadeMomento()));
     }
 
+    /** Escreve o bloco "Projeto": título, resumo, plano de trabalho, orientador e status. */
     private void montarProjeto(Document doc, FormularioDados d) throws Exception {
         doc.add(secao("Projeto"));
         doc.add(rotuloValor("Título", d.tituloProjeto()));
@@ -98,6 +101,7 @@ public final class FormularioPdfRenderer {
         doc.add(rotuloValor("Status", d.status() == null ? null : d.status().name()));
     }
 
+    /** Escreve as respostas do formulário numeradas; se não houver respostas, o bloco é omitido. */
     private void montarRespostas(Document doc, FormularioDados d) throws Exception {
         if (d.respostas().isEmpty()) {
             return; // sem respostas o PDF simplesmente sai sem o bloco (não é erro)
@@ -113,6 +117,7 @@ public final class FormularioPdfRenderer {
         }
     }
 
+    /** Escreve o rodapé com o protocolo e a data de envio. */
     private void montarRodape(Document doc, FormularioDados d) throws Exception {
         Paragraph rodape = new Paragraph(
                 "Protocolo: " + (d.protocolo() == null ? AUSENTE : d.protocolo())
@@ -125,12 +130,14 @@ public final class FormularioPdfRenderer {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Cria o parágrafo de título de uma seção do PDF. */
     private Paragraph secao(String texto) {
         Paragraph p = new Paragraph(texto, fonteSecao);
         p.setSpacingBefore(14);
         return p;
     }
 
+    /** Cria uma linha "Rótulo: valor"; valor ausente aparece como o texto padrão de ausência. */
     private Paragraph rotuloValor(String rotulo, String valor) {
         Paragraph p = new Paragraph();
         p.add(new Chunk(rotulo + ": ", fonteRotulo));
@@ -139,10 +146,12 @@ public final class FormularioPdfRenderer {
         return p;
     }
 
+    /** Converte um número curto em texto, devolvendo nulo quando não há valor. */
     private String inteiro(Short valor) {
         return valor == null ? null : valor.toString();
     }
 
+    /** Formata o CRA do momento do envio como texto, ou nulo quando não há valor. */
     private String cra(FormularioDados d) {
         return d.craMomento() == null ? null : d.craMomento().toPlainString();
     }

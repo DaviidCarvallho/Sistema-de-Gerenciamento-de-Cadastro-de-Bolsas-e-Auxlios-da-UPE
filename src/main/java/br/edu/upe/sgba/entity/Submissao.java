@@ -77,6 +77,7 @@ public class Submissao {
 
     private LocalDateTime atualizadoEm;
 
+    /** Callback do JPA: antes de inserir, preenche a data de criação (e a de atualização, se vazia). */
     @PrePersist
     void prePersist() {
         if (criadoEm == null) {
@@ -87,6 +88,7 @@ public class Submissao {
         }
     }
 
+    /** Callback do JPA: antes de cada atualização, renova a data de atualização. */
     @PreUpdate
     void preUpdate() {
         atualizadoEm = LocalDateTime.now();

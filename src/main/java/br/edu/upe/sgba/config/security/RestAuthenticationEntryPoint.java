@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    /** Chamado quando alguém sem sessão acessa rota protegida: responde 401 NAO_AUTENTICADO. */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {

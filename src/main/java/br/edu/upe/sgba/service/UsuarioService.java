@@ -35,6 +35,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /** Cadastra um usuário não aluno (aluno nasce em POST /api/alunos), validando função e e-mail. */
     @Transactional
     public UsuarioResponse criar(UsuarioCreateRequest req) {
         if (req.funcao() == null) {
@@ -61,6 +62,7 @@ public class UsuarioService {
         return criarUsuario(dados.nome(), dados.senha(), dados.email(), FuncaoUsuario.ALUNO);
     }
 
+    /** Valida nome, senha e e-mail (RN01), impede e-mail duplicado, criptografa a senha e grava o usuário. */
     private Usuario criarUsuario(String nome, String senha, String email, FuncaoUsuario funcao) {
         String nomeValidado = Validacao.obrigatorio(nome, "nome", 150);
         String senhaValidada = Validacao.obrigatorio(senha, "senha", 72);
@@ -103,6 +105,7 @@ public class UsuarioService {
                         "Sessão inválida: usuário não encontrado"));
     }
 
+    /** Busca um usuário pelo id ou lança 404. */
     @Transactional(readOnly = true)
     public UsuarioResponse buscar(Long id) {
         return UsuarioResponse.from(buscarEntidade(id));
@@ -114,6 +117,7 @@ public class UsuarioService {
         return usuarioRepository.findByFuncao(funcao).stream().map(ProfessorResponse::from).toList();
     }
 
+    /** Atualiza nome, e-mail e/ou senha do usuário, validando e impedindo e-mail duplicado. */
     @Transactional
     public UsuarioResponse atualizar(Long id, UsuarioUpdateRequest req) {
         Usuario u = buscarEntidade(id);
@@ -151,11 +155,13 @@ public class UsuarioService {
         return u;
     }
 
+    /** Busca a entidade Usuario pelo id ou lança 404. */
     Usuario buscarEntidade(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Usuario", id));
     }
 
+    /** RN01: normaliza o e-mail e exige o domínio institucional @upe.br (senão 400 EMAIL_INSTITUCIONAL_INVALIDO). */
     private String validarEmail(String bruto) {
         String email = Validacao.obrigatorio(bruto, "email", 255).toLowerCase();
         boolean terminaNoDominio = email.endsWith(DOMINIO);
@@ -167,6 +173,7 @@ public class UsuarioService {
         return email;
     }
 
+    /** Monta o erro 409 EMAIL_JA_CADASTRADO. */
     private RegraNegocioException emailDuplicado() {
         return new RegraNegocioException("EMAIL_JA_CADASTRADO", "Já existe usuário com este e-mail");
     }

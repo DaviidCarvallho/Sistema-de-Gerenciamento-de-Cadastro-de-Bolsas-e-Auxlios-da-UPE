@@ -38,6 +38,7 @@ public class ProgramaBolsa {
     @Column(nullable = false)
     private LocalDateTime criadoEm;
 
+    /** Callback do JPA: antes de inserir, preenche a data de criação se ainda estiver vazia. */
     @PrePersist
     void prePersist() {
         if (criadoEm == null) {

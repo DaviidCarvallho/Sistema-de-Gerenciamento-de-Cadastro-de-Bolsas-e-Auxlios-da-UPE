@@ -21,6 +21,7 @@ public record SubmissaoPainelResponse(
         String programaTitulo,
         Integer qtdDocumentos) {
 
+    /** Converte a submissão no card do painel, incluindo a quantidade de documentos anexados. */
     public static SubmissaoPainelResponse from(Submissao s, int qtdDocumentos) {
         Edital e = s.getEdital();
         return new SubmissaoPainelResponse(

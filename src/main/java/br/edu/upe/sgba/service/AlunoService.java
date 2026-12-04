@@ -61,11 +61,15 @@ public class AlunoService {
         return AlunoResponse.from(alunoRepository.save(a));
     }
 
+    /** Busca o perfil do aluno; lança 404 se não existir. */
     @Transactional(readOnly = true)
     public AlunoResponse buscar(Long usuarioId) {
         return AlunoResponse.from(buscarEntidade(usuarioId));
     }
 
+    /**
+     * Atualiza o perfil do aluno: valida CPF e matrícula únicos e copia só os campos informados (nulos não alteram).
+     */
     @Transactional
     public AlunoResponse atualizar(Long usuarioId, AlunoUpsertRequest req) {
         Aluno a = buscarEntidade(usuarioId);
@@ -85,6 +89,7 @@ public class AlunoService {
         return AlunoResponse.from(a);
     }
 
+    /** Busca a entidade Aluno pelo id do usuário ou lança 404. */
     private Aluno buscarEntidade(Long usuarioId) {
         return alunoRepository.findById(usuarioId)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Aluno", usuarioId));
@@ -116,6 +121,7 @@ public class AlunoService {
         }
     }
 
+    /** Remove a máscara do CPF e confere que tem 11 dígitos. */
     private String normalizarCpf(String bruto) {
         String cpf = bruto.replaceAll("\\D", "");
         if (cpf.length() != 11) {
@@ -124,6 +130,7 @@ public class AlunoService {
         return cpf;
     }
 
+    /** Remove a máscara do CEP e confere que tem 8 dígitos. */
     private String validarCep(String bruto) {
         String cep = bruto.replaceAll("\\D", "");
         if (cep.length() != 8) {
@@ -132,6 +139,7 @@ public class AlunoService {
         return cep;
     }
 
+    /** Confere que a UF tem 2 letras e a devolve em maiúsculas. */
     private String validarUf(String bruto) {
         String uf = bruto.trim().toUpperCase();
         if (!uf.matches("[A-Z]{2}")) {
@@ -140,6 +148,7 @@ public class AlunoService {
         return uf;
     }
 
+    /** Confere que o CRA está entre 0 e 10 e arredonda para 2 casas decimais. */
     private BigDecimal validarCra(BigDecimal cra) {
         if (cra.compareTo(BigDecimal.ZERO) < 0 || cra.compareTo(BigDecimal.TEN) > 0) {
             throw Validacao.argumentoInvalido("O CRA deve estar entre 0 e 10");

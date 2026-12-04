@@ -46,6 +46,9 @@ public class FormularioPdfService {
         return new FormularioPdf(nomeArquivo(s), conteudo);
     }
 
+    /**
+     * Define o nome do arquivo: formulario-{protocolo}.pdf, ou formulario-rascunho-{id}.pdf se ainda não houver protocolo.
+     */
     private static String nomeArquivo(Submissao s) {
         return s.getProtocolo() != null
                 ? "formulario-" + s.getProtocolo() + ".pdf"

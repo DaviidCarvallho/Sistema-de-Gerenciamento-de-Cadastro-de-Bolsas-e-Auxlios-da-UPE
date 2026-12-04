@@ -31,6 +31,7 @@ class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
+    /** RecursoNaoEncontradoException vira 404 no formato de erro padrão. */
     @Test
     void recursoNaoEncontrado_deveMapear404() {
         ResponseEntity<ErrorResponse> resp = handler.handleRecursoNaoEncontrado(
@@ -42,6 +43,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("Submissao não encontrado(a) para o id 7", resp.getBody().mensagem());
     }
 
+    /** RegraNegocioException usa o status da própria exceção, e 409 quando nenhum é informado. */
     @Test
     void regraNegocio_deveUsarStatusDaExcecao_409PorPadrao() {
         RegraNegocioException ex = new RegraNegocioException("SUBMISSAO_DUPLICADA",
@@ -54,6 +56,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("SUBMISSAO_DUPLICADA", resp.getBody().erro());
     }
 
+    /** RegraNegocioException de argumento inválido vira 400. */
     @Test
     void regraNegocio_argumentoInvalido_deveMapear400() {
         RegraNegocioException ex = new RegraNegocioException(HttpStatus.BAD_REQUEST,
@@ -66,6 +69,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("EMAIL_INSTITUCIONAL_INVALIDO", resp.getBody().erro());
     }
 
+    /** Rota inexistente vira 404 com o corpo de erro padrão. */
     @Test
     void rotaInexistente_deveMapear404ComErrorResponse() {
         NoResourceFoundException ex = new NoResourceFoundException(HttpMethod.GET, "/api/inexistente", "/api/inexistente");
@@ -79,8 +83,10 @@ class GlobalExceptionHandlerTest {
 
     // ------------------------- Issue #15 -------------------------
 
+    /** DTO de teste com campos validados (@NotNull/@NotBlank) para provocar erro de validação. */
     private record Dto(Long editalId, String titulo) {}
 
+    /** Falha do Bean Validation vira 400 e a mensagem cita o nome de cada campo inválido. */
     @Test
     void validacao_deveMapear400ComNomeDosCamposNaMensagem() throws NoSuchMethodException {
         BeanPropertyBindingResult br = new BeanPropertyBindingResult(new Dto(null, ""), "dto");
@@ -99,9 +105,11 @@ class GlobalExceptionHandlerTest {
                 + "O campo 'titulo' é inválido: O título do projeto é obrigatório", resp.getBody().mensagem());
     }
 
+    /** Método auxiliar só para o teste obter os metadados de parâmetro (@Valid) usados na validação. */
     @SuppressWarnings("unused")
     private void dummy(Dto dto) {}
 
+    /** Multipart sem a parte esperada vira 400 ARQUIVO_INVALIDO. */
     @Test
     void parteMultipartAusente_deveMapear400ArquivoInvalido() {
         ResponseEntity<ErrorResponse> resp = handler.handleParteAusente(
@@ -112,6 +120,7 @@ class GlobalExceptionHandlerTest {
         assertTrue(resp.getBody().mensagem().contains("arquivo"));
     }
 
+    /** Upload acima do limite vira 400 ARQUIVO_MUITO_GRANDE. */
     @Test
     void uploadGrande_deveMapear400ArquivoMuitoGrande() {
         ResponseEntity<ErrorResponse> resp = handler.handleTamanhoExcedido(new MaxUploadSizeExceededException(10));
@@ -121,6 +130,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("ARQUIVO_MUITO_GRANDE", resp.getBody().erro());
     }
 
+    /** Content-Type não suportado vira 415. */
     @Test
     void mediaTypeErrado_deveMapear415() {
         ResponseEntity<ErrorResponse> resp = handler.handleMediaTypeNaoSuportado(
@@ -131,6 +141,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("MEDIA_TYPE_NAO_SUPORTADO", resp.getBody().erro());
     }
 
+    /** AccessDeniedException vira 403 PERMISSAO_INSUFICIENTE. */
     @Test
     void acessoNegado_deveMapear403() {
         ResponseEntity<ErrorResponse> resp = handler.handleAcessoNegado(new AccessDeniedException("negado"));
@@ -140,6 +151,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("PERMISSAO_INSUFICIENTE", resp.getBody().erro());
     }
 
+    /** Falta de autenticação vira 401 NAO_AUTENTICADO. */
     @Test
     void naoAutenticado_deveMapear401() {
         ResponseEntity<ErrorResponse> resp = handler.handleNaoAutenticado(new BadCredentialsException("x"));
@@ -148,6 +160,7 @@ class GlobalExceptionHandlerTest {
         assertEquals("NAO_AUTENTICADO", resp.getBody().erro());
     }
 
+    /** Exceção inesperada vira 500 ERRO_INTERNO sem expor detalhes internos ao cliente. */
     @Test
     void excecaoInesperada_deveMapear500SemVazarDetalhes() {
         ResponseEntity<ErrorResponse> resp = handler.handleInesperado(
@@ -160,6 +173,7 @@ class GlobalExceptionHandlerTest {
         assertFalse(resp.getBody().mensagem().contains("secreto"));
     }
 
+    /** Exceção do Spring que já traz um status (ex.: 405) mantém esse status e não cai no 500 genérico. */
     @Test
     void excecaoDoSpringComStatusProprio_naoViraFallback500() {
         ResponseEntity<ErrorResponse> resp = handler.handleInesperado(

@@ -8,6 +8,7 @@ import br.edu.upe.sgba.entity.Notificacao;
 public record NotificacaoResponse(Long id, String mensagem, LocalDateTime criadoEm, boolean lida,
         Long submissaoId) {
 
+    /** Converte a entidade Notificacao no DTO de resposta. */
     public static NotificacaoResponse from(Notificacao n) {
         return new NotificacaoResponse(n.getId(), n.getMensagem(), n.getCriadoEm(),
                 n.getLidaEm() != null, n.getSubmissao() == null ? null : n.getSubmissao().getId());

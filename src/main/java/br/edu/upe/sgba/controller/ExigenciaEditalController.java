@@ -25,6 +25,7 @@ public class ExigenciaEditalController {
 
     private final ExigenciaEditalService service;
 
+    /** POST: adiciona uma exigência de documento ao edital; responde 201. */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ExigenciaResponse> criar(@PathVariable Long editalId, @Valid @RequestBody ExigenciaRequest req) {
@@ -33,6 +34,7 @@ public class ExigenciaEditalController {
                 URI.create("/api/editais/" + editalId + "/exigencias/" + criada.id())).body(criada);
     }
 
+    /** PUT: altera uma exigência de documento do edital. */
     @PutMapping("/{exigenciaId}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ExigenciaResponse atualizar(@PathVariable Long editalId, @PathVariable Long exigenciaId,
@@ -40,6 +42,7 @@ public class ExigenciaEditalController {
         return service.atualizar(editalId, exigenciaId, req);
     }
 
+    /** DELETE: remove uma exigência do edital; responde 204. */
     @DeleteMapping("/{exigenciaId}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<Void> remover(@PathVariable Long editalId, @PathVariable Long exigenciaId) {

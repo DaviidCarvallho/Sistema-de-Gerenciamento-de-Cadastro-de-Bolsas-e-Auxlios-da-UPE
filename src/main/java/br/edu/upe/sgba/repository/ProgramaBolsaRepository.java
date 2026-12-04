@@ -18,8 +18,10 @@ import java.util.List;
 @Repository
 public interface ProgramaBolsaRepository extends JpaRepository<ProgramaBolsa, Long>, JpaSpecificationExecutor<ProgramaBolsa> {
 
+    /** Lista os programas de uma categoria (iniciação científica, monitoria...). */
     List<ProgramaBolsa> findByCategoria(CategoriaPrograma categoria);
 
+    /** Busca programas cujo título contém o texto, sem diferenciar maiúsculas. */
     List<ProgramaBolsa> findByTituloContainingIgnoreCase(String titulo);
 
     /** Janela efetiva de visibilidade (RF05): ABERTO e agora ∈ [abertura, limite]. */

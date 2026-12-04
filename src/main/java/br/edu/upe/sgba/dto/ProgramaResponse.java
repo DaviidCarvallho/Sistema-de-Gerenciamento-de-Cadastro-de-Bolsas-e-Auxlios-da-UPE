@@ -20,6 +20,7 @@ public record ProgramaResponse(
         LocalDateTime dataLimite,
         StatusPrograma status) {
 
+    /** Converte a entidade ProgramaBolsa no DTO de resposta. */
     public static ProgramaResponse from(ProgramaBolsa p) {
         return new ProgramaResponse(p.getId(), p.getTitulo(), p.getCategoria(), p.getDescricao(),
                 p.getValorMensal(), p.getVagas(), p.getPeriodoLetivo(), p.getDataAbertura(),

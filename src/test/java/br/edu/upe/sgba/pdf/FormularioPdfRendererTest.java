@@ -25,6 +25,7 @@ class FormularioPdfRendererTest {
 
     private final FormularioPdfRenderer renderer = new FormularioPdfRenderer();
 
+    /** Extrai o texto de um PDF para os testes conferirem o conteúdo. */
     private static String textoDoPdf(byte[] pdf) throws Exception {
         try (PdfReader reader = new PdfReader(pdf)) {
             PdfTextExtractor extrator = new PdfTextExtractor(reader);
@@ -36,10 +37,12 @@ class FormularioPdfRendererTest {
         }
     }
 
+    /** Cria uma linha de resposta (enunciado, ordem e texto) para os dados do formulário. */
     private static FormularioDados.RespostaLinha linha(String enunciado, String ordem, String texto) {
         return new FormularioDados.RespostaLinha(enunciado + ordem, texto);
     }
 
+    /** Monta dados de formulário completos para o teste do renderizador. */
     private static FormularioDados dadosCompletos() {
         return new FormularioDados(
                 "#2026-0001",
@@ -65,6 +68,7 @@ class FormularioPdfRendererTest {
                         linha("Que materiais usará? (ordem ", "3)", "Plântulas e substrato.")));
     }
 
+    /** Gera um PDF válido com todos os blocos (cabeçalho, aluno, projeto, respostas e rodapé). */
     @Test
     void geraPdfValidoComTodosOsBlocos() throws Exception {
         byte[] pdf = renderer.render(dadosCompletos());
@@ -96,6 +100,7 @@ class FormularioPdfRendererTest {
         assertTrue(texto.contains("RECEBIDA"), "status");
     }
 
+    /** As respostas aparecem no PDF na ordem em que foram informadas. */
     @Test
     void respostasNaOrdemInformada() throws Exception {
         String texto = textoDoPdf(renderer.render(dadosCompletos()));
@@ -107,6 +112,7 @@ class FormularioPdfRendererTest {
         assertTrue(ordem1 < ordem2 && ordem2 < ordem3, "ordemExibicao vence a ordem da lista");
     }
 
+    /** Campos ausentes aparecem como traço, sem NullPointerException. */
     @Test
     void camposAusentesViramTracoSemNpe() throws Exception {
         FormularioDados dados = new FormularioDados(
@@ -125,6 +131,7 @@ class FormularioPdfRendererTest {
         assertFalse(texto.contains("ORIENTADOR"), "não deve estourar com orientador nulo");
     }
 
+    /** Resposta com quebra de linha é renderizada corretamente. */
     @Test
     void respostaComQuebraDeLinha() throws Exception {
         FormularioDados dados = new FormularioDados(

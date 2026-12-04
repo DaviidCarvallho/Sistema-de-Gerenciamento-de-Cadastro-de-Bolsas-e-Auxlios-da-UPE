@@ -37,17 +37,20 @@ class AuthApiTest {
 
     private RestTestClient anonimo;
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         anonimo = RestTestClient.bindToServer().baseUrl("http://localhost:" + porta).build();
     }
 
+    /** Faz o login via POST /api/auth/login e devolve a resposta para o teste inspecionar. */
     private RestTestClient.ResponseSpec login(String email, String senha) {
         return anonimo.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .body("{\"email\":\"" + email + "\",\"senha\":\"" + senha + "\"}")
                 .exchange();
     }
 
+    /** Login com e-mail e senha corretos responde 200, devolve os dados do usuário e cria o cookie de sessão. */
     @Test
     void login_credenciaisCorretas_retorna200ComCookieEUsuario() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.ALUNO);
@@ -63,6 +66,7 @@ class AuthApiTest {
                 .jsonPath("$.senhaHash").doesNotExist();
     }
 
+    /** O cookie de sessão sai com HttpOnly e SameSite=Lax (o JavaScript não consegue lê-lo). */
     @Test
     void login_cookieDeSessaoEHttpOnlyESameSiteLax() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.PROFESSOR);
@@ -76,6 +80,7 @@ class AuthApiTest {
         assertTrue(setCookie.toLowerCase().contains("samesite=lax"), setCookie);
     }
 
+    /** Senha errada responde 401 CREDENCIAIS_INVALIDAS no formato de erro padrão. */
     @Test
     void login_senhaErrada_retorna401NoFormatoD2() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.ALUNO);
@@ -88,6 +93,7 @@ class AuthApiTest {
                 .jsonPath("$.mensagem").isEqualTo("E-mail ou senha inválidos");
     }
 
+    /** E-mail inexistente recebe a mesma mensagem genérica da senha errada (não revela se o e-mail existe). */
     @Test
     void login_emailInexistente_retornaMesmaMensagemGenerica() {
         login("ninguem@upe.br", "qualquer")
@@ -97,6 +103,7 @@ class AuthApiTest {
                 .jsonPath("$.mensagem").isEqualTo("E-mail ou senha inválidos");
     }
 
+    /** Login com corpo vazio responde 401, e não 500. */
     @Test
     void login_corpoVazio_retorna401EnaoErro500() {
         anonimo.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).body("{}")
@@ -105,6 +112,7 @@ class AuthApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("CREDENCIAIS_INVALIDAS");
     }
 
+    /** GET /api/auth/me sem sessão responde 401 NAO_AUTENTICADO. */
     @Test
     void me_semCookie_retorna401NaoAutenticado() {
         anonimo.get().uri("/api/auth/me")
@@ -116,6 +124,7 @@ class AuthApiTest {
                 .jsonPath("$.mensagem").isNotEmpty();
     }
 
+    /** GET /api/auth/me com sessão válida devolve o usuário logado. */
     @Test
     void me_comCookie_retorna200ComUsuarioDaSessao() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.GERENCIADOR);
@@ -129,6 +138,7 @@ class AuthApiTest {
                 .jsonPath("$.funcao").isEqualTo("GERENCIADOR");
     }
 
+    /** Rota protegida acessada sem sessão responde 401. */
     @Test
     void rotaProtegida_semSessao_retorna401() {
         anonimo.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
@@ -138,6 +148,7 @@ class AuthApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
+    /** Logout responde 200 e invalida a sessão: o cookie antigo deixa de funcionar. */
     @Test
     void logout_retorna200EInvalidaASessao() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.ALUNO);
@@ -148,6 +159,7 @@ class AuthApiTest {
         logado.get().uri("/api/auth/me").exchange().expectStatus().isEqualTo(401);
     }
 
+    /** A função do usuário (ALUNO/PROFESSOR/GERENCIADOR) vira a authority ROLE_<função> no Spring Security. */
     @Test
     void authorities_mapeiamFuncaoParaRole() {
         for (FuncaoUsuario f : FuncaoUsuario.values()) {
@@ -158,6 +170,7 @@ class AuthApiTest {
         }
     }
 
+    /** A senha é gravada no banco como hash BCrypt, nunca em texto puro. */
     @Test
     void senhaNoBanco_ficaEmHashBCrypt() {
         String email = AuthTestSupport.criarUsuario(ctx, FuncaoUsuario.ALUNO);

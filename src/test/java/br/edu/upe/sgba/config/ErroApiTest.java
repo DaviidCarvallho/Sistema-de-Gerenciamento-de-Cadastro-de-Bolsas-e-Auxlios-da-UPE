@@ -38,11 +38,13 @@ class ErroApiTest {
 
     private RestTestClient rest;
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
+    /** Monta o corpo multipart (parte de arquivo + tipo do documento) usado nos testes de upload. */
     private MultiValueMap<String, Object> multipart(String nomeParte, byte[] conteudo, String tipoDocumento) {
         MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
         if (conteudo != null) {
@@ -61,6 +63,7 @@ class ErroApiTest {
         return partes;
     }
 
+    /** Upload de documento sem o tipo responde 400 no formato de erro padrão. */
     @Test
     void documentoSemTipoDocumento_retorna400NoFormatoD2() {
         rest.post().uri("/api/submissoes/1/documentos")
@@ -74,6 +77,7 @@ class ErroApiTest {
                 .jsonPath("$.mensagem").isNotEmpty();
     }
 
+    /** Arquivo acima do limite do multipart responde 400 ARQUIVO_MUITO_GRANDE. */
     @Test
     void uploadAcimaDoLimite_retorna400ArquivoMuitoGrande() {
         byte[] grande = new byte[8 * 1024];
@@ -87,6 +91,7 @@ class ErroApiTest {
                 .jsonPath("$.erro").isEqualTo("ARQUIVO_MUITO_GRANDE");
     }
 
+    /** Enviar text/plain num endpoint JSON responde 415 no formato padrão. */
     @Test
     void contentTypeTextPlainEmEndpointJson_retorna415NoFormatoD2() {
         rest.post().uri("/api/usuarios")
@@ -100,6 +105,7 @@ class ErroApiTest {
                 .jsonPath("$.mensagem").isNotEmpty();
     }
 
+    /** Usar o verbo HTTP errado numa rota existente responde 405 no formato padrão. */
     @Test
     void verboErrado_retorna405NoFormatoD2() {
         rest.delete().uri("/api/auth/me")
@@ -110,10 +116,12 @@ class ErroApiTest {
                 .jsonPath("$.erro").isEqualTo("METODO_NAO_PERMITIDO");
     }
 
+    /** Rota que não existe continua respondendo 404. */
     @Test
     void rotaInexistente_continua404() {
         rest.get().uri("/api/inexistente").exchange().expectStatus().isEqualTo(404);
     }
+    /** Cadastro de usuário com e-mail fora de @upe.br responde 400 (RN01). */
     @Test
     void cadastroUsuario_emailForaDoDominioUpe_retorna400() {
         rest.post().uri("/api/usuarios")
@@ -133,6 +141,7 @@ class ErroApiTest {
                 .jsonPath("$.erro").isEqualTo("EMAIL_INSTITUCIONAL_INVALIDO");
     }
 
+    /** Criar submissão sem informar o edital responde 400 (validação do DTO). */
     @Test
     void submissao_semEditalId_retorna400() {
         AuthTestSupport.clienteAutenticado(porta, ctx, FuncaoUsuario.ALUNO).post().uri("/api/submissoes")

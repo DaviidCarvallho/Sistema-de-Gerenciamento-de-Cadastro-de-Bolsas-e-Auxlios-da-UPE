@@ -37,6 +37,7 @@ public class ProgramaBolsaService {
 
     private final ProgramaBolsaRepository repository;
 
+    /** Cadastra um programa de bolsa, validando antes o período de inscrição. */
     @Transactional
     public ProgramaResponse cadastrar(ProgramaUpsertRequest request) {
         validarPeriodo(request.dataAbertura(), request.dataLimite());
@@ -45,6 +46,7 @@ public class ProgramaBolsaService {
         return ProgramaResponse.from(repository.save(programa));
     }
 
+    /** Busca um programa pelo id ou lança 404. */
     @Transactional(readOnly = true)
     public ProgramaResponse buscarPorId(Long id) {
         return ProgramaResponse.from(buscarEntidade(id));
@@ -76,6 +78,7 @@ public class ProgramaBolsaService {
         return repository.findAll(filtro, pageable).map(ProgramaResponse::from);
     }
 
+    /** Atualiza os dados de um programa, validando o período. */
     @Transactional
     public ProgramaResponse atualizar(Long id, ProgramaUpsertRequest request) {
         ProgramaBolsa programa = buscarEntidade(id);
@@ -97,11 +100,13 @@ public class ProgramaBolsaService {
         return ProgramaResponse.from(programa);
     }
 
+    /** Busca a entidade ProgramaBolsa pelo id ou lança 404. */
     private ProgramaBolsa buscarEntidade(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Programa", id));
     }
 
+    /** Garante que a data limite é posterior à data de abertura (senão 400 PERIODO_INVALIDO). */
     private void validarPeriodo(LocalDateTime abertura, LocalDateTime limite) {
         if (abertura == null || limite == null || !limite.isAfter(abertura)) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "PERIODO_INVALIDO",
@@ -109,6 +114,7 @@ public class ProgramaBolsaService {
         }
     }
 
+    /** Copia os dados do pedido (título, categoria, valor, vagas, datas...) para a entidade. */
     private void preencherPrograma(ProgramaBolsa programa, ProgramaUpsertRequest request) {
         programa.setTitulo(request.titulo());
         programa.setCategoria(request.categoria());

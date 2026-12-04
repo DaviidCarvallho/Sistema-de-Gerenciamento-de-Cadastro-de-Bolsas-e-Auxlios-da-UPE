@@ -24,6 +24,7 @@ public class ProgramaBolsaController {
 
     private final ProgramaBolsaService service;
 
+    /** Construtor: recebe o serviço de programas de bolsa por injeção de dependência. */
     public ProgramaBolsaController(ProgramaBolsaService service) {
         this.service = service;
     }

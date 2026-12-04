@@ -71,6 +71,7 @@ class SubmissaoExportTest {
                 id -> AuthTestSupport.clienteComo(porta, ctx, id, "x"));
     }
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         clientesPorUsuario.clear();
@@ -79,19 +80,23 @@ class SubmissaoExportTest {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Gera um sufixo único para evitar colisão de e-mails e números entre testes. */
     private static String sufixoUnico() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
+    /** Extrai do JSON de resposta o id (campo "id" ou "usuarioId"). */
     private static long extrairId(String corpo) {
         Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
         assertTrue(m.find(), "corpo sem id: " + corpo);
         return Long.parseLong(m.group(1));
     }
 
+    /** Guarda o id e a matrícula do aluno criado pelo teste. */
     private record AlunoCriado(Long id, String matricula) {
     }
 
+    /** Cria um aluno de apoio via API e devolve o id e a matrícula. */
     private AlunoCriado criarAluno(String nome, String cra) {
         String numeros = String.format("%010d",
                 Math.abs(java.util.concurrent.ThreadLocalRandom.current().nextLong() % 10_000_000_000L));
@@ -109,6 +114,7 @@ class SubmissaoExportTest {
         return new AlunoCriado(extrairId(corpo), m.group(1));
     }
 
+    /** Cria um professor de apoio (orientador) e devolve o id. */
     private Long criarProfessor(String nome) {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -120,6 +126,7 @@ class SubmissaoExportTest {
         return extrairId(corpo);
     }
 
+    /** Cria um programa de bolsa de apoio ao teste e devolve o id. */
     private Long criarPrograma() {
         return new TransactionTemplate(tm).execute(status -> {
             ProgramaBolsa p = new ProgramaBolsa();
@@ -136,6 +143,7 @@ class SubmissaoExportTest {
         });
     }
 
+    /** Cria um edital com janela de inscrições aberta e devolve o id. */
     private Long criarEditalAberto(Long programaId) {
         String corpo = rest.post().uri("/api/editais")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -148,6 +156,7 @@ class SubmissaoExportTest {
         return extrairId(corpo);
     }
 
+    /** Cria um rascunho de submissão do aluno no edital e devolve o id. */
     private Long criarRascunho(Long alunoId, Long editalId, Long orientadorId) {
         String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -159,6 +168,7 @@ class SubmissaoExportTest {
         return extrairId(corpo);
     }
 
+    /** Responde a pergunta na submissão (PUT com a resposta), esperando 200. */
     private void responder(Long submissaoId, Long alunoId, Long perguntaId, String texto) {
         clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -167,6 +177,7 @@ class SubmissaoExportTest {
                 .expectStatus().isEqualTo(200);
     }
 
+    /** Marca o termo de aceite da submissão. */
     private void aceitarTermo(Long submissaoId, Long alunoId) {
         clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -175,6 +186,7 @@ class SubmissaoExportTest {
                 .expectStatus().isEqualTo(200);
     }
 
+    /** Envia a submissão (POST /enviar), esperando 200. */
     private void enviar(Long submissaoId, Long alunoId) {
         clienteComo(alunoId).post().uri("/api/submissoes/" + submissaoId + "/enviar")
                                 .exchange()
@@ -206,6 +218,7 @@ class SubmissaoExportTest {
         enviar(submissaoId, alunoId);
     }
 
+    /** Baixa o CSV de exportação (com o filtro informado) e devolve os bytes. */
     private byte[] baixarCsv(String filtro) {
         return rest.get().uri("/api/gerenciador/submissoes/exportar-csv" + (filtro == null ? "" : filtro))
                 .exchange()
@@ -215,6 +228,7 @@ class SubmissaoExportTest {
                 .getResponseBody();
     }
 
+    /** Converte os bytes do CSV em texto, removendo o BOM do início. */
     private static String textoSemBom(byte[] csv) {
         assertTrue(csv.length > 3 && (csv[0] & 0xFF) == 0xEF && (csv[1] & 0xFF) == 0xBB && (csv[2] & 0xFF) == 0xBF,
                 "CSV deve começar com o BOM UTF-8 (EF BB BF)");
@@ -254,6 +268,7 @@ class SubmissaoExportTest {
 
     // ------------------------------ testes ------------------------------
 
+    /** O gerenciador exporta o CSV: status 200, tipo text/csv e cabeçalho esperado. */
     @Test
     void gerenciadorExportaCsv() {
         AlunoCriado aluno = criarAluno("Maria da Conceição", "8.50");
@@ -305,6 +320,7 @@ class SubmissaoExportTest {
                 "data de envio: " + celulas.get(10));
     }
 
+    /** O CSV tem as mesmas submissões que o painel para o mesmo filtro. */
     @Test
     void linhasBatemComOPainelMesmoFiltro() {
         Long programaId = criarPrograma();
@@ -341,6 +357,7 @@ class SubmissaoExportTest {
         assertEquals(CABECALHO_ESPERADO + "\r\n", csvQSemMatch, "q sem match → só cabeçalho");
     }
 
+    /** RN09: o CSV mostra o CRA do momento do envio, não o atual do aluno. */
     @Test
     void provaRN09CraCongelado() {
         AlunoCriado aluno = criarAluno("Aluno CRA Congelado CSV", "8.50");
@@ -359,6 +376,7 @@ class SubmissaoExportTest {
         assertFalse(texto.contains("9.90"), "CRA atualizado não pode aparecer");
     }
 
+    /** Filtro de status inválido responde 400. */
     @Test
     void statusInvalidoRecebe400() {
         String corpo = rest.get().uri("/api/gerenciador/submissoes/exportar-csv?status=LIXO")
@@ -368,6 +386,7 @@ class SubmissaoExportTest {
         assertTrue(corpo.contains("ARGUMENTO_INVALIDO"), "corpo D2: " + corpo);
     }
 
+    /** Exportar sem sessão responde 401. */
     @Test
     void semSessaoRecebe401() {
         RestTestClient anonimo = RestTestClient.bindToServer()
@@ -378,6 +397,7 @@ class SubmissaoExportTest {
                 .expectStatus().isUnauthorized();
     }
 
+    /** Aluno tentando exportar recebe 403. */
     @Test
     void sessaoAlunoRecebe403() {
         RestTestClient aluno = AuthTestSupport.clienteAutenticado(porta, ctx, FuncaoUsuario.ALUNO);
@@ -388,6 +408,7 @@ class SubmissaoExportTest {
         assertTrue(corpo.contains("PERMISSAO_INSUFICIENTE"), "corpo D2: " + corpo);
     }
 
+    /** Valores com separador, aspas ou quebra de linha saem escapados no CSV. */
     @Test
     void escapaValoresEspeciais() {
         // \\n no Java vira escape JSON; o nome real do usuário contém uma quebra de linha
@@ -404,6 +425,7 @@ class SubmissaoExportTest {
                 "nome com \\n entre aspas (quebra fica dentro da célula)");
     }
 
+    /** O parâmetro q filtra por nome do aluno ou por protocolo. */
     @Test
     void qFiltraPorNomeOuProtocolo() {
         Long programaId = criarPrograma();
@@ -437,6 +459,7 @@ class SubmissaoExportTest {
         assertEquals(2, linhasDados.size(), "cabeçalho + 1 linha (protocolo único)");
     }
 
+    /** Rascunho (sem protocolo/envio) aparece no CSV sem causar NullPointerException. */
     @Test
     void rascunhoApareceSemFiltroSemNpe() {
         AlunoCriado aluno = criarAluno("Aluno Rascunho CSV", "6.00");

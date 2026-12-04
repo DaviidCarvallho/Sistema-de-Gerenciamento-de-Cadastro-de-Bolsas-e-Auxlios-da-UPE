@@ -50,6 +50,7 @@ class EditalApiTest {
 
     private RestTestClient rest;
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
@@ -57,6 +58,7 @@ class EditalApiTest {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Cria um programa de bolsa de apoio ao teste e devolve o id. */
     private Long criarPrograma() {
         return new TransactionTemplate(tm).execute(status -> {
             ProgramaBolsa p = new ProgramaBolsa();
@@ -73,25 +75,30 @@ class EditalApiTest {
         });
     }
 
+    /** Gera um número de edital único para cada teste. */
     private static String numeroUnico() {
         return "T" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    /** Monta o JSON de criação de um edital. */
     private static String jsonEdital(Long programaId, String numero, String inicio, String fim) {
         return "{\"programaId\":" + programaId + ",\"numeroEdital\":\"" + numero + "\",\"ano\":2026,"
                 + "\"dataInicioSubmissoes\":\"" + inicio + "\",\"dataFimSubmissoes\":\"" + fim + "\"}";
     }
 
+    /** Monta o JSON de criação de um edital. */
     private static String jsonEdital(Long programaId, String numero) {
         return jsonEdital(programaId, numero, "2026-11-01T00:00:00", "2026-12-31T23:59:59");
     }
 
+    /** Extrai do JSON de resposta o id (campo "id" ou "usuarioId"). */
     private static long extrairId(String corpo) {
         Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(corpo);
         assertTrue(m.find());
         return Long.parseLong(m.group(1));
     }
 
+    /** Cria um programa e um edital via API e devolve o id do edital. */
     private long criarEdital() {
         String corpo = rest.post().uri("/api/editais").contentType(MediaType.APPLICATION_JSON)
                 .body(jsonEdital(criarPrograma(), numeroUnico()))
@@ -117,6 +124,7 @@ class EditalApiTest {
 
     // ------------------------------- editais -------------------------------
 
+    /** Edital válido responde 201 com Location e data de publicação preenchida por padrão. */
     @Test
     void criarEdital_valido_retorna201ComLocationEPublicacaoDefault() {
         Long programaId = criarPrograma();
@@ -131,6 +139,7 @@ class EditalApiTest {
                 .jsonPath("$.caminhoArquivoPdf").isEmpty();
     }
 
+    /** Dois editais com o mesmo número e ano respondem 409. */
     @Test
     void criarEdital_numeroEAnoDuplicados_retorna409() {
         Long programaId = criarPrograma();
@@ -143,6 +152,7 @@ class EditalApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("EDITAL_DUPLICADO");
     }
 
+    /** Janela de inscrições com fim antes do início responde 400 JANELA_INVALIDA. */
     @Test
     void criarEdital_janelaInvertida_retorna400() {
         rest.post().uri("/api/editais").contentType(MediaType.APPLICATION_JSON)
@@ -152,6 +162,7 @@ class EditalApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("JANELA_INVALIDA");
     }
 
+    /** Criar edital para programa inexistente responde 404. */
     @Test
     void criarEdital_programaInexistente_retorna404() {
         rest.post().uri("/api/editais").contentType(MediaType.APPLICATION_JSON)
@@ -161,11 +172,13 @@ class EditalApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("RECURSO_NAO_ENCONTRADO");
     }
 
+    /** Buscar edital inexistente responde 404. */
     @Test
     void buscarEdital_inexistente_retorna404() {
         rest.get().uri("/api/editais/999999").exchange().expectStatus().isEqualTo(404);
     }
 
+    /** A listagem de editais filtra pelo programa informado. */
     @Test
     void listarEditais_filtraPorPrograma() {
         Long programaId = criarPrograma();
@@ -182,6 +195,7 @@ class EditalApiTest {
                 .jsonPath("$.content[?(@.id==" + id + ")]").exists();
     }
 
+    /** Atualizar edital funciona (200); mudar para número/ano já usado responde 409. */
     @Test
     void atualizarEdital_ok_e_duplicadoRetorna409() {
         Long programaId = criarPrograma();
@@ -209,6 +223,7 @@ class EditalApiTest {
 
     // ------------------------------ perguntas ------------------------------
 
+    /** CRUD de perguntas: a ordem de exibição é única por edital e o formulário volta ordenado. */
     @Test
     void perguntas_crud_ordemUnicaEFormularioOrdenado() {
         long editalId = criarEdital();
@@ -252,6 +267,7 @@ class EditalApiTest {
                 .exchange().expectStatus().isEqualTo(404);
     }
 
+    /** Criar pergunta em edital inexistente responde 404. */
     @Test
     void pergunta_emEditalInexistente_retorna404() {
         rest.post().uri("/api/editais/999999/perguntas").contentType(MediaType.APPLICATION_JSON)
@@ -261,6 +277,7 @@ class EditalApiTest {
 
     // ------------------------------ exigências ------------------------------
 
+    /** CRUD de exigências: o mesmo tipo de documento não pode se repetir no edital. */
     @Test
     void exigencias_crud_tipoUnicoPorEdital() {
         long editalId = criarEdital();
@@ -293,6 +310,7 @@ class EditalApiTest {
 
     // -------------------------------- arquivo --------------------------------
 
+    /** Upload do PDF do edital e download devolvem o mesmo conteúdo. */
     @Test
     void arquivo_uploadPdf_e_download_devolveOMesmoConteudo() {
         long editalId = criarEdital();
@@ -318,6 +336,7 @@ class EditalApiTest {
                 .expectBody().jsonPath("$.caminhoArquivoPdf").isNotEmpty();
     }
 
+    /** Enviar como arquivo do edital algo que não é PDF responde 400. */
     @Test
     void arquivo_naoPdf_retorna400() {
         long editalId = criarEdital();
@@ -330,6 +349,7 @@ class EditalApiTest {
                 .expectBody().jsonPath("$.erro").isEqualTo("ARQUIVO_INVALIDO");
     }
 
+    /** Enviar arquivo para edital inexistente responde 404. */
     @Test
     void arquivo_emEditalInexistente_retorna404() {
         rest.post().uri("/api/editais/999999/arquivo")
@@ -340,6 +360,7 @@ class EditalApiTest {
                 .expectStatus().isEqualTo(404);
     }
 
+    /** Baixar o arquivo de um edital que ainda não tem PDF responde 404. */
     @Test
     void arquivo_downloadSemUpload_retorna404() {
         long editalId = criarEdital();

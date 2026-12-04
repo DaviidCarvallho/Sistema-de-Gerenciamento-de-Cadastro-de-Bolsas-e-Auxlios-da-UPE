@@ -26,6 +26,7 @@ class SubmissaoCsvServiceTest {
     private static final String CABECALHO_ESPERADO =
             "protocolo;nome;matricula;curso_momento;cra_momento;periodo_momento;programa;edital;orientador;status;data_envio";
 
+    /** Monta em memória uma submissão completa (aluno, edital, orientador, respostas) para o teste. */
     private Submissao submissaoCompleta() {
         Usuario aluno = new Usuario();
         aluno.setNome("Maria da Conceição");
@@ -62,6 +63,7 @@ class SubmissaoCsvServiceTest {
 
     // ------------------------------ escapar ------------------------------
 
+    /** Escape do CSV: valores com ';', aspas ou quebra de linha vão entre aspas. */
     @Test
     void escapaSeparadorAspasEQuebraDeLinha() {
         assertEquals("\"a;b\"", SubmissaoCsvService.escapar("a;b"));
@@ -72,6 +74,7 @@ class SubmissaoCsvServiceTest {
         assertEquals("", SubmissaoCsvService.escapar(null));
     }
 
+    /** Valores que começam com =, +, - ou @ ganham prefixo para não virarem fórmula no Excel. */
     @Test
     void prefixaFormulaInjetavel() {
         assertEquals("'=SOMA(1)", SubmissaoCsvService.escapar("=SOMA(1)"));
@@ -86,12 +89,14 @@ class SubmissaoCsvServiceTest {
 
     // ------------------------------ montarCsv ------------------------------
 
+    /** O cabeçalho tem as 11 colunas na ordem definida no RF18. */
     @Test
     void cabecalhoCom11ColunasNaOrdemDoRf18() {
         String csv = SubmissaoCsvService.montarCsv(List.of());
         assertEquals(CABECALHO_ESPERADO + "\r\n", csv, "lista vazia → só o cabeçalho, com CRLF");
     }
 
+    /** Cada campo da submissão cai na coluna correta. */
     @Test
     void linhaMapeiaCamposEOrdenaColunas() {
         String csv = SubmissaoCsvService.montarCsv(List.of(submissaoCompleta()));
@@ -115,6 +120,7 @@ class SubmissaoCsvServiceTest {
         assertEquals("10/03/2026 14:30", celulas[10]);       // data de envio
     }
 
+    /** Rascunho gera células vazias, sem NullPointerException. */
     @Test
     void rascunhoGeraCelulasVaziasSemNpe() {
         Usuario aluno = new Usuario();
@@ -148,6 +154,7 @@ class SubmissaoCsvServiceTest {
         assertEquals("", celulas[10], "data_envio");
     }
 
+    /** Valor especial dentro de uma linha completa sai entre aspas. */
     @Test
     void valorEspecialNaLinhaVaiEntreAspas() {
         Submissao s = submissaoCompleta();

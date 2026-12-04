@@ -40,6 +40,7 @@ public class SubmissaoController {
     private final SubmissaoService service;
     private final DocumentoAnexoService documentoService;
 
+    /** POST /api/submissoes: o aluno logado cria um rascunho de candidatura (RN08: uma por edital); responde 201. */
     @PostMapping
     @PreAuthorize("hasRole('ALUNO')")
     public ResponseEntity<SubmissaoDetalheResponse> criar(
@@ -49,6 +50,7 @@ public class SubmissaoController {
         return ResponseEntity.created(URI.create("/api/submissoes/" + criada.id())).body(criada);
     }
 
+    /** GET /api/submissoes/minhas: lista as candidaturas do aluno logado. */
     @GetMapping("/minhas")
     @PreAuthorize("hasRole('ALUNO')")
     public List<SubmissaoPainelResponse> minhas(
@@ -56,6 +58,7 @@ public class SubmissaoController {
         return service.minhas(principal.getId());
     }
 
+    /** GET /api/submissoes/{id}: detalhe de uma submissão (dono ou gerenciador; outro aluno recebe 404 — RN06). */
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ALUNO', 'GERENCIADOR')")
     public SubmissaoDetalheResponse detalhe(
@@ -64,6 +67,7 @@ public class SubmissaoController {
         return service.detalhe(id, principal.getId());
     }
 
+    /** PUT /api/submissoes/{id}: atualiza o rascunho (título, resumo, plano, orientador e respostas). */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ALUNO')")
     public SubmissaoDetalheResponse atualizar(
