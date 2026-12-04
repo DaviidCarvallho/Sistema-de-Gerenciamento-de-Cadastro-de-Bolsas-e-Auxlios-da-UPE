@@ -1,0 +1,323 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-04T12:00:00.000Z",
+  "__export_source": "sgba.demo.handmade:v1",
+  "resources": [
+    {
+      "_id": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "SGBA — História de Demonstração (Maria, o Gerente e Diego)",
+      "description": "Coleção do roteiro de demo (checkpoint 4) — rode os requests **de cima para baixo**, na ordem dos atos.\n\n**Como funciona a sessão:** o SGBA usa cookie de sessão (`SESSION`). O Insomnia guarda os cookies por workspace — cada login sobrescreve o cookie anterior, que é exatamente a ordem da história: Maria → Gerente → Diego → Maria.\n\n**Variables (nativas do Base environment):**\n- `base_url` — http://localhost:8080\n- `edital_id` — edital 08/2026 do seed (padrão `1`; ajuste se o banco foi re-criado)\n- `submissao_id` — preencha após o Painel do Ato 4\n- `documento_id` — preencha após listar os documentos do Ato 4\n\n**Dependências entre atos:** o Ato 3 (409) pressupõe que a Maria se candidatou no **Ato 2 pelo FRONT** (checkpoint 5). Se rodar a coleção isolada, o POST do Ato 3 retorna 201 (cria o rascunho) — rode-o duas vezes para ver o 409.\n\n**Bônus do Ato 1:** se algum login anterior deixou cookie no jar, o Ato 1 retorna 200 em vez de 401 — importou agora? Jar vazio, funciona direto.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_9a2b3c4d5e6f708192a3b4c5d6e7f80",
+      "_type": "environment",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Base Environment",
+      "color": null,
+      "isPrivate": false,
+      "data": {
+        "base_url": "http://localhost:8080",
+        "edital_id": 1,
+        "submissao_id": 1,
+        "documento_id": 1
+      }
+    },
+    {
+      "_id": "fld_2b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 1 — A porta trancada (401)",
+      "description": "**Alguém tenta entrar sem login.** Primeiro request da história, antes de qualquer login.\n\n✅ Esperado: `401` → `{\"status\":401,\"erro\":\"NAO_AUTENTICADO\",\"mensagem\":\"Autenticação necessária: faça login para continuar\"}`\n\n*Autenticação. No front a mesma regra aparece como redirect para /login.*"
+    },
+    {
+      "_id": "req_0101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_2b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A1 · GET /submissoes/minhas (sem sessão)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/submissoes/minhas",
+      "headers": [],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {},
+      "description": "Rode **antes de qualquer login** (jar de cookies vazio).\n\n✅ `401` — `NAO_AUTENTICADO` + mensagem."
+    },
+    {
+      "_id": "fld_3b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 2 — Maria se candidata (front)",
+      "description": "**Maria, aluna de Sistemas de Informação, faz o caminho real no FRONT (checkpoint 5):** login → catálogo PIBIC → wizard do edital 08/2026 → perfil → formulário → anexos → termo → envia → protocolo.\n\nEste login aqui no Insomnia é só para **deixar a sessão da Maria no jar** para o Ato 3. Durante a demo, mostre o Ato 2 na tela do navegador.\n\n✅ Esperado: `200` + usuário `{id:1, nome:\"Maria da Silva\", funcao:\"ALUNO\"}`."
+    },
+    {
+      "_id": "req_1101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_3b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A2 · Login da Maria",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"aluno@upe.br\",\n  \"senha\": \"aluno@123\"\n}"
+      },
+      "description": "✅ `200` + `Set-Cookie: SESSION=…` + usuário da Maria.\n\nDepois disso, o Ato 2 continua **no front** (wizard da candidatura até o protocolo)."
+    },
+    {
+      "_id": "fld_4b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 3 — Maria tenta de novo (409)",
+      "description": "**Maria tenta se candidatar duas vezes ao mesmo edital (RN08).**\n\nNo **front** o wizard retoma o rascunho com elegância; aqui no Insomnia mostramos o contrato cru.\n\n✅ Esperado: `409` → `{\"status\":409,\"erro\":\"SUBMISSAO_DUPLICADA\",\"mensagem\":\"Aluno já possui submissão para este edital\"}`\n\n*Regra de negócio + exceção centralizada (corpo D2).*"
+    },
+    {
+      "_id": "req_2101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_4b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A3 · POST /submissoes (candidatura repetida)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/submissoes",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"editalId\": {{ _.edital_id }},\n  \"tituloProjeto\": \"Rascunho de candidatura\",\n  \"projetoResumo\": null,\n  \"planoTrabalho\": null,\n  \"orientadorId\": null\n}"
+      },
+      "description": "Pressupõe a candidatura da Maria no **Ato 2 (front)** para o edital `{{ _.edital_id }}` (08/2026 do seed).\n\n✅ `409` — `SUBMISSAO_DUPLICADA`.\n\n⚠️ Se a Maria ainda não tem submissão (coleção rodada isolada): retorna `201` — rode de novo e verá o `409`."
+    },
+    {
+      "_id": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 4 — O Gerente trabalha (Postman/Insomnia)",
+      "description": "**O gerenciador do PIBIC avalia a submissão da Maria.** Login → painel → valida documento → máquina de status (RF16).\n\n✅ Os 200s fluem; o tropeço no meio prova a tabela de transições: `409 TRANSICAO_INVALIDA`.\n\nAntes de rodar: após o **Painel**, copie o `id` da submissão para `submissao_id` e, da listagem de documentos, o `id` do documento para `documento_id` (Environment → Base environment)."
+    },
+    {
+      "_id": "req_3101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · Login do Gerente",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"gerenciador@upe.br\",\n  \"senha\": \"gerenciador@123\"\n}"
+      },
+      "description": "✅ `200` + `Set-Cookie` — a sessão no jar agora é do Gerente (sobrescreve a da Maria)."
+    },
+    {
+      "_id": "req_3102a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · Painel (RECEBIDA)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/gerenciador/submissoes?status=RECEBIDA",
+      "headers": [],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {},
+      "description": "Painel RF14 filtrado por status.\n\n✅ `200` — página com a submissão da Maria (protocolo, aluna, status RECEBIDA).\n\n📋 **Copie o `id` da submissão para `submissao_id` no environment.**"
+    },
+    {
+      "_id": "req_3103a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · Documentos da submissão",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/submissoes/{{ _.submissao_id }}/documentos",
+      "headers": [],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {},
+      "description": "Anexos da submissão (RF15).\n\n✅ `200` — lista com os documentos que a Maria anexou no wizard.\n\n📋 **Copie o `id` do documento para `documento_id` no environment.**"
+    },
+    {
+      "_id": "req_3104a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · Valida documento (VÁLIDO)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/documentos/{{ _.documento_id }}/status",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"statusValidacao\": \"VALIDO\"\n}"
+      },
+      "description": "✅ `200` — documento `PENDENTE → VALIDO`."
+    },
+    {
+      "_id": "req_3105a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · EM_ANALISE",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/submissoes/{{ _.submissao_id }}/status",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"novoStatus\": \"EM_ANALISE\"\n}"
+      },
+      "description": "Primeira transição da máquina RF16.\n\n✅ `200` — status `RECEBIDA → EM_ANALISE` + histórico + notificação para a Maria."
+    },
+    {
+      "_id": "req_3106a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · Tropeço: voltar para RECEBIDA (ilegal)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/submissoes/{{ _.submissao_id }}/status",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"novoStatus\": \"RECEBIDA\"\n}"
+      },
+      "description": "O Gerente tenta **voltar** a transição — a tabela RF16 não permite.\n\n✅ `409` — `{\"erro\":\"TRANSICAO_INVALIDA\",\"mensagem\":\"Transição 'EM_ANALISE' → 'RECEBIDA' não é permitida (RF16)\"}`\n\n*Se estiver sem tempo na demo, este request é o primeiro a cortar.*"
+    },
+    {
+      "_id": "req_3107a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_5b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A4 · APROVADA",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/submissoes/{{ _.submissao_id }}/status",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"novoStatus\": \"APROVADA\"\n}"
+      },
+      "description": "Fechamento feliz da submissão da Maria.\n\n✅ `200` — `EM_ANALISE → APROVADA` + notificação (RF17) guardada para o Ato 7."
+    },
+    {
+      "_id": "fld_6b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 5 — Nasce o Diego (400 → 201)",
+      "description": "**O Gerente cadastra o aluno novo — e erra o CPF primeiro.**\n\n✅ `400 VALIDACAO_FALHOU` com a mensagem por campo → corrige → `201 + Location`.\n\n⚠️ Rodou duas vezes? O segundo `201` vira `409` (e-mail/CPF/matrícula já cadastrados) — troque os valores para re-demostrar."
+    },
+    {
+      "_id": "req_4101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_6b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A5 · Cadastro com CPF curto (erro)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/alunos",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"usuario\": {\n    \"nome\": \"Diego Silva\",\n    \"email\": \"diego.silva@upe.br\",\n    \"senha\": \"diego@123\"\n  },\n  \"cpf\": \"11122233\"\n}"
+      },
+      "description": "Sessão do **Gerente** no jar (rode após o Ato 4).\n\n✅ `400` — `{\"erro\":\"VALIDACAO_FALHOU\",\"mensagem\":\"O campo 'cpf' é inválido: O CPF deve ter 11 dígitos\"}`\n\n*Validação de dados, mensagem por campo na resposta.*"
+    },
+    {
+      "_id": "req_4102a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_6b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A5 · Cadastro correto (201)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/alunos",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"usuario\": {\n    \"nome\": \"Diego Silva\",\n    \"email\": \"diego.silva@upe.br\",\n    \"senha\": \"diego@123\"\n  },\n  \"cpf\": \"11122233344\",\n  \"matricula\": \"20260077\",\n  \"curso\": \"Sistemas de Informação\"\n}"
+      },
+      "description": "CPF corrigido (11 dígitos).\n\n✅ `201` + header `Location: /api/alunos/{id}` + perfil do aluno no corpo — identidade + perfil nascem **na mesma transação** (Issue #26).\n\n⚠️ Na re-demo, troque e-mail/CPF/matrícula para não cair no `409` de unicidade."
+    },
+    {
+      "_id": "fld_7b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 6 — Diego se acha gerente (403)",
+      "description": "**Diego, aluno comum, tenta fazer papel de gerenciador.**\n\n✅ `403 PERMISSAO_INSUFICIENTE` — autorização por papel (RBAC).\n\n*É o \"Diego tenta criar um evento → só administrador pode\" do slide, na versão SGBA.*"
+    },
+    {
+      "_id": "req_5101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_7b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A6 · Login do Diego",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"diego.silva@upe.br\",\n  \"senha\": \"diego@123\"\n}"
+      },
+      "description": "✅ `200` — o jar agora carrega a sessão do **Diego** (ALUNO)."
+    },
+    {
+      "_id": "req_5102a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_7b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A6 · Diego tenta criar aluno",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/alunos",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"usuario\": {\n    \"nome\": \"Amigo do Diego\",\n    \"email\": \"amigo@upe.br\",\n    \"senha\": \"amigo@123\"\n  },\n  \"cpf\": \"55566677788\",\n  \"matricula\": \"20260088\",\n  \"curso\": \"Sistemas de Informação\"\n}"
+      },
+      "description": "Mesmo endpoint do Ato 5, agora com sessão de **aluno**.\n\n✅ `403` — `{\"status\":403,\"erro\":\"PERMISSAO_INSUFICIENTE\",\"mensagem\":\"Seu perfil não permite acessar este recurso\"}`\n\n*Autorização: autenticado ≠ autorizado.*"
+    },
+    {
+      "_id": "fld_8b1c3d4e5f60718293a4b5c6d7e8f90",
+      "_type": "request_group",
+      "parentId": "wrk_6f1c2a3b4d5e6f708192a3b4c5d6e7f8",
+      "name": "Ato 7 — Fim da história (bônus)",
+      "description": "**Volte como Maria e veja o que aconteceu enquanto ela estava fora.**\n\nFecha o ciclo: as decisões do Gerente viraram **notificações** para a aluna (RF17). No FRONT, a tela Minhas Submissões mostra o mesmo conteúdo com a timeline."
+    },
+    {
+      "_id": "req_6101a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_8b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A7 · Login da Maria (de novo)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/auth/login",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"aluno@upe.br\",\n  \"senha\": \"aluno@123\"\n}"
+      },
+      "description": "✅ `200` — sessão volta para a Maria (sobrescreve a do Diego)."
+    },
+    {
+      "_id": "req_6102a2b3c4d5e6f708192a3b4c5d6e7f",
+      "_type": "request",
+      "parentId": "fld_8b1c3d4e5f60718293a4b5c6d7e8f90",
+      "name": "A7 · Notificações não lidas da Maria",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/notificacoes?somenteNaoLidas=true",
+      "headers": [],
+      "authentication": { "type": "none" },
+      "parameters": [],
+      "body": {},
+      "description": "✅ `200` — lista com as notificações das transições do Ato 4:\n\n- `Submissão {protocolo}: RECEBIDA → EM_ANALISE`\n- `Submissão {protocolo}: EM_ANALISE → APROVADA`\n\n**Feche a demo aqui:** volte ao front como Maria (Ato 7 do roteiro) e mostre a mesma história em tela — timeline completa e notificações com badge."
+    }
+  ]
+}

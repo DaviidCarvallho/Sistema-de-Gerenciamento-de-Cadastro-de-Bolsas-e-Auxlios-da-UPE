@@ -11,7 +11,7 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "SGBA — CRUDs essenciais",
-      "description": "Teste rápido dos CRUDs essenciais de cada módulo (one-request-per-operation).\n\nRequisitos:\n• docker compose up -d (PostgreSQL)\n• ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev\n• Banco LIMPO pela primeira vez (docker compose down -v && docker compose up -d) para os ids do environment baterem\n• Faça login na pasta Autenticação e use o perfil indicado em cada requisição.\n\nColeção COMPLETA (demo guiada do checkpoint): docs/insomnia/sgba-checkpoint3.insomnia.json\nIssue #16: faça login antes das rotas protegidas. O Insomnia armazena o cookie; faça logout e novo login ao trocar de perfil. Senhas de demonstração dependem do seed da Issue #17.",
+      "description": "Teste rápido dos CRUDs essenciais de cada módulo (one-request-per-operation).\n\nRequisitos:\n• docker compose up -d (PostgreSQL)\n• ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev\n• Banco LIMPO pela primeira vez (docker compose down -v && docker compose up -d) para os ids do environment baterem\n• Faça login na pasta Autenticação e use o perfil indicado em cada requisição.\n\nColeção COMPLETA (demo guiada do checkpoint): docs/insomnia/sgba-checkpoint3.insomnia.json\nIssue #16: faça login antes das rotas protegidas. O Insomnia armazena o cookie; faça logout e novo login ao trocar de perfil. Senhas de demonstração dependem do seed da Issue #17.\n\n**Auth por sessão (cp4 — Issue #14):** todo CRUD exige cookie `SESSION`; **rode primeiro um login na pasta Autenticação** (ela vem primeiro). O Insomnia guarda o cookie por workspace — para trocar de papel, rode outro login. Senhas do seed cp4: `aluno@123`, `professor@123`, `gerenciador@123` (env: `senhaAluno`/`senhaProfessor`/`senhaGerenciador`). O papel exigido por operação está na descrição de cada pasta; erro sem sessão → 401 NAO_AUTENTICADO, papel errado → 403 PERMISSAO_INSUFICIENTE (corpo D2 {status, erro, mensagem}).",
       "scope": "collection"
     },
     {
@@ -36,674 +36,16 @@
         "submissaoId": "1",
         "documentoId": "1",
         "notificacaoId": "1",
-        "senhaDemo": "1234",
         "emailAluno": "aluno@upe.br",
         "emailProfessor": "professor@upe.br",
         "emailGerenciador": "gerenciador@upe.br",
         "emailOutroAluno": "aluno.novo@upe.br",
-        "senhaOutroAluno": "123456"
+        "senhaOutroAluno": "123456",
+        "senhaAluno": "aluno@123",
+        "senhaProfessor": "professor@123",
+        "senhaGerenciador": "gerenciador@123",
+        "exigenciaAId": "1"
       }
-    },
-    {
-      "_id": "fld_ess_usuarios",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Usuários",
-      "description": "CRUD de usuários (e-mail obrigatoriamente @upe.br). Issue #26: aqui só se criam PROFESSOR e GERENCIADOR — o aluno nasce em POST /api/alunos.",
-      "environment": {},
-      "metaSortKey": 100
-    },
-    {
-      "_id": "req_ess_usu_1",
-      "_type": "request",
-      "parentId": "fld_ess_usuarios",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/usuarios?funcao=PROFESSOR",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista de professores (o id do seed é o professorId).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/usuarios?funcao=PROFESSOR",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_usu_2",
-      "_type": "request",
-      "parentId": "fld_ess_usuarios",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/usuarios/{alunoId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perfil do usuário do seed (sem senha).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/usuarios/{{ _.alunoId }}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_usu_3",
-      "_type": "request",
-      "parentId": "fld_ess_usuarios",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/usuarios (PROFESSOR)",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Issue #26: aqui só entram PROFESSOR/GERENCIADOR — funcao=ALUNO responde 400 ALUNO_NAO_PERMITIDO_EM_USUARIOS.\nReexecutar igual dá 409 (e-mail único) — troque o e-mail.",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/usuarios",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"nome\":\"Novo Professor\",\"email\":\"novo.prof@upe.br\",\"senha\":\"123456\",\"funcao\":\"PROFESSOR\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 30,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_usu_4",
-      "_type": "request",
-      "parentId": "fld_ess_usuarios",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "PUT /api/usuarios/{alunoId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — atualização parcial (só o que veio no corpo).",
-      "method": "PUT",
-      "url": "{{ _.baseUrl }}/api/usuarios/{{ _.alunoId }}",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"nome\":\"Maria da Silva Atualizada\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 40,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_alunos",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Alunos",
-      "description": "Issue #26: POST /api/alunos cria a identidade (bloco usuario: nome, e-mail e senha) e o perfil 1:1 na mesma transação (MapsId). CPF precisa ter 11 dígitos numéricos; CPF e matrícula únicos.",
-      "environment": {},
-      "metaSortKey": 200
-    },
-    {
-      "_id": "req_ess_alu_1",
-      "_type": "request",
-      "parentId": "fld_ess_alunos",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/alunos/{alunoId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perfil completo do seed (id do usuário = id do perfil, MapsId).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/alunos/{{ _.alunoId }}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_alu_2",
-      "_type": "request",
-      "parentId": "fld_ess_alunos",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/alunos",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 — identidade + perfil em uma chamada (Issue #26). O usuarioId da resposta é o id do usuário (MapsId) — em banco limpo, 5 (o professor do passo anterior fica com o 4).\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/alunos",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"usuario\":{\"nome\":\"Aluno Novo\",\"email\":\"aluno.novo@upe.br\",\"senha\":\"123456\"},\"cpf\":\"12345678901\",\"matricula\":\"20239999\",\"craAtual\":8.0,\"curso\":\"Sistemas de Informacao\",\"periodoAtual\":6,\"unidadeAcademica\":\"UPE Campus\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_programas",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Programas de Bolsa",
-      "description": "Catálogo (RF03/RF05). dataLimite deve ser posterior à dataAbertura.",
-      "environment": {},
-      "metaSortKey": 300
-    },
-    {
-      "_id": "req_ess_pro_1",
-      "_type": "request",
-      "parentId": "fld_ess_programas",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/programas",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista paginada (gerenciador).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/programas?page=0&size=10",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_pro_2",
-      "_type": "request",
-      "parentId": "fld_ess_programas",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/programas/abertos",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — somente programas na janela de datas (catálogo público do aluno).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/programas/abertos",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_pro_3",
-      "_type": "request",
-      "parentId": "fld_ess_programas",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/programas/{programaId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — o PIBIC do seed.",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/programas/{{ _.programaId }}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 30,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_pro_4",
-      "_type": "request",
-      "parentId": "fld_ess_programas",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/programas",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Reexecutar dá 201 também (programa não é único por título).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/programas",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"titulo\":\"Monitoria de Algoritmos\",\"categoria\":\"MONITORIA\",\"valorMensal\":600.00,\"vagas\":8,\"periodoLetivo\":\"2026.2\",\"dataAbertura\":\"2026-11-01T09:00:00\",\"dataLimite\":\"2026-12-31T23:59:59\",\"status\":\"ABERTO\",\"descricao\":\"Bolsa de monitoria (dados de teste).\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 40,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_pro_5",
-      "_type": "request",
-      "parentId": "fld_ess_programas",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "PUT /api/programas/{programaId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — atualização completa (mês/valor).",
-      "method": "PUT",
-      "url": "{{ _.baseUrl }}/api/programas/{{ _.programaId }}",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"titulo\":\"Programa de Iniciacao Cientifica (PIBIC)\",\"categoria\":\"INICIACAO_CIENTIFICA\",\"valorMensal\":950.00,\"vagas\":12,\"periodoLetivo\":\"2026.1\",\"dataAbertura\":\"2026-10-07T02:26:10.126261\",\"dataLimite\":\"2027-01-05T02:26:10.126274\",\"status\":\"ABERTO\",\"descricao\":\"Bolsa de iniciacao cientifica para alunos ativos da UPE.\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 50,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_editais",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Editais",
-      "description": "Edites de um programa (número+ano únicos; janela fim > início).",
-      "environment": {},
-      "metaSortKey": 400
-    },
-    {
-      "_id": "req_ess_edit_1",
-      "_type": "request",
-      "parentId": "fld_ess_editais",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/editais/{editalAId}",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — Edital A do seed (08/2026, janela aberta).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_edit_2",
-      "_type": "request",
-      "parentId": "fld_ess_editais",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/editais/{editalAId}/formulario",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perguntas + exigências do edital (anote o perguntaId obrigatório para o PUT de Submissões).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/formulario",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_edit_3",
-      "_type": "request",
-      "parentId": "fld_ess_editais",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/editais",
-      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Reexecutar igual dá 409 EDITAL_DUPLICADO (08/2026 já é do seed) — troque numeroEdital.",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/editais",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"programaId\":1,\"numeroEdital\":\"11\",\"ano\":2026,\"dataInicioSubmissoes\":\"2026-11-01T09:00:00\",\"dataFimSubmissoes\":\"2026-12-31T23:59:59\"}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 30,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_submissoes",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Submissões",
-      "description": "Ciclo do aluno (sessão de aluno): rascunho → respostas + termo → enviar.\nEm banco limpo a primeira submissão tem id 1 (environment).",
-      "environment": {},
-      "metaSortKey": 500
-    },
-    {
-      "_id": "req_ess_sub_1",
-      "_type": "request",
-      "parentId": "fld_ess_submissoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/submissoes/minhas",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — painel do aluno (vazio antes do primeiro rascunho).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/submissoes/minhas",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_sub_2",
-      "_type": "request",
-      "parentId": "fld_ess_submissoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/submissoes (rascunho)",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location, status RASCUNHO (nasce sem protocolo). Reexecutar igual dá 409 (1 por edital por aluno).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/submissoes",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"editalId\":{{ _.editalAId }},\"tituloProjeto\":\"Meu projeto de IC\",\"projetoResumo\":\"Resumo do projeto\",\"planoTrabalho\":\"Plano de trabalho\",\"orientadorId\":{{ _.professorId }}}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_sub_3",
-      "_type": "request",
-      "parentId": "fld_ess_submissoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/submissoes/{submissaoId}",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — detalhe do rascunho (respostas, qtdDocumentos, snapshot).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 30,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_sub_4",
-      "_type": "request",
-      "parentId": "fld_ess_submissoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "PUT /api/submissoes/{submissaoId} (respostas + termo)",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — faz upsert da resposta (perguntaId do formulário) e aceita o termo.\nSó funciona em RASCUNHO (depois de enviar → 409).",
-      "method": "PUT",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}",
-      "body": {
-        "mimeType": "application/json",
-        "text": "{\"respostas\":[{\"perguntaId\":{{ _.perguntaAId }},\"respostaTexto\":\"Participei de monitoria de Estrutura de Dados\"}],\"termoAceite\":true}"
-      },
-      "headers": [
-        {
-          "name": "Content-Type",
-          "value": "application/json"
-        }
-      ],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 40,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_sub_5",
-      "_type": "request",
-      "parentId": "fld_ess_submissoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/submissoes/{submissaoId}/enviar",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — status RECEBIDA + protocolo #AAAA-XXXX (Edital A tem janela aberta e exigências opcionais, então envia sem documentos).\nReexecutar dá 409 TRANSICAO_INVALIDA (não é RASCUNHO de novo).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/enviar",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 50,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_documentos",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Documentos",
-      "description": "Anexos (multipart) da submissão em RASCUNHO/PENDENTE_DOCUMENTOS.",
-      "environment": {},
-      "metaSortKey": 600
-    },
-    {
-      "_id": "req_ess_doc_1",
-      "_type": "request",
-      "parentId": "fld_ess_documentos",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "POST /api/submissoes/{submissaoId}/documentos (upload PDF)",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location (statusValidacao PENDENTE). ANEXE um PDF local no campo 'arquivo'.\nFunciona apenas com a submissão em RASCUNHO ou PENDENTE_DOCUMENTOS (409 se já enviada).",
-      "method": "POST",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
-      "body": {
-        "mimeType": "multipart/form-data",
-        "params": [
-          {
-            "name": "tipoDocumento",
-            "value": "HISTORICO_ESCOLAR",
-            "type": "text"
-          },
-          {
-            "name": "arquivo",
-            "type": "file",
-            "fileName": "documento.pdf"
-          }
-        ]
-      },
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_doc_2",
-      "_type": "request",
-      "parentId": "fld_ess_documentos",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/submissoes/{submissaoId}/documentos",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista de metadados (1 por upload).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "fld_ess_notificacoes",
-      "_type": "request_group",
-      "parentId": "wrk_sgba_ess",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "Notificações",
-      "description": "Inbox do usuário (uma notificação por mudança de status da submissão).",
-      "environment": {},
-      "metaSortKey": 700
-    },
-    {
-      "_id": "req_ess_not_1",
-      "_type": "request",
-      "parentId": "fld_ess_notificacoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "GET /api/notificacoes",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — inbox (anote o id da notificação para o PATCH).",
-      "method": "GET",
-      "url": "{{ _.baseUrl }}/api/notificacoes",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 10,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
-    },
-    {
-      "_id": "req_ess_not_2",
-      "_type": "request",
-      "parentId": "fld_ess_notificacoes",
-      "modified": 1762441000000,
-      "created": 1762441000000,
-      "name": "PATCH /api/notificacoes/{notificacaoId}/lida",
-      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 com lida true (idempotente: repetir continua 200).",
-      "method": "PATCH",
-      "url": "{{ _.baseUrl }}/api/notificacoes/{{ _.notificacaoId }}/lida",
-      "body": {},
-      "headers": [],
-      "parameters": [],
-      "authentication": {},
-      "metaSortKey": 20,
-      "isPrivate": false,
-      "settingStoreCookies": true,
-      "settingSendCookies": true,
-      "settingDisableRenderRequestParam": false,
-      "settingRebuildPath": true,
-      "settingFollowRedirects": "global"
     },
     {
       "_id": "wrk_sgba_ess_auth",
@@ -712,7 +54,7 @@
       "modified": 1762441000000,
       "created": 1762441000000,
       "name": "Autenticação — Issue #16",
-      "description": "Execute login do perfil indicado em cada cenário. Faça logout antes de trocar de perfil. OUTRO ALUNO exige cadastro prévio.",
+      "description": "Logue com o PAPEL que a pasta abaixo exige — o cookie SESSION fica no jar do workspace e cada login sobrescreve o anterior. `me` confere quem está logado; `logout` invalida. Os dois GETs finais provam 401 sem sessão e 403 com papel errado.",
       "environment": {},
       "metaSortKey": -1000
     },
@@ -728,7 +70,7 @@
       "url": "{{ _.baseUrl }}/api/auth/login",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"email\": \"{{ _.emailAluno }}\", \"senha\": \"{{ _.senhaDemo }}\"}"
+        "text": "{\"email\": \"{{ _.emailAluno }}\", \"senha\": \"{{ _.senhaAluno }}\"}"
       },
       "headers": [
         {
@@ -758,7 +100,7 @@
       "url": "{{ _.baseUrl }}/api/auth/login",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"email\": \"{{ _.emailProfessor }}\", \"senha\": \"{{ _.senhaDemo }}\"}"
+        "text": "{\"email\": \"{{ _.emailProfessor }}\", \"senha\": \"{{ _.senhaProfessor }}\"}"
       },
       "headers": [
         {
@@ -788,7 +130,7 @@
       "url": "{{ _.baseUrl }}/api/auth/login",
       "body": {
         "mimeType": "application/json",
-        "text": "{\"email\": \"{{ _.emailGerenciador }}\", \"senha\": \"{{ _.senhaDemo }}\"}"
+        "text": "{\"email\": \"{{ _.emailGerenciador }}\", \"senha\": \"{{ _.senhaGerenciador }}\"}"
       },
       "headers": [
         {
@@ -939,6 +281,982 @@
       "parameters": [],
       "authentication": {},
       "metaSortKey": 410,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_ger_csv",
+      "_type": "request",
+      "parentId": "wrk_sgba_ess_auth",
+      "name": "GET submissões CSV (gerenciador)",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/gerenciador/submissoes/exportar-csv",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "RF18 (só GERENCIADOR). ✅ 200 text/csv — colunas com o snapshot RN09 (CRA/curso do momento do envio)"
+    },
+    {
+      "_id": "fld_ess_usuarios",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Usuários",
+      "description": "GET lista/detalhe (qualquer autenticado) · POST (cria professor/gerenciador) → GERENCIADOR · PUT /{id} → o próprio (troca senha) ou GERENCIADOR\n🔒 Rode Login — GERENCIADOR para POST e PUT alheio.",
+      "environment": {},
+      "metaSortKey": 100
+    },
+    {
+      "_id": "req_ess_usu_1",
+      "_type": "request",
+      "parentId": "fld_ess_usuarios",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/usuarios?funcao=PROFESSOR",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista de professores (o id do seed é o professorId).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/usuarios?funcao=PROFESSOR",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_usu_2",
+      "_type": "request",
+      "parentId": "fld_ess_usuarios",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/usuarios/{alunoId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perfil do usuário do seed (sem senha).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/usuarios/{{ _.alunoId }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_usu_3",
+      "_type": "request",
+      "parentId": "fld_ess_usuarios",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/usuarios (PROFESSOR)",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Issue #26: aqui só entram PROFESSOR/GERENCIADOR — funcao=ALUNO responde 400 ALUNO_NAO_PERMITIDO_EM_USUARIOS.\nReexecutar igual dá 409 (e-mail único) — troque o e-mail.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/usuarios",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nome\":\"Novo Professor\",\"email\":\"novo.prof@upe.br\",\"senha\":\"123456\",\"funcao\":\"PROFESSOR\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 30,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_usu_4",
+      "_type": "request",
+      "parentId": "fld_ess_usuarios",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "PUT /api/usuarios/{alunoId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — atualização parcial (só o que veio no corpo).",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/usuarios/{{ _.alunoId }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nome\":\"Maria da Silva Atualizada\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 40,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_ess_alunos",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Alunos",
+      "description": "GET/PUT perfil → o próprio aluno ou GERENCIADOR · POST (identidade+perfil numa transação) → GERENCIADOR\n🔒 Rode Login — GERENCIADOR para POST.",
+      "environment": {},
+      "metaSortKey": 200
+    },
+    {
+      "_id": "req_ess_alu_1",
+      "_type": "request",
+      "parentId": "fld_ess_alunos",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/alunos/{alunoId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perfil completo do seed (id do usuário = id do perfil, MapsId).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/alunos/{{ _.alunoId }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_alu_2",
+      "_type": "request",
+      "parentId": "fld_ess_alunos",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/alunos",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 — identidade + perfil em uma chamada (Issue #26). O usuarioId da resposta é o id do usuário (MapsId) — em banco limpo, 5 (o professor do passo anterior fica com o 4).\nSe o CPF/matrícula do exemplo já existirem → 409; troque os valores antes de rodar de novo.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/alunos",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"usuario\":{\"nome\":\"Aluno Novo\",\"email\":\"aluno.novo@upe.br\",\"senha\":\"123456\"},\"cpf\":\"12345678901\",\"matricula\":\"20239999\",\"craAtual\":8.0,\"curso\":\"Sistemas de Informacao\",\"periodoAtual\":6,\"unidadeAcademica\":\"UPE Campus\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_alu_put",
+      "_type": "request",
+      "parentId": "fld_ess_alunos",
+      "name": "PUT /api/alunos/{alunoId} (perfil)",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/alunos/{{ _.alunoId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Atualização PARCIAL do perfil (o próprio aluno ou GERENCIADOR; o bloco usuario é ignorado). ✅ 200 · ⚠️ CRA fora de 0–10 → 400",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"telefone\": \"81990000999\", \"craAtual\": 8.8}"
+      }
+    },
+    {
+      "_id": "fld_ess_programas",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Programas de Bolsa",
+      "description": "GET gerência → GERENCIADOR · GET abertos/{id} → qualquer autenticado · POST/PUT/encerrar → GERENCIADOR\n🔒 Rode Login — GERENCIADOR para POST/PUT/encerrar.",
+      "environment": {},
+      "metaSortKey": 300
+    },
+    {
+      "_id": "req_ess_pro_1",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/programas",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista paginada (gerenciador).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/programas?page=0&size=10",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_pro_2",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/programas/abertos",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — somente programas na janela de datas (catálogo público do aluno).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/programas/abertos",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_pro_3",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/programas/{programaId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — o PIBIC do seed.",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/programas/{{ _.programaId }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 30,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_pro_4",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/programas",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Reexecutar dá 201 também (programa não é único por título).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/programas",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"titulo\":\"Monitoria de Algoritmos\",\"categoria\":\"MONITORIA\",\"valorMensal\":600.00,\"vagas\":8,\"periodoLetivo\":\"2026.2\",\"dataAbertura\":\"2026-11-01T09:00:00\",\"dataLimite\":\"2026-12-31T23:59:59\",\"status\":\"ABERTO\",\"descricao\":\"Bolsa de monitoria (dados de teste).\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 40,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_pro_5",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "PUT /api/programas/{programaId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — atualização completa (mês/valor).",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/programas/{{ _.programaId }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"titulo\":\"Programa de Iniciacao Cientifica (PIBIC)\",\"categoria\":\"INICIACAO_CIENTIFICA\",\"valorMensal\":950.00,\"vagas\":12,\"periodoLetivo\":\"2026.1\",\"dataAbertura\":\"2026-10-07T02:26:10.126261\",\"dataLimite\":\"2027-01-05T02:26:10.126274\",\"status\":\"ABERTO\",\"descricao\":\"Bolsa de iniciacao cientifica para alunos ativos da UPE.\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 50,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_prog_encerrar",
+      "_type": "request",
+      "parentId": "fld_ess_programas",
+      "name": "POST /api/programas/{programaId}/encerrar",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/programas/{{ _.programaId }}/encerrar",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Encerra o programa (RN: janelas não reabrem). ✅ 200 com status ENCERRADO · 409 PROGRAMA_JA_ENCERRADO"
+    },
+    {
+      "_id": "fld_ess_editais",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Editais",
+      "description": "GETs → qualquer autenticado · POST/PUT/upload de PDF → GERENCIADOR\n🔒 Rode Login — GERENCIADOR para POST/PUT/upload.",
+      "environment": {},
+      "metaSortKey": 400
+    },
+    {
+      "_id": "req_ess_edit_1",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/editais/{editalAId}",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — Edital A do seed (08/2026, janela aberta).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_edit_2",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/editais/{editalAId}/formulario",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — perguntas + exigências do edital (anote o perguntaId obrigatório para o PUT de Submissões).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/formulario",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_edit_3",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/editais",
+      "description": "Perfil para este cenário: GERENCIADOR. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location. Reexecutar igual dá 409 EDITAL_DUPLICADO (08/2026 já é do seed) — troque numeroEdital.",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/editais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"programaId\":1,\"numeroEdital\":\"11\",\"ano\":2026,\"dataInicioSubmissoes\":\"2026-11-01T09:00:00\",\"dataFimSubmissoes\":\"2026-12-31T23:59:59\"}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 30,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_edt_lista",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "name": "GET /api/editais?programaId=",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/editais?programaId={{ _.programaId }}&page=0&size=10",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Lista paginada (qualquer autenticado). ✅ 200 Page<Edital>"
+    },
+    {
+      "_id": "req_ess_edt_put",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "name": "PUT /api/editais/{editalAId}",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Edição completa (só GERENCIADOR). ✅ 200 · ⚠️ janela inválida → 400",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"programaId\": {{ _.programaId }}, \"numeroEdital\": \"08\", \"ano\": 2026, \"dataPublicacao\": \"2026-11-09\", \"dataInicioSubmissoes\": \"2026-12-05T08:00:00\", \"dataFimSubmissoes\": \"2027-03-05T23:59:59\"}"
+      }
+    },
+    {
+      "_id": "req_ess_edt_upload",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "name": "POST /api/editais/{editalAId}/arquivo (PDF)",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/arquivo",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Upload do PDF do edital (só GERENCIADOR). ✅ 201 · 400 ARQUIVO_INVALIDO/ARQUIVO_MUITO_GRANDE (>10 MB)",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "arquivo",
+            "type": "file",
+            "fileName": "edital-08-2026.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "_id": "req_ess_edt_download",
+      "_type": "request",
+      "parentId": "fld_ess_editais",
+      "name": "GET /api/editais/{editalAId}/arquivo (PDF)",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/arquivo",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Download do PDF. ⚠️ sem arquivo anexado → erro tratado (seed inicial não anexa PDF)"
+    },
+    {
+      "_id": "fld_ess_perguntas",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "name": "Perguntas & Exigências",
+      "description": "CRUD completo do formulário do edital — o único C+U+D de verdade do sistema (só GERENCIADOR).\n🔒 Rode Login — GERENCIADOR antes.\n⚠️ Unicidade: (edital, ordemExibicao) e (edital, tipoDocumento) → 409 se repetir. Em banco com submissões, DELETE pode virar 409 VIOLACAO_DE_INTEGRIDADE (respostas ligadas)."
+    },
+    {
+      "_id": "req_ess_perg_criar",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "POST /api/editais/{editalAId}/perguntas",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/perguntas",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "✅ 201 + Location · ⚠️ ordemExibicao já usada (seed usa 1 e 2) → 409",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"enunciado\": \"Qual sua experiencia com a modalidade?\", \"obrigatoria\": true, \"ordemExibicao\": 3}"
+      }
+    },
+    {
+      "_id": "req_ess_perg_editar",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "PUT /api/editais/{editalAId}/perguntas/{perguntaAId}",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/perguntas/{{ _.perguntaAId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Edição completa. ✅ 200",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"enunciado\": \"Descreva sua experiencia anterior com pesquisa (editado)\", \"obrigatoria\": false, \"ordemExibicao\": 1}"
+      }
+    },
+    {
+      "_id": "req_ess_perg_remover",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "DELETE /api/editais/{editalAId}/perguntas/{perguntaAId}",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/perguntas/{{ _.perguntaAId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "✅ 204 (ou 409 se houver respostas ligadas)"
+    },
+    {
+      "_id": "req_ess_exig_criar",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "POST /api/editais/{editalAId}/exigencias",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/exigencias",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "✅ 201 · ⚠️ tipo já exigido no edital → 409 (seed A: HISTORICO_ESCOLAR e COMPROVANTE_MATRICULA)",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"tipoDocumento\": \"CARTA_INTENCAO\", \"obrigatorio\": true}"
+      }
+    },
+    {
+      "_id": "req_ess_exig_editar",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "PUT /api/editais/{editalAId}/exigencias/{exigenciaAId}",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/exigencias/{{ _.exigenciaAId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Torna a exigência obrigatória (afeta a RN12 do envio). ✅ 200",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"tipoDocumento\": \"HISTORICO_ESCOLAR\", \"obrigatorio\": true}"
+      }
+    },
+    {
+      "_id": "req_ess_exig_remover",
+      "_type": "request",
+      "parentId": "fld_ess_perguntas",
+      "name": "DELETE /api/editais/{editalAId}/exigencias/{exigenciaAId}",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/api/editais/{{ _.editalAId }}/exigencias/{{ _.exigenciaAId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "✅ 204"
+    },
+    {
+      "_id": "fld_ess_submissoes",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Submissões",
+      "description": "POST rascunho/PUT/enviar → ALUNO dono (RN08 duplicata → 409) · GET {id}/histórico/PDF → dono ou GERENCIADOR\n🔒 Rode Login — ALUNO para criar/enviar.",
+      "environment": {},
+      "metaSortKey": 500
+    },
+    {
+      "_id": "req_ess_sub_1",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/submissoes/minhas",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — painel do aluno (vazio antes do primeiro rascunho).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/minhas",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_sub_2",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/submissoes (rascunho)",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location, status RASCUNHO (nasce sem protocolo). Reexecutar igual dá 409 (1 por edital por aluno).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/submissoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"editalId\":{{ _.editalAId }},\"tituloProjeto\":\"Meu projeto de IC\",\"projetoResumo\":\"Resumo do projeto\",\"planoTrabalho\":\"Plano de trabalho\",\"orientadorId\":{{ _.professorId }}}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_sub_3",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/submissoes/{submissaoId}",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — detalhe do rascunho (respostas, qtdDocumentos, snapshot).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 30,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_sub_4",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "PUT /api/submissoes/{submissaoId} (respostas + termo)",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — faz upsert da resposta (perguntaId do formulário) e aceita o termo.\nSó funciona em RASCUNHO (depois de enviar → 409).",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"respostas\":[{\"perguntaId\":{{ _.perguntaAId }},\"respostaTexto\":\"Participei de monitoria de Estrutura de Dados\"}],\"termoAceite\":true}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 40,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_sub_5",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/submissoes/{submissaoId}/enviar",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — status RECEBIDA + protocolo #AAAA-XXXX (Edital A tem janela aberta e exigências opcionais, então envia sem documentos).\nReexecutar dá 409 TRANSICAO_INVALIDA (não é RASCUNHO de novo).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/enviar",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 50,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_sub_hist",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "name": "GET /api/submissoes/{submissaoId}/historico",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/historico",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Timeline RF12 (dono ou GERENCIADOR). ✅ 200 lista de eventos"
+    },
+    {
+      "_id": "req_ess_sub_pdf",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "name": "GET /api/submissoes/{submissaoId}/formulario-pdf",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/formulario-pdf",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "PDF do formulário gerado em runtime (Issue #19). ✅ 200 application/pdf"
+    },
+    {
+      "_id": "req_ess_sub_status",
+      "_type": "request",
+      "parentId": "fld_ess_submissoes",
+      "name": "PATCH /api/submissoes/{submissaoId}/status (decisão)",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/status",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"novoStatus\": \"EM_ANALISE\"}"
+      },
+      "description": "Só GERENCIADOR — máquina RF16: RECEBIDA→EM_ANALISE; EM_ANALISE→APROVADA/INDEFERIDA/PENDENTE_DOCUMENTOS; PENDENTE→EM_ANALISE/APROVADA/INDEFERIDA. ⚠️ motivo é obrigatório para PENDENTE_DOCUMENTOS/INDEFERIDA (400 MOTIVO_OBRIGATORIO) · transição fora da tabela → 409 TRANSICAO_INVALIDA"
+    },
+    {
+      "_id": "fld_ess_documentos",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Documentos",
+      "description": "POST anexo (multipart)/GET/DELETE → dono ou GERENCIADOR · PATCH status (validação RF15) → GERENCIADOR\n🔒 Anexo enquanto RASCUNHO ou PENDENTE_DOCUMENTOS.",
+      "environment": {},
+      "metaSortKey": 600
+    },
+    {
+      "_id": "req_ess_doc_1",
+      "_type": "request",
+      "parentId": "fld_ess_documentos",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "POST /api/submissoes/{submissaoId}/documentos (upload PDF)",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 201 + Location (statusValidacao PENDENTE). ANEXE um PDF local no campo 'arquivo'.\nFunciona apenas com a submissão em RASCUNHO ou PENDENTE_DOCUMENTOS (409 se já enviada).",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "name": "tipoDocumento",
+            "value": "HISTORICO_ESCOLAR",
+            "type": "text"
+          },
+          {
+            "name": "arquivo",
+            "type": "file",
+            "fileName": "documento.pdf"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_doc_2",
+      "_type": "request",
+      "parentId": "fld_ess_documentos",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/submissoes/{submissaoId}/documentos",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — lista de metadados (1 por upload).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/submissoes/{{ _.submissaoId }}/documentos",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_doc_dl",
+      "_type": "request",
+      "parentId": "fld_ess_documentos",
+      "name": "GET /api/documentos/{documentoId}/download",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/documentos/{{ _.documentoId }}/download",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "PDF original do anexo (dono ou GERENCIADOR). ✅ 200"
+    },
+    {
+      "_id": "req_ess_doc_val",
+      "_type": "request",
+      "parentId": "fld_ess_documentos",
+      "name": "PATCH /api/documentos/{documentoId}/status (validar)",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/api/documentos/{{ _.documentoId }}/status",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "RF15 (só GERENCIADOR). ✅ 200 · observação obrigatória em INCOMPLETO/VENCIDO → 400",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"statusValidacao\": \"VALIDO\", \"observacaoValidacao\": \"Conferido\"}"
+      }
+    },
+    {
+      "_id": "req_ess_doc_del",
+      "_type": "request",
+      "parentId": "fld_ess_documentos",
+      "name": "DELETE /api/documentos/{documentoId}",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/api/documentos/{{ _.documentoId }}",
+      "headers": [],
+      "authentication": {
+        "type": "none"
+      },
+      "parameters": [],
+      "description": "Único DELETE de negócio do sistema (dono ou GERENCIADOR). ✅ 204"
+    },
+    {
+      "_id": "fld_ess_notificacoes",
+      "_type": "request_group",
+      "parentId": "wrk_sgba_ess",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "Notificações",
+      "description": "GET e PATCH lida → só o destinatário da notificação\n🔒 Rode o login do dono (Maria, no fluxo da demo).",
+      "environment": {},
+      "metaSortKey": 700
+    },
+    {
+      "_id": "req_ess_not_1",
+      "_type": "request",
+      "parentId": "fld_ess_notificacoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "GET /api/notificacoes",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 — inbox (anote o id da notificação para o PATCH).",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/api/notificacoes",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestParam": false,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_ess_not_2",
+      "_type": "request",
+      "parentId": "fld_ess_notificacoes",
+      "modified": 1762441000000,
+      "created": 1762441000000,
+      "name": "PATCH /api/notificacoes/{notificacaoId}/lida",
+      "description": "Perfil para este cenário: ALUNO. Faça login na pasta Autenticação antes de executar; troque a sessão quando mudar de perfil.\nEsperado: 200 com lida true (idempotente: repetir continua 200).",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/api/notificacoes/{{ _.notificacaoId }}/lida",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 20,
       "isPrivate": false,
       "settingStoreCookies": true,
       "settingSendCookies": true,
