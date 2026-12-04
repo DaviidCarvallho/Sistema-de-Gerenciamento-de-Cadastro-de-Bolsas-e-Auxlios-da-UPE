@@ -323,8 +323,9 @@ Requisito: app no ar com o profile `dev` (passo 2) e o `docker compose up -d`.
 | Edital B | `09/2026` — janela aberta, 1 pergunta obrigatória, exigências **obrigatórias** → RN12 (Issue 6) |
 | Edital C | `07/2025` — janela **encerrada** → RN05 `FORA_DO_PRAZO` 409 (Issue 5) |
 | Edital D | `10/2026` — aberto, sem formulário → infra da Issue 4 (perguntas/exigências/duplicata 409) |
+| Modalidades | Monitoria (edital `11/2026`), Extensão (`12/2026`), Auxílio Permanência (`13/2026`) e Apoio a Pesquisa (`14/2026`) — 1 programa + 1 edital **por categoria**, janelas abertas, exigências opcionais (fluxo ponta a ponta sem anexos) |
 
-Os IDs exatos são impressos no log do seed — em banco limpo: usuários 1, 2, 3; programa 1; editais 1–4 (sequência IDENTITY por tabela).
+Os IDs exatos são impressos no log do seed — em banco limpo: usuários 1, 2, 3; programas 1–5; editais 1–8 (sequência IDENTITY por tabela).
 
 ---
 
@@ -448,10 +449,11 @@ curl -i -X POST http://localhost:8080/api/auth/login   -H 'Content-Type: applica
 | Edital B | 09/2026 — janela aberta |
 | Edital C | 07/2025 — janela encerrada |
 | Edital D | 10/2026 — janela aberta |
+| Modalidades | Monitoria (11/2026), Extensão (12/2026), Auxílio (13/2026), Apoio a Pesquisa (14/2026) — janelas abertas |
 
 Os IDs exatos são impressos no log de inicialização do seed.
 Em um banco limpo, os usuários começam com IDs 1, 2 e 3,
-o programa com ID 1 e os editais com IDs 1 a 4.
+o programa com ID 1 e os editais com IDs 1 a 8.
 
 Para executar o seed, inicie a aplicação com o profile `dev`.
 

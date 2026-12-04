@@ -57,6 +57,11 @@ import java.time.LocalDateTime;
  *             → infraestrutura do módulo Editais da Issue 4 (criação de
  *             perguntas/exigências e duplicata 409 de {@code numero_edital+ano}).</li>
  *       </ul></li>
+ *   <li><b>Um programa + um edital por modalidade</b> (janela ABERTA, 1–2
+ *       perguntas, exigências OPCIONAIS): Monitoria (11/2026), Extensão
+ *       (12/2026), Auxílio Permanência (13/2026) e Apoio a Pesquisa (14/2026) —
+ *       cobre o catálogo do aluno nas cinco categorias de
+ *       {@link CategoriaPrograma} com fluxo ponta a ponta sem anexos.</li>
  * </ul>
  *
  * <p>Persistência direta via {@link EntityManager} para não acoplar a Issue 1
@@ -106,6 +111,58 @@ public class DevSeedData implements CommandLineRunner {
         persistirPerguntas(editalA, editalB);
         persistirExigencias(editalA, editalB);
 
+        // ---------------- um edital por modalidade (janelas dinâmicas abertas) ----------------
+        // Cobertura completa do catálogo do aluno: cada categoria tem um programa
+        // e um edital usável ponta a ponta. Exigências opcionais → envio possível
+        // sem anexos (o demo de RN12 continua sendo o Edital B). Os editais A–D
+        // e os usuários acima ficam intactos (contrato público das Issues 2–6).
+        ProgramaBolsa monitoria = persistirProgramaModalidade(
+                "Programa de Monitoria", CategoriaPrograma.MONITORIA,
+                "Monitoria de disciplinas para alunos com bom desempenho academico (dados de demonstracao).",
+                new BigDecimal("700.00"), (short) 20);
+        ProgramaBolsa extensao = persistirProgramaModalidade(
+                "Programa de Extensao Universitaria", CategoriaPrograma.EXTENSAO,
+                "Bolsa de extensao para projetos de acao comunitaria, cultura e esporte (dados de demonstracao).",
+                new BigDecimal("500.00"), (short) 15);
+        ProgramaBolsa auxilio = persistirProgramaModalidade(
+                "Programa de Auxilio Permanencia", CategoriaPrograma.AUXILIO,
+                "Auxilio financeiro de permanencia para alunos em vulnerabilidade socioeconomica (dados de demonstracao).",
+                new BigDecimal("400.00"), (short) 10);
+        ProgramaBolsa apoioPesquisa = persistirProgramaModalidade(
+                "Programa de Apoio a Pesquisa", CategoriaPrograma.APOIO_PESQUISA,
+                "Apoio a projetos de pesquisa junior e iniciacao cientifica voluntaria (dados de demonstracao).",
+                new BigDecimal("800.00"), (short) 8);
+
+        Edital editalMonitoria = editalBase(monitoria, "11", (short) 2026,
+                LocalDate.now().minusDays(3), LocalDateTime.now().minusDays(2), LocalDateTime.now().plusDays(45));
+        Edital editalExtensao = editalBase(extensao, "12", (short) 2026,
+                LocalDate.now().minusDays(3), LocalDateTime.now().minusDays(2), LocalDateTime.now().plusDays(45));
+        Edital editalAuxilio = editalBase(auxilio, "13", (short) 2026,
+                LocalDate.now().minusDays(3), LocalDateTime.now().minusDays(2), LocalDateTime.now().plusDays(45));
+        Edital editalApoio = editalBase(apoioPesquisa, "14", (short) 2026,
+                LocalDate.now().minusDays(3), LocalDateTime.now().minusDays(2), LocalDateTime.now().plusDays(45));
+
+        persistirPergunta(editalMonitoria,
+                "Informe a disciplina em que deseja atuar como monitor e o dominio do conteudo.", true, (short) 1);
+        persistirPergunta(editalMonitoria,
+                "Ja atuou como monitor desta disciplina em outro periodo?", false, (short) 2);
+        persistirPergunta(editalExtensao,
+                "Descreva a comunidade ou o publico beneficiado pelo seu projeto de extensao.", true, (short) 1);
+        persistirPergunta(editalExtensao,
+                "Possui disponibilidade para atividades em horario alternativo?", false, (short) 2);
+        persistirPergunta(editalAuxilio,
+                "Descreva brevemente sua situacao socioeconomica atual.", true, (short) 1);
+        persistirPergunta(editalApoio,
+                "Descreva o projeto de pesquisa pretendido e a linha a que ele se vincula.", true, (short) 1);
+        persistirPergunta(editalApoio,
+                "Participa de algum grupo de pesquisa na UPE?", false, (short) 2);
+
+        persistirExigencia(editalMonitoria, TipoDocumento.HISTORICO_ESCOLAR, false);
+        persistirExigencia(editalMonitoria, TipoDocumento.COMPROVANTE_MATRICULA, false);
+        persistirExigencia(editalExtensao, TipoDocumento.CARTA_INTENCAO, false);
+        persistirExigencia(editalAuxilio, TipoDocumento.COMPROVANTE_MATRICULA, false);
+        persistirExigencia(editalApoio, TipoDocumento.HISTORICO_ESCOLAR, false);
+
         log.info("""
                 [DevSeedData] Seed aplicado.
                 Credenciais de demonstração:
@@ -116,13 +173,14 @@ public class DevSeedData implements CommandLineRunner {
                 Contrato público:
                   Usuarios -> aluno(id={}) | professor(id={}) | gerenciador(id={})
                   Aluno: perfil(id={}) ligado a usuario(id={})
-                  Programas -> id={} = '{}'
-                  Editais -> A(id={}) | B(id={}) | C(id={}) | D(id={})
+                  Programas -> PIBIC(id={}) | Monitoria(id={}) | Extensao(id={}) | Auxilio(id={}) | ApoioPesquisa(id={})
+                  Editais -> A(id={}) | B(id={}) | C(id={}) | D(id={}) | Monitoria(id={}) | Extensao(id={}) | Auxilio(id={}) | Apoio(id={})
                 """,
                 aluno.getId(), professor.getId(), gerenciador.getId(),
                 perfilAluno.getId(), perfilAluno.getUsuario().getId(),
-                programa.getId(), programa.getTitulo(),
-                editalA.getId(), editalB.getId(), editalC.getId(), editalD.getId());
+                programa.getId(), monitoria.getId(), extensao.getId(), auxilio.getId(), apoioPesquisa.getId(),
+                editalA.getId(), editalB.getId(), editalC.getId(), editalD.getId(),
+                editalMonitoria.getId(), editalExtensao.getId(), editalAuxilio.getId(), editalApoio.getId());
     }
 
     // ------------------------------- Helpers --------------------------------
@@ -188,6 +246,42 @@ public class DevSeedData implements CommandLineRunner {
 
         em.persist(p);
         return p;
+    }
+
+    /** Programa das demais modalidades — mesma mecânica do PIBIC, janelas dinâmicas abertas. */
+    private ProgramaBolsa persistirProgramaModalidade(
+            String titulo, CategoriaPrograma categoria, String descricao,
+            BigDecimal valorMensal, short vagas) {
+        ProgramaBolsa p = new ProgramaBolsa();
+        p.setTitulo(titulo);
+        p.setCategoria(categoria);
+        p.setDescricao(descricao);
+        p.setValorMensal(valorMensal);
+        p.setVagas(vagas);
+        p.setPeriodoLetivo("2026.1");
+        p.setDataAbertura(LocalDateTime.now().minusDays(30));
+        p.setDataLimite(LocalDateTime.now().plusDays(90));
+        p.setStatus(StatusPrograma.ABERTO);
+
+        em.persist(p);
+        return p;
+    }
+
+    private void persistirPergunta(Edital edital, String enunciado, boolean obrigatoria, short ordemExibicao) {
+        PerguntaEdital p = new PerguntaEdital();
+        p.setEdital(edital);
+        p.setEnunciado(enunciado);
+        p.setObrigatoria(obrigatoria);
+        p.setOrdemExibicao(ordemExibicao);
+        em.persist(p);
+    }
+
+    private void persistirExigencia(Edital edital, TipoDocumento tipoDocumento, boolean obrigatoria) {
+        ExigenciaEdital e = new ExigenciaEdital();
+        e.setEdital(edital);
+        e.setTipoDocumento(tipoDocumento);
+        e.setObrigatorio(obrigatoria);
+        em.persist(e);
     }
 
     private Edital editalBase(
