@@ -34,3 +34,6 @@ build/
 
 ### D7 — Diretório local de armazenamento de arquivos (RNF06) ###
 /storage/
+
+### Artefatos do Playwright MCP ###
+.playwright-mcp/
