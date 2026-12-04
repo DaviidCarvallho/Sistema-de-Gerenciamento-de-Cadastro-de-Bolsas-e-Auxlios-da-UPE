@@ -206,6 +206,9 @@ STATUS=$(jq -r '.status' "$BODY_FILE")
 [[ -n "$PROTOCOLO" && "$PROTOCOLO" != "null" ]] ||
     falha "A submissão foi enviada sem protocolo."
 
+[[ "$PROTOCOLO" =~ ^#[0-9]{4}-[0-9]{4}$ ]] ||
+    falha "Protocolo fora do formato #AAAA-XXXX: $PROTOCOLO"
+
 [[ "$STATUS" == "RECEBIDA" ]] ||
     falha "Status inesperado após envio: $STATUS"
 
@@ -282,4 +285,3 @@ echo "Documento: $DOCUMENTO_ID"
 echo "Protocolo: $PROTOCOLO"
 echo "Status: $STATUS"
 echo "======================================"
-gi
