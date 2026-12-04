@@ -14,19 +14,19 @@ import br.edu.upe.sgba.entity.enums.StatusSubmissao;
 
 public interface SubmissaoRepository extends JpaRepository<Submissao, Long> {
 
-    /** Painel do aluno (RF11): submissões do usuário corrente (D1), mais recentes primeiro. */
+    /** Lista as submissões do aluno, da mais recente para a mais antiga. */
     List<Submissao> findByAlunoIdOrderByCriadoEmDesc(Long alunoId);
 
-    /** RN08 — unicidade de rascunho por (aluno, edital) (uk_aluno_edital). */
+    /** Verifica se o aluno já tem submissão neste edital (RN08: uma por edital). */
     boolean existsByAlunoIdAndEditalId(Long alunoId, Long editalId);
 
-    /** Consulta por protocolo gerado no envio (RN02). */
+    /** Busca a submissão pelo protocolo gerado no envio. */
     Optional<Submissao> findByProtocolo(String protocolo);
 
-    /** Pré-checagem do gerador de protocolo (D6 — loop de 5 tentativas). */
+    /** Verifica se um protocolo já existe (usado ao gerar um novo protocolo único). */
     boolean existsByProtocolo(String protocolo);
 
-    /** Contador anual para o gerador de protocolo (D6): "#<ano>-". */
+    /** Conta os protocolos que começam com o prefixo ("#ano-"), base do contador anual. */
     long countByProtocoloStartingWith(String prefixo);
 
     /** Lista, com paginação, as submissões de um edital. */

@@ -9,12 +9,12 @@ import br.edu.upe.sgba.entity.Notificacao;
 
 public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> {
 
-    /** Inbox RF17 (D1 — header do destinatário), mais recentes primeiro. */
+    /** Lista as notificações do destinatário, da mais recente para a mais antiga. */
     List<Notificacao> findByDestinatarioIdOrderByCriadoEmDesc(Long destinatarioId);
 
-    /** Marcar-lida com ownership (PATCH de notificação de outro usuário → 404). */
+    /** Busca a notificação garantindo que pertence ao destinatário (a de outro usuário resulta em 404). */
     Optional<Notificacao> findByIdAndDestinatarioId(Long id, Long destinatarioId);
 
-    /** Contador do inbox (somenteNaoLidas/RF17). */
+    /** Conta as notificações ainda não lidas do destinatário. */
     int countByDestinatarioIdAndLidaEmIsNull(Long destinatarioId);
 }

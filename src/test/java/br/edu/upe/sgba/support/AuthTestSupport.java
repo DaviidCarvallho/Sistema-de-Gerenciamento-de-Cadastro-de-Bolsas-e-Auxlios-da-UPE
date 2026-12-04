@@ -60,7 +60,7 @@ public final class AuthTestSupport {
         return clienteAutenticado(porta, email, senha);
     }
 
-    /** verificar o retorno 401 quando não existe uma sessão autenticada. */
+    /** Cria um cliente HTTP sem sessão, para testar as respostas 401 em rotas protegidas. */
     public static RestTestClient clienteAnonimo(int porta) {
         return RestTestClient.bindToServer()
                 .baseUrl("http://localhost:" + porta)

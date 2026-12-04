@@ -97,7 +97,9 @@ public class UsuarioService {
         return u;
     }
 
-    /** Usuário da sessão (o nome do principal é o e-mail). */
+    /**
+     * Busca o usuário da sessão pelo e-mail (o nome do principal autenticado); se não existir, responde 401 NAO_AUTENTICADO.
+     */
     @Transactional(readOnly = true)
     public Usuario buscarPorEmail(String email) {
         return usuarioRepository.findByEmail(email)
@@ -111,7 +113,9 @@ public class UsuarioService {
         return UsuarioResponse.from(buscarEntidade(id));
     }
 
-    /** RF07 passo 2 / RN10: lista vazia é 200 com [] (decisão registrada no PR). */
+    /**
+     * Lista os usuários de uma função (usado para escolher o professor orientador — RN10); lista vazia devolve 200 com [].
+     */
     @Transactional(readOnly = true)
     public List<ProfessorResponse> listarPorFuncao(FuncaoUsuario funcao) {
         return usuarioRepository.findByFuncao(funcao).stream().map(ProfessorResponse::from).toList();
@@ -139,8 +143,7 @@ public class UsuarioService {
     }
 
     /**
-     * Helper das Issues 5 e 6 (decisão §9.2): usuário inexistente → 404;
-     * função fora das permitidas → 403 PERMISSAO_INSUFICIENTE (Issue #16).
+     * Garante que o usuário existe (senão 404) e tem uma das funções permitidas (senão 403 PERMISSAO_INSUFICIENTE); devolve o usuário.
      */
     @Transactional(readOnly = true)
     public Usuario exigeFuncao(Long usuarioId, FuncaoUsuario... permitidas) {
