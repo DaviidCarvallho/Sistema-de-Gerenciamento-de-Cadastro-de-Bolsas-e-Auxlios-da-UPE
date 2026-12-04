@@ -395,8 +395,8 @@ qualquer passo errado **falha com mensagem clara** (`set -euo pipefail`).
 |---|---|
 | Roteiro de navegação no navegador (rotas reais, passo a passo) | [`docs/e2e/demo-front.md`](docs/e2e/demo-front.md) |
 | Matriz que mapeia os 4 critérios do cp5 para arquivos | [`docs/e2e/matriz-evidencias.md`](docs/e2e/matriz-evidencias.md) |
-| Capturas de tela dos dois fluxos | `docs/e2e/imagens/` (`01-login.png` … `14-timeline.png`) |
-| Gravação dos dois fluxos (3–5 min) | `docs/e2e/video/` |
+| 18 capturas de tela reais dos dois fluxos (front 5173 ↔ back 8080) | `docs/e2e/imagens/` (`01-login.png` … `18-notificacao-decisao.png`) |
+| Gravação dos dois fluxos (3–5 min) | `docs/e2e/video/` (**pendente** antes da entrega final — ver matriz) |
 | PDFs para anexar durante a demo manual | `docs/e2e/tmp/` |
 | "O que acontece quando dá errado" (sessão expirada, payload inválido) | seção final do [`demo-front.md`](docs/e2e/demo-front.md) |
 

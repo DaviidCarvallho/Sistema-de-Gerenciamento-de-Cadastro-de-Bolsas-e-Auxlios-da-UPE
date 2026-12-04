@@ -18,31 +18,34 @@ Credenciais do seed (dev): `aluno@upe.br` / `aluno@123` e
 | # | Onde (rota) | O que fazer com o mouse | Resultado esperado | Captura |
 |---|---|---|---|---|
 | 1 | `/login` | digitar `aluno@upe.br` / `aluno@123` → **Entrar** | redireciona para a área do aluno | `01-login.png` |
-| 2 | `/aluno/programas` | conferir o programa PIBIC com janela aberta → clicar no programa | catálogo lista o programa do seed | `02-programas.png` |
-| 3 | `/aluno/candidatura/{programaId}` | preencher o wizard (dados, projeto, respostas do formulário) → salvar **rascunho** | rascunho criado (status RASCUNHO) | `03-candidatura.png` |
-| 4 | `/aluno/candidatura/{programaId}` | anexar o PDF de teste → marcar o aceite do termo → **Enviar** | protocolo `#AAAA-XXXX` exibido na tela | `04-envio.png` |
-| 5 | `/aluno/submissoes` | abrir a submissão enviada: conferir timeline (histórico) e o badge de notificações | status RECEBIDA + evento "enviada" | `05-submissoes.png` |
-| 6 | `/aluno/submissoes` | baixar/visualizar o **formulário em PDF** da inscrição | PDF do formulário (Issue #19) abre no navegador | `06-pdf.png` |
+| 2 | `/aluno/programas` | conferir o programa PIBIC com janela aberta → clicar no programa | catálogo lista o programa e os 4 editais do seed (07/2025 aparece **encerrado**) | `02-programas.png` |
+| 3 | `/aluno/candidatura/{programaId}` | selecionar o edital 08/2026 → passar pelos passos 1–2 (dados do seed pré-preenchidos) → no passo 3, escolher o orientador e preencher título/resumo/plano | rascunho criado no back (RN10: só professores na lista) | `03-candidatura.png` |
+| 4 | `/aluno/candidatura/{programaId}` | no passo 4: responder o formulário do edital e **anexar** o PDF de teste | documento "Enviado · documento-teste.pdf" (RF09) | `04-documentos.png` |
+| 5 | `/aluno/candidatura/{programaId}` | passo 5: revisar o snapshot da candidatura → aceitar o termo → **Enviar candidatura** | revisão RN09 + termo de aceite | `05-revisao.png` |
+| 6 | `/aluno/candidatura/{programaId}` | conferir a confirmação → **Baixar formulário PDF** | protocolo `#AAAA-XXXX` exibido; PDF do formulário gerado em runtime (Issue #19) | `06-envio-protocolo.png` |
+| 7 | `/aluno/submissoes` | conferir a lista de submissões | submissão com protocolo e status **Recebida** | `07-submissoes.png` |
+| 8 | `/aluno/submissoes` | abrir os detalhes: conferir a timeline (histórico) | evento "Envio realizado pelo aluno" (RF12) | `08-timeline.png` |
+| 9 | `/aluno/submissoes` | abrir o badge de **notificações** | a notificação do envio (`RASCUNHO → RECEBIDA`) aparece (RF17) | `09-notificacoes.png` |
 
 ## Fluxo do gerenciador
 
 | # | Onde (rota) | O que fazer com o mouse | Resultado esperado | Captura |
 |---|---|---|---|---|
-| 7 | `/login` | sair da conta do aluno e entrar como `gerenciador@upe.br` / `gerenciador@123` | painel do gerenciador | `07-login-gerenciador.png` |
-| 8 | `/gerenciador/painel` | conferir a submissão do aluno no painel (RF14) | a submissão com protocolo aparece na lista | `08-painel.png` |
-| 9 | `/gerenciador/avaliar/{id}` | abrir a ficha: snapshot do mérito + respostas do formulário | ficha completa renderizada | `09-avaliacao.png` |
-| 10 | `/gerenciador/avaliar/{id}` | validar o documento como **VÁLIDO** (RF15) | documento marcado VÁLIDO | `10-validacao.png` |
-| 11 | `/gerenciador/avaliar/{id}` | decidir: pendenciar **com motivo** (RN04) e depois **aprovar** | status APROVADA registrado com motivo | `11-decisao.png` |
-| 12 | `/gerenciador/relatorios` | exportar **CSV** das submissões (RF18) | download do arquivo `text/csv` | `12-csv.png` |
+| 10 | `/login` | sair da conta do aluno e entrar como `gerenciador@upe.br` / `gerenciador@123` | painel do gerenciador | `10-login-gerenciador.png` |
+| 11 | `/gerenciador/painel` | conferir a submissão do aluno no painel com filtros (RF14) | a submissão com protocolo aparece na lista | `11-painel.png` |
+| 12 | `/gerenciador/avaliar/{id}` | abrir a ficha: snapshot do mérito + respostas do formulário | ficha completa renderizada | `12-avaliacao.png` |
+| 13 | `/gerenciador/avaliar/{id}` | validar o documento como **VÁLIDO** (RF15) | documento marcado VÁLIDO | `13-validacao.png` |
+| 14 | `/gerenciador/avaliar/{id}` | decidir: **Pendente de documentos** com motivo → publicar | status PENDENTE_DOCUMENTOS registrado com motivo (RN04) | `14-decisao-pendente.png` |
+| 15 | `/gerenciador/avaliar/{id}` | decidir: **Aprovada** com motivo → publicar | badge Aprovada + histórico atualizado | `15-decisao-aprovada.png`, `16-aprovada.png` |
+| 16 | `/gerenciador/relatorios` | exportar **CSV** das submissões (RF18) | download do arquivo `text/csv` com a linha da submissão | `17-relatorios.png` |
 
 ## Retorno ao aluno (fecha o ciclo)
 
 | # | Onde (rota) | O que fazer com o mouse | Resultado esperado | Captura |
 |---|---|---|---|---|
-| 13 | `/aluno/submissoes` | sair do gerenciador, logar como aluno e conferir **notificações** | a notificação da decisão (`... → APROVADA`) aparece (RF17) | `13-notificacao.png` |
-| 14 | `/aluno/submissoes` | conferir a timeline atualizada da submissão | histórico mostra RECEBIDA → EM_ANALISE → PENDENTE_DOCUMENTOS → APROVADA | `14-timeline.png` |
+| 17 | `/aluno/submissoes` | sair do gerenciador, logar como aluno e conferir **notificações** | as notificações da decisão aparecem **com os motivos** (`EM_ANALISE → PENDENTE_DOCUMENTOS`, `PENDENTE_DOCUMENTOS → APROVADA`) (RF17) | `18-notificacao-decisao.png` |
 
-As capturas (14 no total) vão para `docs/e2e/imagens/`; a gravação dos dois fluxos
+As 18 capturas estão em `docs/e2e/imagens/`; a gravação dos dois fluxos
 (3–5 min) vai para `docs/e2e/video/`. A matriz
 [`docs/e2e/matriz-evidencias.md`](matriz-evidencias.md) mapeia cada critério do cp5
 para o arquivo correspondente.
