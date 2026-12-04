@@ -40,6 +40,7 @@ public class EditalService {
     @PersistenceContext
     private EntityManager em;
 
+    /** Lista editais com paginação, filtrando por programa quando informado. */
     @Transactional(readOnly = true)
     public Page<EditalResponse> listar(Long programaId, Pageable pageable) {
         Page<Edital> pagina = (programaId == null)
@@ -48,6 +49,7 @@ public class EditalService {
         return pagina.map(EditalResponse::from);
     }
 
+    /** Busca um edital pelo id ou lança 404. */
     @Transactional(readOnly = true)
     public EditalResponse buscar(Long id) {
         return EditalResponse.from(buscarEntidade(id));
@@ -65,6 +67,7 @@ public class EditalService {
                         .map(ExigenciaResponse::from).toList());
     }
 
+    /** Cadastra um edital: exige o programa, valida os dados e impede número+ano repetidos. */
     @Transactional
     public EditalResponse criar(EditalUpsertRequest req) {
         if (req.programaId() == null) {
@@ -80,6 +83,7 @@ public class EditalService {
         return EditalResponse.from(editalRepository.save(e));
     }
 
+    /** Atualiza os dados do edital (o programa do edital não muda). */
     @Transactional
     public EditalResponse atualizar(Long id, EditalUpsertRequest req) {
         Edital e = buscarEntidade(id);
@@ -87,6 +91,7 @@ public class EditalService {
         return EditalResponse.from(e);
     }
 
+    /** Guarda o PDF do edital no armazenamento e registra o caminho no edital. */
     @Transactional
     public ArquivoEditalResponse anexarArquivo(Long id, MultipartFile arquivo) {
         Edital e = buscarEntidade(id);                       // 404 antes de validar o arquivo
@@ -95,6 +100,7 @@ public class EditalService {
         return new ArquivoEditalResponse(caminho);
     }
 
+    /** Devolve o conteúdo do PDF do edital; 404 se o edital ainda não tem arquivo. */
     @Transactional(readOnly = true)
     public byte[] baixarArquivo(Long id) {
         Edital e = buscarEntidade(id);
@@ -104,6 +110,7 @@ public class EditalService {
         return armazenamento.ler(e.getCaminhoArquivoPdf());
     }
 
+    /** Busca a entidade Edital pelo id ou lança 404. */
     private Edital buscarEntidade(Long id) {
         return editalRepository.findById(id)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Edital", id));

@@ -41,6 +41,10 @@ public class SecurityConfig {
     private final RestAuthenticationEntryPoint entryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
 
+    /**
+     * Define as regras de segurança da API: sessão com cookie, login/logout públicos, demais rotas exigem
+     * autenticação, e respostas 401/403 no formato JSON padrão.
+     */
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
@@ -61,6 +65,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /** Fornece o codificador de senhas BCrypt usado no cadastro e na conferência do login. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

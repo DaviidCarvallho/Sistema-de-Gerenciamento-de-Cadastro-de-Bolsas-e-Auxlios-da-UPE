@@ -10,7 +10,10 @@ public record EditalResponse(
         LocalDate dataPublicacao, LocalDateTime dataInicioSubmissoes, LocalDateTime dataFimSubmissoes,
         boolean submissoesAbertas, String caminhoArquivoPdf) {
 
-    /** Chamar dentro de transação (acessa o programa, que é LAZY). */
+    /**
+     * Converte o Edital no DTO de resposta, calculando se as inscrições estão abertas agora.
+     * Deve ser chamado dentro de uma transação (acessa o programa, que é carregado sob demanda — LAZY).
+     */
     public static EditalResponse from(Edital e) {
         LocalDateTime agora = LocalDateTime.now();
         boolean abertas = !agora.isBefore(e.getDataInicioSubmissoes())

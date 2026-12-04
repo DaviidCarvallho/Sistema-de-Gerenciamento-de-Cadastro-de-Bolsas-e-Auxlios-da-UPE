@@ -12,6 +12,7 @@ public record SubmissaoEnviadaResponse(
         StatusSubmissao status,
         LocalDateTime dataEnvio) {
 
+    /** Monta a resposta do envio: id, protocolo gerado, status e data de envio. */
     public static SubmissaoEnviadaResponse from(Submissao s) {
         return new SubmissaoEnviadaResponse(s.getId(), s.getProtocolo(), s.getStatus(), s.getDataEnvio());
     }

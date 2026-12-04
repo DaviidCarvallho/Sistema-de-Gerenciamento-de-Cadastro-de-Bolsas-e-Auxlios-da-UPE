@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class SgbaApplicationTests {
 
+	/** Verifica que o contexto do Spring sobe sem erros (configuração, beans e banco de teste). */
 	@Test
 	void contextLoads() {
 	}

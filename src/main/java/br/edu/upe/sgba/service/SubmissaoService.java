@@ -99,7 +99,9 @@ public class SubmissaoService {
         return detalhe(salva.getId(), alunoId);
     }
 
-    /** Painel do aluno (RF11) — header D1. */
+    /**
+     * Lista as submissões do aluno logado, da mais recente para a mais antiga, com a quantidade de documentos de cada uma.
+     */
     @Transactional(readOnly = true)
     public List<SubmissaoPainelResponse> minhas(Long usuarioId) {
         exigirUsuarioId(usuarioId);
@@ -365,18 +367,20 @@ public class SubmissaoService {
         }
     }
 
+    /** Monta o detalhe da submissão com as respostas e a contagem de documentos. */
     private SubmissaoDetalheResponse montarDetalhe(Submissao s) {
         return SubmissaoDetalheResponse.from(s,
                 respostasRepository.findBySubmissaoId(s.getId()),
                 documentosRepository.countBySubmissaoId(s.getId()));
     }
 
+    /** Busca a submissão pelo id ou lança 404. */
     Submissao buscar(Long id) {
         return submissoes.findById(id)
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Submissao", id));
     }
 
-    /** Header ausente/nulo → 400 (D1: o Service valida o usuário corrente). */
+    /** Garante que o id do usuário corrente foi informado; caso contrário responde 400 ARGUMENTO_INVALIDO. */
     void exigirUsuarioId(Long usuarioId) {
         if (usuarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",

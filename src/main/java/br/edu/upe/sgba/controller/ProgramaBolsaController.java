@@ -24,11 +24,14 @@ public class ProgramaBolsaController {
 
     private final ProgramaBolsaService service;
 
+    /** Construtor: recebe o serviço de programas de bolsa por injeção de dependência. */
     public ProgramaBolsaController(ProgramaBolsaService service) {
         this.service = service;
     }
 
-    // LISTAR COM FILTROS
+    /**
+     * GET /api/programas: lista os programas para o gerenciador, com filtros opcionais (categoria, texto e status) e paginação.
+     */
     @GetMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<Page<ProgramaResponse>> listar(@RequestParam(required = false) CategoriaPrograma categoria, @RequestParam(required = false) String q,
@@ -38,7 +41,9 @@ public class ProgramaBolsaController {
         return ResponseEntity.ok(service.listarComFiltros(categoria, q, status, pageable));
     }
 
-    // CATÁLOGO PÚBLICO
+    /**
+     * GET /api/programas/abertos: catálogo de programas com inscrições abertas, visível a aluno, professor e gerenciador.
+     */
     @GetMapping("/abertos")
     @PreAuthorize("hasAnyRole('ALUNO','PROFESSOR', 'GERENCIADOR')")
     public ResponseEntity<List<ProgramaCatalogoResponse>> listarAbertos() {
@@ -46,7 +51,7 @@ public class ProgramaBolsaController {
         return ResponseEntity.ok(service.listarAbertos());
     }
 
-    // BUSCAR POR ID
+    /** GET /api/programas/{id}: devolve os dados de um programa. */
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> buscar(@PathVariable Long id) {
@@ -54,7 +59,7 @@ public class ProgramaBolsaController {
         return ResponseEntity.ok(service.buscarPorId(id));
     }
 
-    // CADASTRAR
+    /** POST /api/programas: cadastra um programa (só gerenciador); responde 201. */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> cadastrar(@Valid @RequestBody ProgramaUpsertRequest request) {
@@ -64,7 +69,7 @@ public class ProgramaBolsaController {
         return ResponseEntity.created(location).body(response);
     }
 
-    // ATUALIZAR
+    /** PUT /api/programas/{id}: atualiza os dados de um programa (só gerenciador). */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> atualizar(@PathVariable Long id, @Valid @RequestBody ProgramaUpsertRequest request) {
@@ -72,7 +77,7 @@ public class ProgramaBolsaController {
         return ResponseEntity.ok(service.atualizar(id, request));
     }
 
-    // ENCERRAR
+    /** POST /api/programas/{id}/encerrar: encerra manualmente o programa (só gerenciador). */
     @PostMapping("/{id}/encerrar")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ProgramaResponse> encerrar(@PathVariable Long id) {

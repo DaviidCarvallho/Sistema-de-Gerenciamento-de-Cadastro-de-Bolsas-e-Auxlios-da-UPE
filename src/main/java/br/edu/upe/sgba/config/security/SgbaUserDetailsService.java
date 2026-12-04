@@ -19,6 +19,9 @@ public class SgbaUserDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
 
+    /**
+     * Busca o usuário pelo e-mail (ignorando maiúsculas e espaços) para o login; se não existir, lança UsernameNotFoundException.
+     */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Usuario u = usuarioRepository.findByEmail(email == null ? "" : email.trim().toLowerCase())

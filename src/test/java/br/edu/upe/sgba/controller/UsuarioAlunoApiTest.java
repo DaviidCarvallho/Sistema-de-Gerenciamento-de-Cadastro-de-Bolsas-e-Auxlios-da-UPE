@@ -34,19 +34,23 @@ class UsuarioAlunoApiTest {
 
     private RestTestClient rest;
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
+    /** Gera um e-mail @upe.br único para cada teste. */
     private static String emailUnico() {
         return "t" + UUID.randomUUID().toString().substring(0, 8) + "@upe.br";
     }
 
+    /** Gera um número de edital único para cada teste. */
     private static String numeroUnico(long limite) {
         return String.valueOf(ThreadLocalRandom.current().nextLong(limite / 10, limite));
     }
 
+    /** Monta o JSON de criação de usuário com o e-mail e a função informados. */
     private static String jsonUsuario(String email, String funcao) {
         return "{\"nome\":\"Teste\",\"email\":\"" + email + "\",\"senha\":\"123456\",\"funcao\":\"" + funcao + "\"}";
     }
@@ -59,6 +63,7 @@ class UsuarioAlunoApiTest {
                 + "\"endereco\":{\"cidade\":\"Recife\",\"uf\":\"PE\"}}";
     }
 
+    /** Cria um usuário via API com e-mail e função informados e devolve o id. */
     private long criarUsuario(String email, String funcao) {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -69,6 +74,7 @@ class UsuarioAlunoApiTest {
         return idDoCorpo(corpo);
     }
 
+    /** Extrai o campo "id" do JSON de resposta. */
     private static long idDoCorpo(String corpo) {
         // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
         Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
@@ -78,6 +84,7 @@ class UsuarioAlunoApiTest {
 
     // ================= POST /api/usuarios =================
 
+    /** Criar professor responde 201 com Location e a resposta não expõe a senha. */
     @Test
     void criarUsuario_comFuncaoProfessor_retorna201ComLocationESemSenha() {
         String email = emailUnico();
@@ -93,6 +100,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.senhaHash").doesNotExist();
     }
 
+    /** Criar gerenciador responde 201. */
     @Test
     void criarUsuario_comFuncaoGerenciador_retorna201() {
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
@@ -116,6 +124,7 @@ class UsuarioAlunoApiTest {
         assertTrue(corpo.contains("/api/alunos"), "a mensagem deve apontar para o endpoint do aluno: " + corpo);
     }
 
+    /** E-mail fora de @upe.br responde 400 (RN01). */
     @Test
     void criarUsuario_emailForaDoDominio_retorna400Rn01() {
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
@@ -126,6 +135,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("EMAIL_INSTITUCIONAL_INVALIDO");
     }
 
+    /** E-mail já cadastrado responde 409 EMAIL_JA_CADASTRADO. */
     @Test
     void criarUsuario_emailDuplicado_retorna409() {
         String email = emailUnico();
@@ -138,6 +148,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("EMAIL_JA_CADASTRADO");
     }
 
+    /** Função inexistente no enum responde 400. */
     @Test
     void criarUsuario_funcaoInvalida_retorna400() {
         rest.post().uri("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
@@ -148,6 +159,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
     }
 
+    /** Buscar usuário inexistente responde 404. */
     @Test
     void buscarUsuarioInexistente_retorna404() {
         rest.get().uri("/api/usuarios/999999")
@@ -157,6 +169,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("RECURSO_NAO_ENCONTRADO");
     }
 
+    /** Listar com funcao=PROFESSOR devolve só professores. */
     @Test
     void listarProfessores_retornaApenasProfessores() {
         String email = emailUnico();
@@ -170,6 +183,7 @@ class UsuarioAlunoApiTest {
 
     // ================= POST /api/alunos =================
 
+    /** POST /api/alunos cria usuário e perfil de aluno com o mesmo id. */
     @Test
     void criarAluno_valido_criaUsuarioEPerfilNoMesmoId() {
         String email = emailUnico();
@@ -202,6 +216,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.usuarioId").isEqualTo(id);
     }
 
+    /** Criar aluno sem o bloco de dados do usuário responde 400. */
     @Test
     void criarAluno_semDadosDoUsuario_retorna400() {
         rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
@@ -213,6 +228,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("ARGUMENTO_INVALIDO");
     }
 
+    /** Criar aluno com e-mail fora de @upe.br responde 400 (RN01). */
     @Test
     void criarAluno_emailForaDoDominio_retorna400Rn01() {
         rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
@@ -223,6 +239,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("EMAIL_INSTITUCIONAL_INVALIDO");
     }
 
+    /** Criar aluno com e-mail já usado responde 409. */
     @Test
     void criarAluno_emailDuplicado_retorna409() {
         String email = emailUnico();
@@ -235,6 +252,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.erro").isEqualTo("EMAIL_JA_CADASTRADO");
     }
 
+    /** CPF inválido responde 400. */
     @Test
     void criarAluno_cpfInvalido_retorna400() {
         rest.post().uri("/api/alunos").contentType(MediaType.APPLICATION_JSON)
@@ -248,6 +266,7 @@ class UsuarioAlunoApiTest {
         // CPF malformado é barrado pelo @Pattern do DTO (Issue #13); o corpo D2 vem do handler da Issue #15.
     }
 
+    /** CPF repetido responde 409 e o usuário criado é desfeito (não sobra usuário órfão). */
     @Test
     void criarAluno_cpfDuplicado_retorna409ENaoDeixaUsuarioOrfao() {
         String cpf = numeroUnico(100_000_000_000L);
@@ -272,6 +291,7 @@ class UsuarioAlunoApiTest {
                 .expectStatus().isEqualTo(201);
     }
 
+    /** Matrícula repetida responde 409. */
     @Test
     void criarAluno_matriculaDuplicada_retorna409() {
         String matricula = numeroUnico(100_000_000L);
@@ -290,6 +310,7 @@ class UsuarioAlunoApiTest {
 
     // ================= PUT /api/alunos =================
 
+    /** PUT parcial atualiza só os campos informados e ignora o bloco do usuário. */
     @Test
     void atualizarAluno_parcial_atualizaCamposEIgnoraDadosDoUsuario() {
         String email = emailUnico();
@@ -316,6 +337,7 @@ class UsuarioAlunoApiTest {
                 .jsonPath("$.nome").isEqualTo("Aluno Teste");
     }
 
+    /** Buscar aluno inexistente responde 404. */
     @Test
     void buscarAlunoInexistente_retorna404() {
         rest.get().uri("/api/alunos/999999")

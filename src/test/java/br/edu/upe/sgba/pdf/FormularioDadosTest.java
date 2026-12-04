@@ -26,6 +26,7 @@ import br.edu.upe.sgba.entity.enums.StatusSubmissao;
  */
 class FormularioDadosTest {
 
+    /** Monta em memória uma submissão completa (aluno, edital, orientador, respostas) para o teste. */
     private Submissao submissaoCompleta() {
         Usuario aluno = new Usuario();
         aluno.setId(7L);
@@ -62,6 +63,7 @@ class FormularioDadosTest {
         return s;
     }
 
+    /** As respostas são ordenadas pela ordem de exibição da pergunta. */
     @Test
     void ordenaRespostasPorOrdemExibicao() {
         Submissao s = submissaoCompleta();
@@ -93,6 +95,7 @@ class FormularioDadosTest {
         assertEquals("Resposta B", dados.respostas().get(1).respostaTexto());
     }
 
+    /** Os campos da submissão são copiados corretamente para os dados do formulário. */
     @Test
     void mapeiaCamposDaSubmissao() {
         Submissao s = submissaoCompleta();
@@ -121,6 +124,7 @@ class FormularioDadosTest {
         assertTrue(dados.respostas().isEmpty());
     }
 
+    /** Aceita submissão sem perfil de aluno e sem orientador, sem NullPointerException. */
     @Test
     void aceitaPerfilEOrientadorNulos() {
         Submissao s = submissaoCompleta();

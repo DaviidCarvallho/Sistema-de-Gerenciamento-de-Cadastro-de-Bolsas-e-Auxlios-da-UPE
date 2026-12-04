@@ -103,6 +103,9 @@ public class SubmissaoCsvService {
         return precisaAspas ? '"' + v.replace("\"", "\"\"") + '"' : v;
     }
 
+    /**
+     * Monta uma linha do CSV com os dados da submissão (protocolo, aluno, edital, orientador, status etc.).
+     */
     private static String linhaDe(Submissao s) {
         Usuario aluno = s.getAluno();
         Aluno perfil = aluno == null ? null : aluno.getAluno();
@@ -124,6 +127,7 @@ public class SubmissaoCsvService {
                 .collect(Collectors.joining(";"));
     }
 
+    /** Coloca o BOM UTF-8 no início do arquivo para o Excel abrir os acentos corretamente. */
     private static byte[] comBom(byte[] corpo) {
         byte[] saida = new byte[BOM_UTF8.length + corpo.length];
         System.arraycopy(BOM_UTF8, 0, saida, 0, BOM_UTF8.length);

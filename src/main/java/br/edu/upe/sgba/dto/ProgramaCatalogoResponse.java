@@ -18,6 +18,7 @@ public record ProgramaCatalogoResponse(
         LocalDateTime dataAbertura,
         LocalDateTime dataLimite) {
 
+    /** Converte o programa no DTO do catálogo do aluno (dados exibidos no card). */
     public static ProgramaCatalogoResponse from(ProgramaBolsa p) {
         return new ProgramaCatalogoResponse(p.getId(), p.getTitulo(), p.getCategoria(), p.getDescricao(),
                 p.getValorMensal(), p.getVagas(), p.getPeriodoLetivo(), p.getDataAbertura(), p.getDataLimite());

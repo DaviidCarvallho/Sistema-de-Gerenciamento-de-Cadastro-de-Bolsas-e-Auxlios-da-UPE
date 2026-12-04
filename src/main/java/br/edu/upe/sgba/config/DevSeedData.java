@@ -80,6 +80,10 @@ public class DevSeedData implements CommandLineRunner {
     @PersistenceContext
     private EntityManager em;
 
+    /**
+     * Executa o seed de desenvolvimento ao subir a aplicação (profile dev): se o banco ainda estiver vazio, cria
+     * usuários, aluno, programa, editais, perguntas e exigências de demonstração; se já houver dados, não faz nada.
+     */
     @Override
     @Transactional
     public void run(String... args) {
@@ -185,6 +189,7 @@ public class DevSeedData implements CommandLineRunner {
 
     // ------------------------------- Helpers --------------------------------
 
+    /** Conta quantos registros existem da entidade informada (usado para saber se o seed já foi aplicado). */
     private long count(Class<?> entity) {
         return em.createQuery(
                 "SELECT COUNT(x) FROM " + entity.getSimpleName() + " x",
@@ -192,6 +197,7 @@ public class DevSeedData implements CommandLineRunner {
         ).getSingleResult();
     }
 
+    /** Cria e grava um usuário de demonstração, guardando a senha já criptografada (BCrypt). */
     private Usuario persistirUsuario(
             String nome, String email, String senha, FuncaoUsuario funcao) {
 
@@ -206,6 +212,7 @@ public class DevSeedData implements CommandLineRunner {
         return u;
     }
 
+    /** Cria o perfil de aluno (CPF, matrícula, curso, CRA, endereço...) ligado ao usuário aluno do seed. */
     private Aluno persistirPerfilAluno(Usuario usuario) {
         Aluno a = new Aluno();
         a.setUsuario(usuario);
@@ -232,6 +239,7 @@ public class DevSeedData implements CommandLineRunner {
         return a;
     }
 
+    /** Cria o programa de bolsa de demonstração (PIBIC) com janela de inscrições aberta. */
     private ProgramaBolsa persistirPrograma() {
         ProgramaBolsa p = new ProgramaBolsa();
         p.setTitulo("Programa de Iniciacao Cientifica (PIBIC)");
@@ -267,6 +275,7 @@ public class DevSeedData implements CommandLineRunner {
         return p;
     }
 
+    /** Cria e grava uma pergunta do formulário de um edital. */
     private void persistirPergunta(Edital edital, String enunciado, boolean obrigatoria, short ordemExibicao) {
         PerguntaEdital p = new PerguntaEdital();
         p.setEdital(edital);
@@ -276,6 +285,7 @@ public class DevSeedData implements CommandLineRunner {
         em.persist(p);
     }
 
+    /** Cria e grava uma exigência de documento de um edital. */
     private void persistirExigencia(Edital edital, TipoDocumento tipoDocumento, boolean obrigatoria) {
         ExigenciaEdital e = new ExigenciaEdital();
         e.setEdital(edital);
@@ -284,6 +294,7 @@ public class DevSeedData implements CommandLineRunner {
         em.persist(e);
     }
 
+    /** Monta e grava um edital com os dados comuns (número, ano, datas), reaproveitado pelos editais A, B, C e D. */
     private Edital editalBase(
             ProgramaBolsa programa,
             String numero,
@@ -305,6 +316,7 @@ public class DevSeedData implements CommandLineRunner {
         return e;
     }
 
+    /** Edital A (08/2026): janela de inscrições aberta. */
     private Edital persistirEditalA(ProgramaBolsa programa) {
         return editalBase(
                 programa,
@@ -316,6 +328,7 @@ public class DevSeedData implements CommandLineRunner {
         );
     }
 
+    /** Edital B (09/2026): janela de inscrições aberta. */
     private Edital persistirEditalB(ProgramaBolsa programa) {
         return editalBase(
                 programa,
@@ -327,6 +340,7 @@ public class DevSeedData implements CommandLineRunner {
         );
     }
 
+    /** Edital C (07/2025): janela já encerrada, usado para demonstrar FORA_DO_PRAZO (RN05). */
     private Edital persistirEditalC(ProgramaBolsa programa) {
         return editalBase(
                 programa,
@@ -338,6 +352,7 @@ public class DevSeedData implements CommandLineRunner {
         );
     }
 
+    /** Edital D (10/2026): janela de inscrições aberta. */
     private Edital persistirEditalD(ProgramaBolsa programa) {
         return editalBase(
                 programa,
@@ -349,6 +364,7 @@ public class DevSeedData implements CommandLineRunner {
         );
     }
 
+    /** Cria as perguntas de formulário dos editais A e B. */
     private void persistirPerguntas(Edital editalA, Edital editalB) {
         PerguntaEdital a1 = new PerguntaEdital();
         a1.setEdital(editalA);
@@ -372,6 +388,7 @@ public class DevSeedData implements CommandLineRunner {
         em.persist(b1);
     }
 
+    /** Cria as exigências de documentos dos editais A e B. */
     private void persistirExigencias(Edital editalA, Edital editalB) {
         ExigenciaEdital a1 = new ExigenciaEdital();
         a1.setEdital(editalA);

@@ -9,6 +9,7 @@ package br.edu.upe.sgba.exception;
  */
 public class RecursoNaoEncontradoException extends RuntimeException {
 
+    /** Cria a exceção de recurso inexistente (resulta em 404) com a mensagem informada. */
     public RecursoNaoEncontradoException(String mensagem) {
         super(mensagem);
     }

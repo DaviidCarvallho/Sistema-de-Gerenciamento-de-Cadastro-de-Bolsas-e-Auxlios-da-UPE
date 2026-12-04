@@ -28,6 +28,7 @@ public class NotificacaoController {
 
     private final NotificacaoService service;
 
+    /** GET /api/notificacoes: lista as notificações do usuário logado, opcionalmente só as não lidas. */
     @GetMapping
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public List<NotificacaoResponse> listar(

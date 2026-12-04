@@ -33,24 +33,30 @@ public class EditalController {
 
     private final EditalService service;
 
+    /** GET /api/editais: lista editais com paginação, podendo filtrar por programa. */
     @GetMapping
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public Page<EditalResponse> listar(@RequestParam(required = false) Long programaId, Pageable pageable) {
         return service.listar(programaId, pageable);
     }
 
+    /** GET /api/editais/{id}: devolve os dados de um edital. */
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public EditalResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
+    /**
+     * GET /api/editais/{id}/formulario: devolve o edital com suas perguntas (ordenadas) e exigências de documentos.
+     */
     @GetMapping("/{id}/formulario")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public EditalComFormularioResponse formulario(@PathVariable Long id) {
         return service.formulario(id);
     }
 
+    /** POST /api/editais: cadastra um edital (só gerenciador); responde 201 com Location. */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<EditalResponse> criar(@Valid @RequestBody EditalUpsertRequest req) {
@@ -58,12 +64,14 @@ public class EditalController {
         return ResponseEntity.created(URI.create("/api/editais/" + criado.id())).body(criado);
     }
 
+    /** PUT /api/editais/{id}: atualiza os dados de um edital (só gerenciador). */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public EditalResponse atualizar(@PathVariable Long id, @Valid @RequestBody EditalUpsertRequest req) {
         return service.atualizar(id, req);
     }
 
+    /** POST /api/editais/{id}/arquivo: recebe o PDF do edital (multipart) e guarda no armazenamento. */
     @PostMapping(path = "/{id}/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<ArquivoEditalResponse> enviarArquivo(
@@ -73,6 +81,7 @@ public class EditalController {
         return ResponseEntity.created(URI.create("/api/editais/" + id + "/arquivo")).body(r);
     }
 
+    /** GET /api/editais/{id}/arquivo: devolve o PDF do edital para download/visualização. */
     @GetMapping("/{id}/arquivo")
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public ResponseEntity<byte[]> baixarArquivo(@PathVariable Long id) {

@@ -10,15 +10,17 @@ import br.edu.upe.sgba.entity.enums.TipoDocumento;
 
 public interface DocumentoAnexoRepository extends JpaRepository<DocumentoAnexo, Long> {
 
-    /** Metadados dos anexos da submissão (RF15) e contagem do painel (RF11). */
+    /** Lista os documentos anexados à submissão. */
     List<DocumentoAnexo> findBySubmissaoId(Long submissaoId);
 
-    /** Localiza documento conferindo a submissão dona (download/delete/RF15). */
+    /** Busca o documento garantindo que pertence à submissão informada. */
     Optional<DocumentoAnexo> findByIdAndSubmissaoId(Long id, Long submissaoId);
 
-    /** RN12 — exigência obrigatória atendida quando há documento do tipo anexado. */
+    /**
+     * Verifica se a submissão já tem documento do tipo informado (usado para checar as exigências obrigatórias no envio — RN12).
+     */
     boolean existsBySubmissaoIdAndTipoDocumento(Long submissaoId, TipoDocumento tipoDocumento);
 
-    /** qtdDocumentos do painel (RF11). */
+    /** Conta os documentos anexados à submissão (exibido no painel). */
     int countBySubmissaoId(Long submissaoId);
 }

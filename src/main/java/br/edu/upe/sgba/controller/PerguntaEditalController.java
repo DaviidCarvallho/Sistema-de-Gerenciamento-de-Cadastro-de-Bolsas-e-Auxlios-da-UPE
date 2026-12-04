@@ -25,6 +25,7 @@ public class PerguntaEditalController {
 
     private final PerguntaEditalService service;
 
+    /** POST: adiciona uma pergunta ao formulário do edital; responde 201. */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<PerguntaResponse> criar(@PathVariable Long editalId, @Valid @RequestBody PerguntaRequest req) {
@@ -33,6 +34,7 @@ public class PerguntaEditalController {
                 URI.create("/api/editais/" + editalId + "/perguntas/" + criada.id())).body(criada);
     }
 
+    /** PUT: altera uma pergunta do formulário do edital. */
     @PutMapping("/{perguntaId}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public PerguntaResponse atualizar(@PathVariable Long editalId, @PathVariable Long perguntaId,
@@ -40,6 +42,7 @@ public class PerguntaEditalController {
         return service.atualizar(editalId, perguntaId, req);
     }
 
+    /** DELETE: remove uma pergunta do edital; responde 204. */
     @DeleteMapping("/{perguntaId}")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<Void> remover(@PathVariable Long editalId, @PathVariable Long perguntaId) {

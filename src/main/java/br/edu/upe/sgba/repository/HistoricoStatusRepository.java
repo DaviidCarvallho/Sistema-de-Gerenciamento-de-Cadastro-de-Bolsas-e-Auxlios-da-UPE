@@ -8,6 +8,6 @@ import br.edu.upe.sgba.entity.HistoricoStatus;
 
 public interface HistoricoStatusRepository extends JpaRepository<HistoricoStatus, Long> {
 
-    /** RF12 — timeline append-only, mais recente primeiro (RN07). */
+    /** Lista o histórico de mudanças de status da submissão, do mais recente para o mais antigo (linha do tempo). */
     List<HistoricoStatus> findBySubmissaoIdOrderByDataHoraDesc(Long submissaoId);
 }

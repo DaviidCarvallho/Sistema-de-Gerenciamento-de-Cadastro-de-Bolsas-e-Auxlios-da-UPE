@@ -24,6 +24,9 @@ public class GerenciadorController {
 
     private final SubmissaoService service;
 
+    /**
+     * GET /api/gerenciador/submissoes: painel paginado de submissões, com filtros por status, edital e programa (RF14).
+     */
     @GetMapping("/submissoes")
     @PreAuthorize("hasRole('GERENCIADOR')")
     public Page<SubmissaoPainelResponse> listar(

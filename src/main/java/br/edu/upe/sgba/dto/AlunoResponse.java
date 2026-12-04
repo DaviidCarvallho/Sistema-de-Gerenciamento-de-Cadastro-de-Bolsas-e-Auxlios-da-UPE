@@ -11,6 +11,7 @@ public record AlunoResponse(
         Genero genero, String telefone, String matricula, String curso, Short periodoAtual,
         BigDecimal craAtual, String unidadeAcademica, String semestreIngresso, EnderecoDto endereco) {
 
+    /** Converte a entidade Aluno no DTO de resposta (a entidade nunca sai pela API). */
     public static AlunoResponse from(Aluno a) {
         return new AlunoResponse(a.getId(), a.getCpf(), a.getRg(), a.getDataNascimento(),
                 a.getNacionalidade(), a.getGenero(), a.getTelefone(), a.getMatricula(), a.getCurso(),

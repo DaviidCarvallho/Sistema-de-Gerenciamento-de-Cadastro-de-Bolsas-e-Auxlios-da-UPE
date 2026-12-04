@@ -9,9 +9,9 @@ import br.edu.upe.sgba.entity.RespostaSubmissao;
 
 public interface RespostaSubmissaoRepository extends JpaRepository<RespostaSubmissao, Long> {
 
-    /** Respostas do rascunho (GET detalhe do wizard RF07). */
+    /** Lista as respostas do formulário já salvas na submissão. */
     List<RespostaSubmissao> findBySubmissaoId(Long submissaoId);
 
-    /** Upsert por (submissão, pergunta) — uk_resposta_unica (RN03/RN12). */
+    /** Busca a resposta de uma pergunta na submissão (usada para atualizar a resposta em vez de duplicar). */
     Optional<RespostaSubmissao> findBySubmissaoIdAndPerguntaId(Long submissaoId, Long perguntaId);
 }

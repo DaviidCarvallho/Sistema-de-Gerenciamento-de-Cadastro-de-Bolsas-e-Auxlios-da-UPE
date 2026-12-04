@@ -16,6 +16,7 @@ public record DocumentoResponse(
         String observacaoValidacao,
         Long submissaoId) {
 
+    /** Converte a entidade DocumentoAnexo no DTO de resposta. */
     public static DocumentoResponse from(DocumentoAnexo d) {
         return new DocumentoResponse(d.getId(), d.getTipoDocumento(), d.getDescricaoPersonalizada(),
                 d.getNomeOriginal(), d.getTamanhoBytes(), d.getMimeType(), d.getStatusValidacao(),

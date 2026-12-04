@@ -40,6 +40,7 @@ public class UsuarioController {
 
     private final UsuarioService service;
 
+    /** GET /api/usuarios?funcao=: lista usuários por função (usado para listar professores/orientadores — RN10). */
     @GetMapping
     @PreAuthorize("hasAnyRole('ALUNO', 'PROFESSOR', 'GERENCIADOR')")
     public List<ProfessorResponse> listar(@RequestParam(required = false) FuncaoUsuario funcao) {
@@ -50,12 +51,14 @@ public class UsuarioController {
         return service.listarPorFuncao(funcao);
     }
 
+    /** GET /api/usuarios/{id}: devolve um usuário (o próprio ou o gerenciador). */
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('GERENCIADOR') or (#id == principal.id)")
     public UsuarioResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 
+    /** POST /api/usuarios: cadastra um usuário não aluno (só gerenciador); e-mail deve ser @upe.br (RN01). */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<UsuarioResponse> criar(@Valid @RequestBody UsuarioCreateRequest req) {
@@ -63,6 +66,7 @@ public class UsuarioController {
         return ResponseEntity.created(URI.create("/api/usuarios/" + criado.id())).body(criado);
     }
 
+    /** PUT /api/usuarios/{id}: atualiza nome, e-mail ou senha de um usuário. */
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('GERENCIADOR') or (#id == principal.id)")
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioUpdateRequest req) {

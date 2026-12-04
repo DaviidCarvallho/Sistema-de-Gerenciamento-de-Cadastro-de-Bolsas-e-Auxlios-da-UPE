@@ -35,6 +35,7 @@ public class NotificacaoService implements NotificacaoPort {
     private final UsuarioRepository usuarios;
     private final SubmissaoRepository submissoes;
 
+    /** Registra uma notificação para o aluno quando o status da submissão muda (hook RF17). */
     @Override
     @Transactional
     public void notificarTransicao(Long destinatarioId, Long submissaoId, String mensagem) {
@@ -73,6 +74,7 @@ public class NotificacaoService implements NotificacaoPort {
         return NotificacaoResponse.from(n);
     }
 
+    /** Garante que o destinatário foi informado e existe. */
     private void exigirUsuario(Long destinatarioId) {
         if (destinatarioId == null) {
             throw new RegraNegocioException(HttpStatus.BAD_REQUEST, "ARGUMENTO_INVALIDO",

@@ -35,16 +35,20 @@ public record SubmissaoDetalheResponse(
         BigDecimal craMomento,
         String unidadeMomento) {
 
+    /** Resumo do edital embutido no detalhe da submissão. */
     record EditalResumoResposta(Long id, String numeroEdital, Short ano,
             LocalDateTime dataInicioSubmissoes, LocalDateTime dataFimSubmissoes, String programaTitulo) {
     }
 
+    /** Resumo do orientador (id e nome) embutido no detalhe da submissão. */
     record OrientadorResumoResposta(Long id, String nome) {
     }
 
+    /** Uma resposta do formulário: enunciado da pergunta e texto respondido. */
     record RespostaView(Long perguntaId, String enunciado, Boolean obrigatoria, String respostaTexto) {
     }
 
+    /** Monta o detalhe completo da submissão a partir da entidade, das respostas e da quantidade de documentos. */
     public static SubmissaoDetalheResponse from(Submissao s, List<RespostaSubmissao> respostas, int qtdDocumentos) {
         Edital e = s.getEdital();
         Usuario orientador = s.getOrientador();

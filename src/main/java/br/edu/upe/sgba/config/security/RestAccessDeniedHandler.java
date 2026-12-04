@@ -14,6 +14,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
+    /**
+     * Chamado quando o usuário está logado mas o papel não permite o recurso: responde 403 PERMISSAO_INSUFICIENTE.
+     */
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {

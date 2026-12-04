@@ -16,6 +16,9 @@ public class SgbaUserPrincipal extends User{
     private final String email;
     private final FuncaoUsuario funcao;
 
+    /**
+     * Constrói o usuário autenticado a partir da entidade: e-mail, hash da senha e papel (ROLE_ALUNO/PROFESSOR/GERENCIADOR), guardando também id, nome e função.
+     */
     public SgbaUserPrincipal(Usuario usuario) {
         super(usuario.getEmail(),
                 usuario.getSenhaHash(),

@@ -14,6 +14,7 @@ public record HistoricoResponse(
         LocalDateTime dataHora,
         String usuarioNome) {
 
+    /** Converte um registro de histórico de status no DTO de resposta (linha da timeline). */
     public static HistoricoResponse from(HistoricoStatus h) {
         return new HistoricoResponse(h.getId(), h.getStatusAnterior(), h.getStatusNovo(),
                 h.getObservacao(), h.getDataHora(), h.getUsuario() == null ? null : h.getUsuario().getNome());

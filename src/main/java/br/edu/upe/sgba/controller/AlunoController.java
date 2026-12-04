@@ -33,12 +33,16 @@ public class AlunoController {
 
     private final AlunoService service;
 
+    /** GET /api/alunos/{usuarioId}: devolve o perfil do aluno (o próprio aluno ou o gerenciador). */
     @GetMapping("/{usuarioId}")
     @PreAuthorize("hasRole('GERENCIADOR') or (#usuarioId == principal.id)")
     public AlunoResponse buscar(@PathVariable Long usuarioId) {
         return service.buscar(usuarioId);
     }
 
+    /**
+     * POST /api/alunos: cria usuário + perfil de aluno em uma chamada (só gerenciador); responde 201 com Location.
+     */
     @PostMapping
     @PreAuthorize("hasRole('GERENCIADOR')")
     public ResponseEntity<AlunoResponse> criar(@Valid @RequestBody AlunoUpsertRequest req) {
@@ -46,6 +50,7 @@ public class AlunoController {
         return ResponseEntity.created(URI.create("/api/alunos/" + criado.usuarioId())).body(criado);
     }
 
+    /** PUT /api/alunos/{usuarioId}: atualiza o perfil do aluno (campos nulos não alteram o valor atual). */
     @PutMapping("/{usuarioId}")
     @PreAuthorize("hasRole('GERENCIADOR') or (#usuarioId == principal.id)")
     public AlunoResponse atualizar(@PathVariable Long usuarioId, @Valid @RequestBody AlunoUpsertRequest req) {

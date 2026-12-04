@@ -23,6 +23,7 @@ class SeedLoginTest {
     @LocalServerPort
     private int porta;
 
+    /** Faz o login via POST /api/auth/login e devolve a resposta para o teste inspecionar. */
     private RestTestClient.ResponseSpec login(String email, String senha) {
         return AuthTestSupport.clienteAnonimo(porta).post().uri("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -30,24 +31,28 @@ class SeedLoginTest {
                 .exchange();
     }
 
+    /** O aluno criado pelo seed entra com a senha documentada no README. */
     @Test
     void alunoDoSeed_logaComSenhaDocumentada() {
         login("aluno@upe.br", "aluno@123").expectStatus().isOk()
                 .expectBody().jsonPath("$.funcao").isEqualTo("ALUNO");
     }
 
+    /** O professor criado pelo seed entra com a senha documentada no README. */
     @Test
     void professorDoSeed_logaComSenhaDocumentada() {
         login("professor@upe.br", "professor@123").expectStatus().isOk()
                 .expectBody().jsonPath("$.funcao").isEqualTo("PROFESSOR");
     }
 
+    /** O gerenciador criado pelo seed entra com a senha documentada no README. */
     @Test
     void gerenciadorDoSeed_logaComSenhaDocumentada() {
         login("gerenciador@upe.br", "gerenciador@123").expectStatus().isOk()
                 .expectBody().jsonPath("$.funcao").isEqualTo("GERENCIADOR");
     }
 
+    /** A senha antiga (placeholder do checkpoint 3) não funciona mais. */
     @Test
     void senhaAntigaDoSeed_naoFuncionaMais() {
         login("aluno@upe.br", "cp3-sem-auth-substituido-no-cp4").expectStatus().isEqualTo(401);

@@ -26,11 +26,13 @@ class RotaInexistenteTest {
 
     private RestTestClient rest;
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         rest = AuthTestSupport.clienteAutenticado(porta, ctx);
     }
 
+    /** Rota inexistente (com usuário logado) responde 404 com corpo {status, erro, mensagem}. */
     @Test
     void rotaInexistente_deveRetornar404ComCorpoErrorResponse() {
         rest.get().uri("/api/inexistente")

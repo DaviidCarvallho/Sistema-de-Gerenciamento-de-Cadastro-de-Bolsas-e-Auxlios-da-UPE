@@ -58,6 +58,7 @@ class SubmissaoApiTest {
     private RestTestClient rest;
     private final Map<Long, RestTestClient> clientesAutenticados = new HashMap<>();
 
+    /** Roda antes de cada teste: prepara o cliente HTTP (e, quando necessário, o usuário logado). */
     @BeforeEach
     void setUp() {
         clientesAutenticados.clear();
@@ -66,6 +67,7 @@ class SubmissaoApiTest {
 
     // ------------------------------ helpers ------------------------------
 
+    /** Devolve um cliente HTTP já autenticado como o usuário informado. */
     private RestTestClient clienteComo(Long usuarioId) {
         return clientesAutenticados.computeIfAbsent(usuarioId, id -> {
             String email = new TransactionTemplate(tm).execute(status ->
@@ -76,10 +78,12 @@ class SubmissaoApiTest {
         });
     }
 
+    /** Gera um sufixo único para evitar colisão de e-mails e números entre testes. */
     private static String sufixoUnico() {
         return UUID.randomUUID().toString().replace("-", "").substring(0, 10);
     }
 
+    /** Extrai do JSON de resposta o id (campo "id" ou "usuarioId"). */
     private static long extrairId(String corpo) {
         // a resposta do usuário traz "id"; a do aluno traz "usuarioId" (@MapsId)
         Matcher m = Pattern.compile("\"(?:id|usuarioId)\":(\\d+)").matcher(corpo);
@@ -87,6 +91,7 @@ class SubmissaoApiTest {
         return Long.parseLong(m.group(1));
     }
 
+    /** Cria um programa de bolsa de apoio ao teste e devolve o id. */
     private Long criarPrograma() {
         return new TransactionTemplate(tm).execute(status -> {
             ProgramaBolsa p = new ProgramaBolsa();
@@ -103,6 +108,7 @@ class SubmissaoApiTest {
         });
     }
 
+    /** Cria um edital com a janela informada e devolve o id. */
     private Long criarEdital(Long programaId, LocalDateTime inicio, LocalDateTime fim) {
         String corpo = rest.post().uri("/api/editais")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -115,10 +121,12 @@ class SubmissaoApiTest {
         return extrairId(corpo);
     }
 
+    /** Cria um edital com janela de inscrições aberta e devolve o id. */
     private Long criarEditalAberto(Long programaId) {
         return criarEdital(programaId, LocalDateTime.now().minusDays(1), LocalDateTime.now().plusDays(30));
     }
 
+    /** Cria uma pergunta no edital e devolve o id. */
     private Long criarPergunta(Long editalId, boolean obrigatoria) {
         return new TransactionTemplate(tm).execute(status -> {
             PerguntaEdital p = new PerguntaEdital();
@@ -131,10 +139,12 @@ class SubmissaoApiTest {
         });
     }
 
+    /** Busca a entidade Edital no banco para conferências do teste. */
     private Edital editalRepositoryBusca(Long editalId) {
         return em.find(Edital.class, editalId);
     }
 
+    /** Guarda os ids (usuário, aluno e professor) criados para o cenário do teste. */
     private record AlunoDeTeste(Long usuarioId, Long alunoUsuarioId, Long professorId) {
     }
 
@@ -154,6 +164,7 @@ class SubmissaoApiTest {
         return extrairId(corpo);
     }
 
+    /** Cria um professor de apoio (orientador) e devolve o id. */
     private Long criarProfessor(String emailPrefixo) {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -164,6 +175,7 @@ class SubmissaoApiTest {
         return extrairId(corpo);
     }
 
+    /** Cria um usuário gerenciador de apoio e devolve o id. */
     private Long criarGerenciador() {
         String corpo = rest.post().uri("/api/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -175,6 +187,7 @@ class SubmissaoApiTest {
         return extrairId(corpo);
     }
 
+    /** Monta o JSON de criação de um rascunho para o edital. */
     private String corpoRascunho(Long editalId) {
         return "{\"editalId\":" + editalId + ",\"tituloProjeto\":\"Projeto " + sufixoUnico()
                 + "\",\"projetoResumo\":\"Resumo do projeto\",\"planoTrabalho\":\"Plano\"}";
@@ -182,6 +195,7 @@ class SubmissaoApiTest {
 
     // ------------------------------ rascunho ------------------------------
 
+    /** Criar rascunho válido responde 201 com Location. */
     @Test
     void criarRascunho_valido_retorna201ComLocation() {
         Long alunoId = criarAluno();
@@ -199,6 +213,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.termoAceite").isEqualTo(false);
     }
 
+    /** Segundo rascunho do mesmo aluno no mesmo edital responde 409 SUBMISSAO_DUPLICADA (RN08). */
     @Test
     void criarRascunho_duplicado_retorna409() {
         Long alunoId = criarAluno();
@@ -219,6 +234,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.erro").isEqualTo("SUBMISSAO_DUPLICADA");
     }
 
+    /** Orientador que não é professor (é aluno) responde 400 (RN10). */
     @Test
     void criarRascunho_orientadorDoTipoAluno_retorna400() {
         Long alunoId = criarAluno();
@@ -233,6 +249,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.erro").isEqualTo("ORIENTADOR_INVALIDO");
     }
 
+    /** Criar rascunho sem sessão responde 401. */
     @Test
     void criarRascunho_semAutenticacao_retorna401() {
         Long editalId = criarEditalAberto(criarPrograma());
@@ -247,6 +264,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.erro").isEqualTo("NAO_AUTENTICADO");
     }
 
+    /** Reenviar a mesma resposta atualiza o registro existente, sem duplicar. */
     @Test
     void atualizarRascunho_respostasUpsertNaoDuplica() {
         Long alunoId = criarAluno();
@@ -268,6 +286,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.termoAceite").isEqualTo(true);
     }
 
+    /** Resposta a pergunta de outro edital responde 404. */
     @Test
     void atualizarRascunho_respostaDeOutroEdital_retorna404() {
         Long alunoId = criarAluno();
@@ -287,6 +306,7 @@ class SubmissaoApiTest {
 
     // ------------------------------ infra do teste ------------------------------
 
+    /** Cria o rascunho do aluno no edital (POST /api/submissoes, esperando 201) e devolve o id da submissão. */
     private Long submeter(Long alunoId, Long editalId) {
         String corpo = clienteComo(alunoId).post().uri("/api/submissoes")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -297,6 +317,7 @@ class SubmissaoApiTest {
         return extrairId(corpo);
     }
 
+    /** Atualiza a submissão (PUT) com uma resposta e o valor do termo de aceite, esperando 200. */
     private void putRespostas(Long alunoId, Long submissaoId, Long perguntaId, String texto, boolean termo) {
         clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -308,6 +329,7 @@ class SubmissaoApiTest {
 
     // ============================== T5 — envio (RN02/RN05/RN09/RN12/RN07) ==============================
 
+    /** Enviar sem responder pergunta obrigatória responde 409 ENVIO_INCOMPLETO listando as pendências (RN12). */
     @Test
     void enviar_semRespostaObrigatoria_retorna409ComPendencias() {
         Long alunoId = criarAluno();
@@ -320,6 +342,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("Pergunta obrigatória não respondida"), "esperava pendência do enunciado: " + corpo);
     }
 
+    /** Enviar sem aceitar o termo responde 409 (RN12). */
     @Test
     void enviar_semTermoAceite_retorna409() {
         Long alunoId = criarAluno();
@@ -334,6 +357,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("Termo de aceite não aceite"), "esperava pendência do termo: " + corpo);
     }
 
+    /** Enviar com a janela do edital encerrada responde 409 FORA_DO_PRAZO (RN05). */
     @Test
     void enviar_foraDoPrazo_retorna409() {
         Long alunoId = criarAluno();
@@ -345,6 +369,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("FORA_DO_PRAZO"), "esperava FORA_DO_PRAZO, veio: " + corpo);
     }
 
+    /** Envio válido gera o protocolo (RN02), o snapshot do mérito (RN09) e o histórico (RN07). */
     @Test
     void enviar_valido_geraProtocoloSnapshotEHistorico() {
         Long alunoId = criarAluno();
@@ -378,6 +403,7 @@ class SubmissaoApiTest {
                 .jsonPath("$[0].statusNovo").isEqualTo("RECEBIDA");
     }
 
+    /** Duas submissões enviadas recebem protocolos diferentes (contador sequencial). */
     @Test
     void enviar_protocoloComContadorUnicoParaOutraSubmissao() {
         Long alunoId = criarAluno();
@@ -394,6 +420,7 @@ class SubmissaoApiTest {
         assertTrue(!p1.equals(p2), "protocolos distintos no mesmo ano: " + p1 + " vs " + p2);
     }
 
+    /** Enviar a submissão de outro aluno responde 404 (RN06). */
     @Test
     void enviar_porNaoDono_retorna404() {
         Long alunoId = criarAluno();
@@ -406,6 +433,7 @@ class SubmissaoApiTest {
                 .expectStatus().isEqualTo(404);
     }
 
+    /** Enviar sem ter perfil de aluno cadastrado responde 400. */
     @Test
     void enviar_semPerfilDeAluno_retorna400() {
         // Issue #26: a API já não permite criar ALUNO sem perfil — POST /api/usuarios recusa
@@ -432,6 +460,7 @@ class SubmissaoApiTest {
 
     // --------- helpers de envio ---------
 
+    /** Marca o termo de aceite na submissão (PUT, esperando 200) e devolve o id. */
     private Long putTermoAceite(Long alunoId, Long submissaoId) {
         clienteComo(alunoId).put().uri("/api/submissoes/" + submissaoId)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -441,6 +470,7 @@ class SubmissaoApiTest {
         return submissaoId;
     }
 
+    /** Faz POST /enviar e confere o status HTTP esperado, devolvendo o corpo. */
     private String postEnviar(Long usuarioId, Long submissaoId, int statusEsperado) {
         var resposta = clienteComo(usuarioId).post()
                 .uri("/api/submissoes/" + submissaoId + "/enviar")
@@ -452,6 +482,7 @@ class SubmissaoApiTest {
         return resposta.getResponseBody();
     }
 
+    /** Extrai o protocolo do JSON de resposta. */
     private String extrairProtocolo(String corpo) {
         Matcher m = Pattern.compile("#\\d{4}-\\d{4}").matcher(corpo);
         assertTrue(m.find(), "protocolo no corpo: " + corpo);
@@ -474,6 +505,7 @@ class SubmissaoApiTest {
         return resposta.getResponseBody();
     }
 
+    /** Fluxo completo de status: o histórico registra 4 eventos e o aluno recebe notificação. */
     @Test
     void patchStatus_fluxoCompleto_historicoCom4EventosENotificacao() {
         Long alunoId = criarAluno();
@@ -508,6 +540,7 @@ class SubmissaoApiTest {
         clienteComo(alunoId).patch().uri("/api/notificacoes/" + notificacaoId + "/lida").exchange().expectStatus().isEqualTo(200); // idempotente
     }
 
+    /** Transição inválida (RASCUNHO direto para APROVADA) responde 409 TRANSICAO_INVALIDA. */
     @Test
     void patchStatus_rascunhoParaAprovada_retorna409() {
         Long alunoId = criarAluno();
@@ -519,6 +552,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("TRANSICAO_INVALIDA"), "esperava TRANSICAO_INVALIDA: " + corpo);
     }
 
+    /** PENDENTE_DOCUMENTOS sem motivo responde 400 MOTIVO_OBRIGATORIO (RN04). */
     @Test
     void patchStatus_semMotivoParaPendente_retorna400() {
         Long alunoId = criarAluno();
@@ -532,6 +566,7 @@ class SubmissaoApiTest {
         assertTrue(corpo.contains("MOTIVO_OBRIGATORIO"), "esperava MOTIVO_OBRIGATORIO: " + corpo);
     }
 
+    /** Aluno não pode mudar o status (403). */
     @Test
     void patchStatus_comAluno_retorna403() {
         Long alunoId = criarAluno();
@@ -543,6 +578,7 @@ class SubmissaoApiTest {
                 "esperava PERMISSAO_INSUFICIENTE: " + corpo);
     }
 
+    /** Mudar status sem sessão responde 401. */
     @Test
     void patchStatus_semAutenticacao_retorna401() {
         Long alunoId = criarAluno();
@@ -587,6 +623,7 @@ class SubmissaoApiTest {
                 .jsonPath("$.erro").isEqualTo("RECURSO_NAO_ENCONTRADO");
     }
 
+    /** O painel do gerenciador filtra por status e devolve a resposta paginada. */
     @Test
     void gerenciadorPainel_filtroStatus_retorna200EPaginado() {
         Long alunoId = criarAluno();

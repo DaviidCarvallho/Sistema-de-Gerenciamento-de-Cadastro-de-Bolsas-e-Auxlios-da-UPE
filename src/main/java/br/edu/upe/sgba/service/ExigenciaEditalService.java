@@ -20,6 +20,7 @@ public class ExigenciaEditalService {
     private final EditalRepository editalRepository;
     private final ExigenciaEditalRepository exigenciaRepository;
 
+    /** Cria uma exigência de documento no edital, impedindo o mesmo tipo duas vezes. */
     @Transactional
     public ExigenciaResponse criar(Long editalId, ExigenciaRequest req) {
         Edital edital = editalRepository.findById(editalId)
@@ -36,6 +37,7 @@ public class ExigenciaEditalService {
         return ExigenciaResponse.from(exigenciaRepository.save(x));
     }
 
+    /** Atualiza uma exigência do edital, impedindo tipo repetido. */
     @Transactional
     public ExigenciaResponse atualizar(Long editalId, Long exigenciaId, ExigenciaRequest req) {
         ExigenciaEdital x = buscar(editalId, exigenciaId);
@@ -49,11 +51,13 @@ public class ExigenciaEditalService {
         return ExigenciaResponse.from(x);
     }
 
+    /** Remove uma exigência do edital. */
     @Transactional
     public void remover(Long editalId, Long exigenciaId) {
         exigenciaRepository.delete(buscar(editalId, exigenciaId));
     }
 
+    /** Busca a exigência dentro do edital informado ou lança 404. */
     private ExigenciaEdital buscar(Long editalId, Long exigenciaId) {
         if (!editalRepository.existsById(editalId)) {
             throw RecursoNaoEncontradoException.porId("Edital", editalId);
@@ -62,16 +66,19 @@ public class ExigenciaEditalService {
                 .orElseThrow(() -> RecursoNaoEncontradoException.porId("Exigencia", exigenciaId));
     }
 
+    /** Garante que o tipo de documento foi informado (obrigatório). */
     private TipoDocumento exigirTipo(TipoDocumento v) {
         if (v == null) throw Validacao.argumentoInvalido("O campo 'tipoDocumento' é obrigatório");
         return v;
     }
 
+    /** Garante que o campo "obrigatório" foi informado. */
     private Boolean exigirObrigatorio(Boolean v) {
         if (v == null) throw Validacao.argumentoInvalido("O campo 'obrigatorio' é obrigatório");
         return v;
     }
 
+    /** Monta o erro 409 TIPO_JA_EXIGIDO. */
     private RegraNegocioException tipoJaExigido(TipoDocumento tipo) {
         return new RegraNegocioException("TIPO_JA_EXIGIDO",
                 "O tipo " + tipo + " já é exigido neste edital");
