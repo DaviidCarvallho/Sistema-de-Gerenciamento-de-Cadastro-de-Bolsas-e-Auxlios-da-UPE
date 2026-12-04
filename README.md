@@ -359,6 +359,47 @@ docker compose up -d                                     # PostgreSQL
 | 400 | dado inválido | `POST /api/submissoes` com `{}` → `VALIDACAO_FALHOU` (lista os campos) |
 | 409 | regra de negócio | `enviar` em edital encerrado → `FORA_DO_PRAZO` |
 
+## 🎬 Checkpoint 5 — Fluxos ponta a ponta e evidências (Issue #24)
+
+A prova de que o front (gerado com IA) está **integrado ao back real** e de que os
+fluxos do Figma funcionam **do login ao retorno da decisão**.
+
+### Como subir back + front juntos
+
+```bash
+docker compose up -d                                      # PostgreSQL (profile dev)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev     # back (porta 8080, aplica o seed)
+cd ../sgba-frontend/frontend && npm run dev               # front (http://localhost:5173, proxy /api → :8080)
+```
+
+### Como rodar os scripts de e2e
+
+Com o back no ar e o banco limpo (seed aplicado):
+
+```bash
+./docs/e2e/e2e-aluno.sh          # 14 passos: login → candidatura → envio (protocolo) → notificações → PDF
+./docs/e2e/e2e-gerenciador.sh    # 11 passos: painel → validação de documento → decisões (RF16/RN04) → CSV → notificação
+```
+
+Cada script imprime o status HTTP de cada passo e termina com `OK` (exit 0);
+qualquer passo errado **falha com mensagem clara** (`set -euo pipefail`).
+
+> **Não são idempotentes (RN08 — 1 inscrição por edital por aluno):** para rodar o
+> `e2e-aluno.sh` de novo do início, recarregue o seed:
+> `docker compose down -v && docker compose up -d` e reinicie o back.
+> O `e2e-gerenciador.sh` precisa de uma submissão em `RECEBIDA` — rode o do aluno antes.
+
+### Evidências
+
+| Evidência | Onde |
+|---|---|
+| Roteiro de navegação no navegador (rotas reais, passo a passo) | [`docs/e2e/demo-front.md`](docs/e2e/demo-front.md) |
+| Matriz que mapeia os 4 critérios do cp5 para arquivos | [`docs/e2e/matriz-evidencias.md`](docs/e2e/matriz-evidencias.md) |
+| Capturas de tela dos dois fluxos | `docs/e2e/imagens/` (`01-login.png` … `14-timeline.png`) |
+| Gravação dos dois fluxos (3–5 min) | `docs/e2e/video/` |
+| PDFs para anexar durante a demo manual | `docs/e2e/tmp/` |
+| "O que acontece quando dá errado" (sessão expirada, payload inválido) | seção final do [`demo-front.md`](docs/e2e/demo-front.md) |
+
 ## 📌 Sobre
 
 O SGBA é um projeto acadêmico voltado ao desenvolvimento de uma solução para gerenciamento de bolsas e auxílios no contexto da Universidade de Pernambuco (UPE).
