@@ -6,13 +6,17 @@ set -euo pipefail
 # Fluxo ponta a ponta do gerenciador (RF14/RF15/RF16/RF17, RN04)
 #
 # Pré-requisito: existe uma submissão em RECEBIDA — rode o e2e-aluno.sh
-# antes (ou informe SUBMISSAO_ID no ambiente).
+# antes (ou informe SUBMISSAO_ID no ambiente). O painel é filtrado por
+# EDITAL_ID e ordenado por criadoEm desc, então a submissão escolhida é
+# a mais recente do edital — em banco dev compartilhado, prefira passar
+# SUBMISSAO_ID explicitamente.
 
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 GERENCIADOR_EMAIL="${GERENCIADOR_EMAIL:-gerenciador@upe.br}"
 GERENCIADOR_SENHA="${GERENCIADOR_SENHA:-gerenciador@123}"
 ALUNO_EMAIL="${ALUNO_EMAIL:-aluno@upe.br}"
 ALUNO_SENHA="${ALUNO_SENHA:-aluno@123}"
+EDITAL_ID="${EDITAL_ID:-1}"
 SUBMISSAO_ID="${SUBMISSAO_ID:-}"
 
 COOKIE_GER="$(mktemp)"
@@ -90,7 +94,7 @@ ok "Login realizado."
 echo
 echo "[2] Consultar submissões no painel (RF14)"
 
-request GET "/api/gerenciador/submissoes?status=RECEBIDA&page=0&size=5" "200"
+request GET "/api/gerenciador/submissoes?status=RECEBIDA&editalId=${EDITAL_ID}&sort=criadoEm,desc&page=0&size=5" "200"
 json '.content and (.content | type == "array")'
 
 if [[ -z "$SUBMISSAO_ID" ]]; then
@@ -111,14 +115,15 @@ json '.id == '"$SUBMISSAO_ID"' and (.respostas | type == "array") and .status ==
 
 PROTOCOLO=$(jq -r '.protocolo' "$BODY_FILE")
 
-ok "Ficha consultada. Protocolo: ${PROTOCOLO:-<rascunho sem protocolo>}"
+ok "Ficha consultada. Protocolo: $PROTOCOLO"
 
 # 4. Listar documentos da submissão
 echo
 echo "[4] Listar documentos da submissão"
 
 request GET "/api/submissoes/${SUBMISSAO_ID}/documentos" "200"
-json 'type == "array" and length > 0' ||
+
+jq -e 'type == "array" and length > 0' "$BODY_FILE" >/dev/null ||
     falha "A submissão não tem documentos anexados. Rode o e2e-aluno.sh antes."
 
 DOCUMENTO_ID=$(jq -r '.[0].id' "$BODY_FILE")
@@ -184,23 +189,29 @@ ok "Submissão aprovada."
 echo
 echo "[10] Exportar submissões em CSV (RF18)"
 
-CSV_STATUS=$(curl -sS \
+CSV_INFO=$(curl -sS \
     -b "$COOKIE_FILE" \
     -D "$HEADER_FILE" \
     -o /dev/null \
-    -w '%{http_code}' \
+    -w '%{http_code} %{size_download}' \
     "${BASE_URL}/api/gerenciador/submissoes/exportar-csv") ||
     falha "Falha de conexão na exportação CSV."
 
-echo "HTTP $CSV_STATUS - GET /api/gerenciador/submissoes/exportar-csv"
+CSV_STATUS="${CSV_INFO%% *}"
+CSV_BYTES="${CSV_INFO##* }"
+
+echo "HTTP $CSV_STATUS - GET /api/gerenciador/submissoes/exportar-csv ($CSV_BYTES bytes)"
 
 [[ "$CSV_STATUS" == "200" ]] ||
     falha "Exportação CSV retornou HTTP $CSV_STATUS."
 
+[[ "$CSV_BYTES" -gt 0 ]] ||
+    falha "A exportação CSV veio vazia (0 bytes)."
+
 grep -Eqi 'Content-Type: text/csv' "$HEADER_FILE" ||
     falha "A exportação não retornou Content-Type text/csv."
 
-ok "Exportação CSV realizada."
+ok "Exportação CSV realizada ($CSV_BYTES bytes)."
 
 # 11. Notificação da decisão chegou ao aluno (RF17) — login como aluno
 echo

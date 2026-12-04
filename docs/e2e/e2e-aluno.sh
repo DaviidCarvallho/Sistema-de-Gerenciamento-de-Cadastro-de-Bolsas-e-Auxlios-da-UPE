@@ -158,17 +158,24 @@ request PUT "/api/submissoes/${SUBMISSAO_ID}" "200" \
 
 ok "Rascunho e respostas atualizados."
 
-# 6. Gerar PDF de teste
+# 6. Preparar PDF de teste (fixture commitada; geração mínima como fallback)
 echo
 echo "[6] Preparar documento PDF"
 
-printf '%s\n' \
-    '%PDF-1.4' \
-    '1 0 obj << /Type /Catalog >> endobj' \
-    'trailer << /Root 1 0 R >>' \
-    '%%EOF' > "$PDF_FILE"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PDF_FIXTURE="$SCRIPT_DIR/tmp/documento-teste.pdf"
 
-ok "Arquivo PDF de teste preparado."
+if [[ -s "$PDF_FIXTURE" ]]; then
+    cp "$PDF_FIXTURE" "$PDF_FILE"
+    ok "PDF de teste copiado do repositório ($SCRIPT_DIR/tmp/documento-teste.pdf)."
+else
+    printf '%s\n' \
+        '%PDF-1.4' \
+        '1 0 obj << /Type /Catalog >> endobj' \
+        'trailer << /Root 1 0 R >>' \
+        '%%EOF' > "$PDF_FILE"
+    ok "Arquivo PDF de teste gerado (fallback mínimo)."
+fi
 
 # 7. Enviar documento
 echo
